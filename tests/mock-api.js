@@ -4,14 +4,14 @@
   const K='evenly-mock-db';
   const uuid=()=>crypto.randomUUID();
   const ts=()=>new Date().toISOString();
-  let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
-  db=db||{groups:[],members:[],expenses:[],shares:[],settlements:[],notes:[]};
+  let db;
+  const fresh=()=>{try{db=JSON.parse(localStorage.getItem(K))}catch(e){db=null}db=db||{groups:[],members:[],expenses:[],shares:[],settlements:[],notes:[]}};
   const save=()=>localStorage.setItem(K,JSON.stringify(db));
   const uid=localStorage.getItem('evenly-mock-user')||(()=>{const u=uuid();localStorage.setItem('evenly-mock-user',u);return u})();
   const isMember=g=>db.members.some(m=>m.group_id===g&&m.user_id===uid);
   const mine=m=>db.members.some(x=>x.id===m&&x.user_id===uid);
   const fail=m=>{throw new Error(m)};
-  window.EVENLY_API={user:{id:uid},
+  const api={user:{id:uid},
     async loadAll(){const ex=db.expenses.filter(e=>isMember(e.group_id)&&!e.deleted_at);
       return {groups:db.groups.filter(g=>isMember(g.id)),members:db.members.filter(m=>isMember(m.group_id)),expenses:ex,
         shares:db.shares.filter(s=>mine(s.member_id)||db.expenses.some(e=>e.id===s.expense_id&&mine(e.paid_by))),
@@ -37,4 +37,7 @@
     async ai(body){if(window.MOCK_AI)return window.MOCK_AI(body);throw new Error('AI not configured')},
     async linkEmail(){},async signOut(){localStorage.removeItem('evenly-mock-user')}
   };
+  // read the stored database fresh before every call, so two pages never overwrite each other
+  for(const k of Object.keys(api))if(typeof api[k]==='function'){const f=api[k];api[k]=(...a)=>{fresh();return f(...a)}}
+  window.EVENLY_API=api;
 })();
