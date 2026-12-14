@@ -1,16 +1,16 @@
 # Browser test against tests/mock-api.js: three friends join, split, pay and confirm.
-# Run: python3 tests/e2e_mock.py (needs playwright and Chrome).
+# Run from the repo root: python3 tests/e2e_mock.py (needs playwright and Chrome).
 import re,sys
 from playwright.sync_api import sync_playwright
-BASE='file:///mnt/project-files/beta/index.html'
-mock=open('/mnt/project-files/beta/tests/mock-api.js').read()
+BASE=''+__import__('pathlib').Path('index.html').resolve().as_uri()+''
+mock=open('tests/mock-api.js').read()
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); ctx=b.new_context(viewport={'width':390,'height':844})
     ctx.add_init_script(mock); ctx.route(re.compile(r'.*jsdelivr.*'), lambda r: r.abort())
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     def as_user(u):
         pg.evaluate(f"localStorage.setItem('evenly-mock-user','{u}');localStorage.setItem('evenly-onb','1')")
-    pg.goto(BASE); as_user('u-aarav'); pg.goto(BASE); pg.wait_for_timeout(500)
+    pg.goto(BASE); pg.evaluate("localStorage.clear()"); as_user("u-aarav"); pg.goto(BASE); pg.wait_for_timeout(500)
     pg.fill('#wn','Aarav'); pg.fill('#wg','Goa trip'); pg.fill('#wf','Priya, Rohan, Meera'); pg.click('[data-a="wgo"]'); pg.wait_for_timeout(500)
     link=re.search(r'\?j=([\w-]+)',pg.inner_text('.sheet')).group(1); print('invite',link)
     pg.click('[data-a="close"]')

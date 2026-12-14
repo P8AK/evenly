@@ -275,7 +275,8 @@ function pairIn(N,gid,a,b){let n=0;for(const e of N.expenses.filter(e=>e.gid===g
   for(const x of N.settles.filter(x=>x.gid===gid&&x.status==='confirmed')){if(x.from===a&&x.to===b)n-=x.amount;if(x.from===b&&x.to===a)n+=x.amount}return n}
 let loading=null;
 async function load(){if(!api)return;loading=loading||api.loadAll().then(d=>{S=build(d)}).finally(()=>{loading=null});return loading}
-async function refresh(){try{await load();if(!sheet.classList.contains('on'))render()}catch(e){}}
+let ready=false;
+async function refresh(){if(!ready)return;try{await load();if(!sheet.classList.contains('on'))render()}catch(e){}}
 /* Supabase-backed API */
 function supaApi(sb){
   const ok=r=>{if(r.error)throw r.error;return r.data};
@@ -917,7 +918,7 @@ async function boot(){
     if(inv){goto=await joinFlow(inv);if(goto===false)return}
     await load();
     let fresh=false;if(!goto&&!S.groups.length){goto=await welcome();fresh=true;await load()}
-    view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);
+    ready=true;view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);
     try{if(!localStorage.getItem('evenly-onb')&&!inv)onboard()}catch(e){}
   }catch(e){gate('<h1>evenly</h1><div class="slip round"><h3>Couldn’t connect</h3><p class="note">'+esc(e.message||'Check your internet and try again.')+'</p><button class="btn d s" onclick="location.reload()">Try again</button></div>')}
 }
