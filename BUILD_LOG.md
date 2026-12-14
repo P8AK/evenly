@@ -17,3 +17,9 @@
 - AI helper: edge function not deployed yet, so "Fill it in for me" shows the offline guess (amount and payer right, uneven part missed). Works as designed until the function and key are added.
 - Fixed: for a brand-new user, the how-it-works overlay opened on top of the invite sheet. The welcome screen already explains it, so new users now skip the overlay.
 - Not tested live: payer confirming (the test payer was signed out to act as the friend; confirm is covered by the SQL tests and the mock end-to-end test).
+
+## 2026-12-14: ready for testers
+- AI features off by default (`ai: false` in config.js): typed fill and bill photo hidden; "By items" uses manual items or the sample bill. v chose to leave AI off for now.
+- Feedback button on Home, Groups, group and You screens: rating (Confusing … Love it), a note, and the screen they were on. Stored in `feedback`; testers can insert only, nobody can read through the app (checked on local Postgres: select denied, spoofed user denied, bad rating denied).
+- New users no longer see the how-it-works overlay on top of the invite sheet (checked on a Pixel 5 sized screen).
+- Tester kit (WhatsApp message + day-3 questions): TESTERS.md.

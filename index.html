@@ -54,6 +54,8 @@ h2{font-size:13px;font-weight:600;color:var(--tmute);margin:22px 4px 8px}
 .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.d{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.w{width:100%}
+.fbb{border:1px dashed var(--line);background:transparent;color:inherit;font:600 13px/1 inherit;padding:8px 10px;border-radius:999px;margin-right:8px;opacity:.85}
+.rate{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.rate .btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.s{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
 .btn.t{background:var(--table2);border-color:#3a3733;color:var(--tink)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -297,6 +299,7 @@ function supaApi(sb){
     updateMe:async(name,upi)=>{const r=await sb.from('members').update({name,upi:upi||null}).eq('user_id',ME);ok(r);await sb.auth.updateUser({data:{name}})},
     ai:async body=>{const r=await sb.functions.invoke('ai',{body});if(r.error)throw r.error;return r.data},
     linkEmail:email=>sb.auth.updateUser({email}).then(ok),
+    feedback:row=>sb.from('feedback').insert(row).then(ok),
     signOut:()=>sb.auth.signOut()
   }}
 const P=id=>S.people.find(p=>p.id===id)||{name:'?',id};
@@ -304,6 +307,7 @@ const G=id=>S.groups.find(g=>g.id===id);
 const me=()=>ME;
 const nm=id=>id===me()?'You':P(id).name;
 let view={name:'home'};
+const AI_ON=!!(window.EVENLY_CONFIG&&window.EVENLY_CONFIG.ai);
 const SRC={wa:'WhatsApp',upi:'UPI prompt',ai:'AI fill',app:'In app'};
 const badge=k=>'<span class="pill src s-'+k+'">'+SRC[k]+'</span>';
 function parseQuick(t){
@@ -423,7 +427,7 @@ function shares(amt){const ids=ins();if(!ids.length)return {ok:false,s:{},msg:'T
   if(F.mode==='pct'){const v={};let t=0;ids.forEach(i=>{v[i]=parseFloat(F.val[i]||0)||0;t+=v[i]});t=Math.round(t*100)/100;
     if(Math.abs(t-100)>0.05)return {ok:false,s:Object.fromEntries(ids.map(i=>[i,Math.round(amt*v[i]/100)])),msg:t<100?fmtN(100-t)+'% left to assign':fmtN(t-100)+'% too much'};return {ok:true,s:roundSplit(amt,v,F.paidBy)}}
   if(F.mode==='shares'){const v={};ids.forEach(i=>v[i]=parseFloat(F.val[i]??1)||0);if(!ids.some(i=>v[i]>0))return {ok:false,s:{},msg:'Give someone at least one share.'};return {ok:true,s:roundSplit(amt,v,F.paidBy)}}
-  if(F.mode==='items'){if(!F.items.length)return {ok:false,s:{},msg:'Scan the bill or add its items.'};const {raw,sub}=itemsRaw();if(amt<sub)return {ok:false,s:{},sub,msg:'The items add up to '+rs(sub)+', more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy),sub}}
+  if(F.mode==='items'){if(!F.items.length)return {ok:false,s:{},msg:AI_ON?'Scan the bill or add its items.':'Add the bill’s items.'};const {raw,sub}=itemsRaw();if(amt<sub)return {ok:false,s:{},sub,msg:'The items add up to '+rs(sub)+', more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy),sub}}
   const raw=F.mode==='except'?exceptRaw(amt):Object.fromEntries(ids.map(i=>[i,1]));
   if(!raw)return {ok:false,s:{},msg:'Those amounts are more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy)}}
 function adjLabel(m){const x=F.adj[m];if(!x||x.k==='eq')return '';return x.k==='only'?'only '+rs(x.v):x.k==='extra'?'+'+rs(x.v)+' extra':'double share'}
@@ -458,7 +462,7 @@ function splitUI(g,amt,sh){const ids=ins();
       (x.k==='only'||x.k==='extra'?'<div class="amtin" style="margin-top:8px"><span style="font-size:22px">₹</span><input id="fadj" inputmode="decimal" style="font-size:26px" placeholder="'+(x.k==='only'?'their whole share':'cost of their extra')+'" value="'+(x.v?x.v/100:'')+'" aria-label="Amount for '+esc(nm(F.adjSel))+'"></div>':'')+'</div>'}
     h+='<div class="say" aria-live="polite">'+(ids.some(i=>adjLabel(i))?esc(howText())+'. Everyone else splits the rest.':'Tap anyone above who was different: only had a coke, had extra drinks, or not in at all.')+'</div>'}
   if(F.mode==='items'){
-    h+='<div class="tools"><label class="btn s d">Scan bill photo<input type="file" accept="image/*" id="fbill" hidden></label><button class="btn s" data-a="samplebill">Try a sample bill</button></div><p class="note" id="billmsg">'+esc(F.billMsg||'Evenly reads the items for you. Check them before saving.')+'</p>';
+    h+='<div class="tools">'+(AI_ON?'<label class="btn s d">Scan bill photo<input type="file" accept="image/*" id="fbill" hidden></label>':'')+'<button class="btn s" data-a="samplebill">Try a sample bill</button></div><p class="note" id="billmsg">'+esc(F.billMsg||(AI_ON?'Evenly reads the items for you. Check them before saving.':'Add each item from the bill below, then tap who had it.'))+'</p>';
     h+=F.items.map(it=>{const sm=itemSummary(it,ids),op=F.itOpen===it.id;return '<div class="itm'+(op?' open':'')+'"><button class="ln" data-a="itopen" data-id="'+it.id+'" aria-expanded="'+op+'"><span class="t"><div>'+esc(it.name)+(it.qty>1?' × '+it.qty:'')+'</div><small'+(sm?'':' class="un"')+'>'+(sm||'Shared by everyone · tap to claim')+'</small></span><span class="fig">'+rs(it.price)+'</span></button>'+(op?itemPicture(it,ids):'')+'</div>'}).join('');
     h+='<div class="addit"><input id="fin" placeholder="Item, e.g. Pints x3" aria-label="Item name"><input class="p" id="fip" inputmode="decimal" placeholder="₹" aria-label="Item price"><button class="btn s" data-a="itadd">Add</button></div>';
     if(F.items.length){const sub=F.items.reduce((a,b)=>a+b.price,0);h+='<p class="note">Items '+rs(sub)+(amt>sub?' · GST, service and the rest '+rs(amt-sub)+', shared in proportion to what each person had':'')+'</p>'}}
@@ -601,7 +605,7 @@ function drawTabs(){
   const cur=view.name==='group'?'groups':view.name,t=(k,l)=>'<button data-a="tab" data-k="'+k+'" class="'+(cur===k?'on':'')+'"'+(cur===k?' aria-current="page"':'')+'>'+ic(k)+l+(k==='notes'&&unseen()?'<span class="dot"></span>':'')+'</button>';
   tabs.innerHTML=t('home','Home')+t('groups','Groups')+(P(me()).joined?'<button class="add" data-a="add" aria-label="Add an expense"><span>+</span></button>':'<span></span>')+t('pool','You')+t('notes','Notes');
 }
-function topBar(){const p=P(me());return '<div class="top"><h1>evenly<span class="beta">BETA</span></h1><span class="sp"></span><button class="as" data-a="tab" data-k="pool" title="Your profile"><b>'+esc(p.name)+'</b></button></div>'}
+function topBar(){const p=P(me());return '<div class="top"><h1>evenly<span class="beta">BETA</span></h1><span class="sp"></span><button class="fbb" data-a="fb">Feedback</button><button class="as" data-a="tab" data-k="pool" title="Your profile"><b>'+esc(p.name)+'</b></button></div>'}
 function friendLn(x,gid){
   const owe=x.net>0,sn=owe?S.snooze[me()+'>'+x.o]:S.snooze[x.o+'>'+me()];
   let sub;
@@ -638,7 +642,7 @@ function groupsView(){
 }
 function group(gid){
   const g=G(gid),ls=lines(gid),ex=S.expenses.filter(e=>e.gid===gid).sort((a,b)=>b.date-a.date);
-  let h='<div class="top"><button class="back" data-a="tab" data-k="groups">‹ Groups</button><span class="sp"></span></div><div class="title">'+esc(g.name)+'</div><p class="sub">'+g.members.map(m=>esc(nm(m))+(P(m).joined?'':' (not joined yet)')).join(', ')+'</p>';
+  let h='<div class="top"><button class="back" data-a="tab" data-k="groups">‹ Groups</button><span class="sp"></span><button class="fbb" data-a="fb">Feedback</button></div><div class="title">'+esc(g.name)+'</div><p class="sub">'+g.members.map(m=>esc(nm(m))+(P(m).joined?'':' (not joined yet)')).join(', ')+'</p>';
   h+='<div class="slip"><div class="k">You and each person · private to the two of you</div><div class="lines">'+(ls.length?ls.map(l=>friendLn(l,gid)).join(''):'<p class="note">You’re square with everyone here.</p>')+'</div></div>';
   h+='<div class="slip"><div class="k">Expenses</div><div class="lines">'+(ex.length?ex.map(e=>{const mine=e.shares[me()]||0,paid=e.paidBy===me();
     const r=paid?rs(e.amount-mine)+'<small>you lent</small>':mine?rs(mine)+'<small>your share</small>':'<small>not involved</small>';
@@ -648,7 +652,7 @@ function group(gid){
 }
 function poolView(){ // the "You" tab in the beta
   const p=P(me()),u=api&&api.user?api.user:{};
-  let h='<div class="top"><h1>evenly<span class="beta">BETA</span></h1></div><div class="title">You</div><p class="sub">How friends see you, and how they pay you.</p>';
+  let h='<div class="top"><h1>evenly<span class="beta">BETA</span></h1><span class="sp"></span><button class="fbb" data-a="fb">Feedback</button></div><div class="title">You</div><p class="sub">How friends see you, and how they pay you.</p>';
   h+='<div class="slip round"><label class="f" for="pn" style="margin-top:0">Your name</label><input class="i" id="pn" value="'+esc(p.name)+'" maxlength="24"><label class="f" for="pu">Your UPI ID</label><input class="i" id="pu" value="'+esc(p.upi||'')+'" placeholder="name@okhdfc" autocapitalize="off" maxlength="60"><p class="note">Friends who owe you get a UPI link with the amount filled in. Evenly never touches the money.</p><div class="err" id="perr"></div><button class="btn d w" data-a="saveme">Save</button></div>';
   h+='<div class="slip round"><b>Keep your account</b><p class="note">You’re signed in on this phone only. Add your email so you can sign back in if you change phones or clear your browser.</p>'+(u.email?'<p class="note">Linked to '+esc(u.email)+'.</p>':'<div class="addit"><input id="pe" type="email" placeholder="you@email.com" aria-label="Email" style="flex:1"><button class="btn s" data-a="linkmail">Link</button></div>')+'</div>';
   h+='<div class="slip round"><b>About this beta</b><p class="note">Evenly is a student capstone in testing with a few friend groups. What one person owes is visible only to them and the person they owe. Nobody sees a ranking, and reminders go privately, never in the group.</p><div class="acts" style="padding-top:8px"><button class="btn s" data-a="onb">How it works</button><button class="btn s" data-a="signout">Sign out</button></div></div>';
@@ -686,6 +690,14 @@ function render(){
 const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),ov=document.getElementById('ov');
 function open(html,keep){const st=sheet.scrollTop;sheet.innerHTML='<div class="grab"></div><button class="x" data-a="close" aria-label="Close">✕</button>'+html;sheet.classList.add('on');scrim.classList.add('on');sheet.scrollTop=keep?st:0}
 function close(){sheet.classList.remove('on');scrim.classList.remove('on')}
+/* tester feedback: rating + note + where they were. Insert-only for testers; only the owner reads it in Supabase. */
+let FB={};
+function screenName(){if(sheet.classList.contains('on')){const h=sheet.querySelector('h3,h2');return 'sheet: '+(h?h.textContent:'?').slice(0,60)}
+  const v=view||{};return v.name+(v.gid&&G(v.gid)?': '+G(v.gid).name:'')}
+function feedbackSheet(){FB={screen:screenName(),rating:0};drawFb()}
+function drawFb(){const R=[[1,'Confusing'],[2,'Meh'],[3,'Okay'],[4,'Good'],[5,'Love it']];
+  open('<h3>How is Evenly so far?</h3><p class="note">Tell us what worked, what confused you, or what you wished it did. Only the Evenly team reads this.</p><div class="rate">'+R.map(([n,t])=>'<button class="btn s'+(FB.rating===n?' on':'')+'" data-a="fbrate" data-n="'+n+'">'+t+'</button>').join('')+'</div><textarea class="i" id="fbnote" rows="4" placeholder="What were you trying to do? What happened?">'+esc(FB.note||'')+'</textarea><p class="note">We’ll note you were on: '+esc(FB.screen)+'</p><div class="acts" style="padding:8px 0 0"><button class="btn p w" data-a="fbsend">Send feedback</button></div>',true)}
+
 scrim.onclick=close;
 let st_,undoSnap=null;
 function snack(m,prev){const s=document.getElementById('snack');document.getElementById('snackT').textContent=m;undoSnap=prev||null;document.getElementById('snackU').style.display=prev?'':'none';s.classList.add('on');clearTimeout(st_);st_=setTimeout(()=>{s.classList.remove('on');undoSnap=null},prev?5000:2600)}
@@ -757,7 +769,7 @@ function drawAdd(keep=true){
   if(F.want&&F.want!==cnt)h+='<div class="hint">You said split '+F.want+' ways, and '+cnt+' '+(cnt===1?'person is':'people are')+' picked.'+(F.want>cnt?' Add the other '+(F.want-cnt)+' to '+esc(g.name)+'? They don’t need an account.<input class="i" id="fx" placeholder="Names, separated by commas" style="margin-top:8px"><button class="btn s" data-a="addppl" style="margin-top:8px">Add to group</button>':' Untap anyone who wasn’t there.')+'</div>';
   h+='<label class="f" for="fp">Paid by</label><select class="i" id="fp">'+g.members.map(m=>'<option value="'+m+'"'+(m===F.paidBy?' selected':'')+'>'+esc(nm(m))+'</option>').join('')+'</select>';
   h+=splitUI(g,amt,sh);
-  if(!F.src)h+='<details class="ai"'+(F.aiOpen?' open':'')+' id="aid"><summary>Or type it like a text <span class="tag">AI</span></summary><textarea class="i" id="aiText" placeholder="Dinner 2400 at Toit, I paid, Rohan only had dessert for 300, rest split with Priya" style="margin-top:6px"></textarea><button class="btn s" style="margin-top:8px" data-a="ai">'+'Fill it in for me'+'</button><span class="note" id="aiMsg"></span></details>';
+  if(!F.src&&AI_ON)h+='<details class="ai"'+(F.aiOpen?' open':'')+' id="aid"><summary>Or type it like a text <span class="tag">AI</span></summary><textarea class="i" id="aiText" placeholder="Dinner 2400 at Toit, I paid, Rohan only had dessert for 300, rest split with Priya" style="margin-top:6px"></textarea><button class="btn s" style="margin-top:8px" data-a="ai">'+'Fill it in for me'+'</button><span class="note" id="aiMsg"></span></details>';
   h+='<div class="err" id="ferr"></div><button class="btn p w" data-a="saveexp" style="margin-top:6px">Save'+(amt?' '+rs(amt):'')+'</button>';
   open(h,keep);
 }
@@ -799,6 +811,10 @@ document.addEventListener('click',async ev=>{
       S.debits.forEach(x=>{if(x.gid===d.g&&x.status==='pending')x.status='declined'});Object.assign(S.pools[d.g],{ended:now(),freed,spentAtEnd:used})});break}
     case 'resend':act('Unblocked in your account.',()=>{const r=resv(d.g,me());if(r){r.status='released';S.debits.forEach(x=>{if(x.gid===d.g&&x.from===me()&&x.status==='pending')x.status='declined'})}});break;
     case 'close':close();break;
+    case 'fb':feedbackSheet();break;
+    case 'fbrate':FB.note=(document.getElementById('fbnote')||{}).value||'';FB.rating=+b.dataset.n;drawFb();break;
+    case 'fbsend':{FB.note=((document.getElementById('fbnote')||{}).value||'').trim();if(!FB.rating&&!FB.note){toast('Pick a rating or write a line first.');break}
+      try{await api.feedback({rating:FB.rating||null,note:FB.note.slice(0,2000)||null,screen:FB.screen.slice(0,100),name:(P(me()).name||'').slice(0,60)});close();snack('Thanks! That really helps.')}catch(e){toast('Couldn’t send that: '+(e.message||'network problem')+'. Try again.')}break}
     case 'ovclose':ov.classList.remove('on');break;
     case 'ovdone':ov.classList.remove('on');try{localStorage.setItem('evenly-onb','1')}catch(e){}break;
     case 'onbnext':{const o=document.getElementById('onb'),i=Math.round(o.scrollLeft/o.clientWidth);if(i>=2){ov.classList.remove('on');try{localStorage.setItem('evenly-onb','1')}catch(e){}}else o.scrollTo({left:(i+1)*o.clientWidth,behavior:'smooth'});break}

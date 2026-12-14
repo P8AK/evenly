@@ -35,7 +35,7 @@
     async note(row){mine(row.from_member)||fail('row-level security');db.notes.push({...row,id:uuid(),created_at:ts()});save()},
     async updateMe(name,upi){db.members.filter(m=>m.user_id===uid).forEach(m=>{m.name=name;m.upi=upi||null});save()},
     async ai(body){if(window.MOCK_AI)return window.MOCK_AI(body);throw new Error('AI not configured')},
-    async linkEmail(){},async signOut(){localStorage.removeItem('evenly-mock-user')}
+    async linkEmail(){},async feedback(row){fresh();(db.feedback=db.feedback||[]).push({...row,user_id:uid,created_at:ts()});save()},async signOut(){localStorage.removeItem('evenly-mock-user')}
   };
   // read the stored database fresh before every call, so two pages never overwrite each other
   for(const k of Object.keys(api))if(typeof api[k]==='function'){const f=api[k];api[k]=(...a)=>{fresh();return f(...a)}}
