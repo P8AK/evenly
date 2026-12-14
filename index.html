@@ -919,7 +919,7 @@ async function boot(){
     await load();
     let fresh=false;if(!goto&&!S.groups.length){goto=await welcome();fresh=true;await load()}
     ready=true;view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);
-    try{if(!localStorage.getItem('evenly-onb')&&!inv)onboard()}catch(e){}
+    try{if(fresh)localStorage.setItem('evenly-onb','1');else if(!localStorage.getItem('evenly-onb')&&!inv)onboard()}catch(e){}
   }catch(e){gate('<h1>evenly</h1><div class="slip round"><h3>Couldn’t connect</h3><p class="note">'+esc(e.message||'Check your internet and try again.')+'</p><button class="btn d s" onclick="location.reload()">Try again</button></div>')}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});

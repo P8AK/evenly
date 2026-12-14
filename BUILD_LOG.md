@@ -8,3 +8,12 @@
 | 2026-12-09 | v0.5 split engine: whole-rupee rounding, Equal except, items with pizza/bowl/glasses/bites, Numbers | Claude | Percent prefill summed to 100.1% after rounding; fixed by putting the remainder on the largest share |
 | 2026-12-09 | Beta: Supabase schema with row-level security, invite-link join, payer-confirmed settling, scoreboard SQL; AI edge function | Claude, Postgres 16 locally | Couldn't run Supabase locally, so the rules were tested on plain Postgres with a stub auth schema and the UI against an in-memory mock with the same rules |
 | 2026-12-09 | Found while testing: typing an amount and then tapping the description lost focus, because the form re-rendered on change | Playwright | Re-render after the focus moves, and put the cursor back |
+
+## 2026-12-14: live test on p8ak.github.io/evenly
+- Connected to Supabase (publishable key only). Anonymous sign-in, create_group, invite link all work live.
+- Logged ₹900 "Equal, except" (one friend double share) → 225 / 225 / 450, saved through add_expense; survives reload.
+- Signed out, opened the invite link as a new person: the preview listed unclaimed names; joined as "Test Friend B". B saw only their own ₹450 line, not the other friend's share (privacy rule holds on the real database).
+- B tapped "I've paid ₹450": settlement saved, line shows "waiting" for the payer.
+- AI helper: edge function not deployed yet, so "Fill it in for me" shows the offline guess (amount and payer right, uneven part missed). Works as designed until the function and key are added.
+- Fixed: for a brand-new user, the how-it-works overlay opened on top of the invite sheet. The welcome screen already explains it, so new users now skip the overlay.
+- Not tested live: payer confirming (the test payer was signed out to act as the friend; confirm is covered by the SQL tests and the mock end-to-end test).
