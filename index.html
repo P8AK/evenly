@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f1d1b">
+<meta name="description" content="Evenly beta: split shared costs with friends, settle by UPI, and nobody has to chase.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Evenly beta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly bill that settles itself; never scolds, speaks for the payer so they don't have to.
+   IDEA: the torn-off restaurant receipt. Every balance is a slip; when it closes, Evenly stamps it SQUARE.
+   PICTURE: the app itself on a dark table; the top slip with your private total is the hero.
+   COLOUR and TYPE: dark table #1f1d1b, white paper, ink; vermilion only for the one button to press and the stamp. Plex Mono for figures, Instrument Sans for words, Sofia Sans Condensed for titles.
+   LAYOUT: one 460px column; quick-things queue under the slip; tab bar with a big add button; sheets are paper. */
+:root{color-scheme:dark;--table:#1f1d1b;--table2:#2b2926;--tink:#f4f1ec;--tmute:#b9b3aa;--paper:#fff;--ink:#1b1a18;--mute:#746e67;--line:#e6e1da;--dash:#d3cdc5;--soft:#f5f2ee;--acc:#ff4a1c;--accd:#c93510}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--table);color:var(--tink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono,.fig{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.app{max-width:460px;margin:0 auto;min-height:100vh;position:relative;padding:0 12px 120px}
+/* table chrome */
+.top{display:flex;align-items:center;gap:10px;padding:16px 4px 4px}
+.top h1{font:800 26px/1 "Sofia Sans Condensed",sans-serif;margin:0}
+.top .sp{flex:1}
+.top .date{font-size:13px;color:var(--tmute)}
+.as{border:1px dashed #6d675f;background:none;color:var(--tmute);border-radius:99px;padding:6px 12px;font-size:13px;min-height:34px}
+.as b{color:var(--tink);font-weight:600}
+.back{border:0;background:none;color:var(--tink);padding:10px 4px;font-weight:600;min-height:44px}
+.title{font:800 32px/1.05 "Sofia Sans Condensed",sans-serif;margin:2px 4px 2px}
+.sub{color:var(--tmute);font-size:14px;margin:0 4px 6px}
+h2{font-size:13px;font-weight:600;color:var(--tmute);margin:22px 4px 8px}
+/* paper slips */
+.slip{background:var(--paper);color:var(--ink);color-scheme:light;padding:14px 14px 20px;margin-top:12px;position:relative;
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%,#0000 97%,#000) 0 0/14px 100% repeat-x;mask:radial-gradient(circle 6px at 50% 100%,#0000 97%,#000) 0 0/14px 100% repeat-x}
+.slip.round{border-radius:14px;-webkit-mask:none;mask:none;padding-bottom:14px}
+.k{font:600 11px/1.4 "IBM Plex Mono",monospace;color:var(--mute);letter-spacing:.3px;text-transform:uppercase}
+.big{font:600 clamp(36px,11vw,46px)/1.05 "IBM Plex Mono",monospace;margin:4px 0 2px;white-space:nowrap;letter-spacing:-1px}
+.ln{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--dash);padding:10px 0;min-height:48px;color:var(--ink)}
+.ln:first-of-type{border-top:0}
+.ln .t{flex:1}.ln .t div{font-weight:600}.ln .t small{display:block;color:var(--mute);font-size:13px}
+.ln .fig{font-size:16px;font-weight:600;white-space:nowrap;text-align:right}.ln .fig small{display:block;font:500 11px/1.3 "Instrument Sans";color:var(--mute)}
+.lines{margin-top:10px}
+.stamp{position:absolute;right:14px;top:14px;transform:rotate(-12deg);border:2.5px solid var(--acc);color:var(--acc);font:800 18px/1 "Sofia Sans Condensed";padding:4px 9px;border-radius:6px;letter-spacing:1px;pointer-events:none}
+.stamp.sm{font-size:13px;padding:3px 7px;top:12px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--soft);color:var(--ink);flex:none;border:1px solid var(--line)}
+.av.ghost{border-style:dashed;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;text-decoration:none}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.d{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.w{width:100%}
+.btn.s{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.t{background:var(--table2);border-color:#3a3733;color:var(--tink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.tnote{font-size:13px;color:var(--tmute);margin:8px 4px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);background:var(--soft)}
+.src{font-size:11px;padding:1px 7px;margin-right:4px;vertical-align:1px;background:none}
+.src.s-wa{color:#0d6b3a;border-color:currentColor}.src.s-upi{color:#3b3fb3;border-color:currentColor}.src.s-ai{color:var(--accd);border-color:currentColor}.src.s-app{color:var(--mute)}
+/* quick things */
+.qhead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 8px}
+.qhead h2{margin:0}.qhead span{font-size:12px;color:var(--tmute)}
+.qt{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.qt::-webkit-scrollbar{display:none}
+.qc{flex:0 0 86%;scroll-snap-align:start;background:var(--paper);color:var(--ink);color-scheme:light;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.qc.only{flex-basis:100%}
+.qc .h{display:flex;gap:10px;align-items:flex-start}.qc .h .t{flex:1}.qc .h b{display:block;font-weight:600;line-height:1.3}.qc .h small{color:var(--mute);font-size:13px}
+.qc .acts{margin-top:auto}
+.qnav{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.qnav button{width:36px;height:32px;border-radius:9px;border:1px solid #3a3733;background:var(--table2);color:var(--tink)}
+.calm{background:var(--table2);border-radius:14px;padding:14px;color:var(--tmute);font-size:14px}
+/* pool strip */
+.strip{display:flex;align-items:center;gap:10px;width:100%;background:var(--table2);border:1px solid #3a3733;border-radius:14px;padding:12px 14px;color:var(--tink);text-align:left;margin-top:12px;min-height:52px}
+.strip .t{flex:1}.strip small{display:block;color:var(--tmute);font-size:12px}.strip .fig{font-weight:600}
+.strip i{font-style:normal;color:var(--tmute);transition:transform .15s}.strip.open i{transform:rotate(90deg)}
+.pool h4{margin:0;font:600 11px/1.4 "IBM Plex Mono";color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
+.pool .top{padding:4px 0 0;align-items:baseline;flex-wrap:wrap;gap:8px}
+.pool .top b{font:600 30px/1 "IBM Plex Mono";letter-spacing:-1px;white-space:nowrap}.pool .top span{color:var(--mute);font-size:14px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 6px;display:flex}
+.bar i{display:block;height:100%}.bar i.used{background:var(--acc)}.bar i.free{background:var(--ink)}
+.legend{display:flex;gap:6px 14px;font-size:13px;color:var(--mute);flex-wrap:wrap;margin-bottom:6px}.legend b{color:var(--ink);font-weight:600;white-space:nowrap}
+.mem{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--dash);font-size:15px}
+.mem .t{flex:1}.mem .t small{display:block;color:var(--mute);font-size:12px}
+.mem .n{font:600 15px/1.1 "IBM Plex Mono";white-space:nowrap;text-align:right}.mem .n small{display:block;font:500 11px/1.3 "Instrument Sans";color:var(--mute)}
+.deb{background:#fff3ee;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;color:var(--ink)}
+.deb .acts{padding-top:8px}
+/* tab bar */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(460px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:#171614;border-top:1px solid #33302c;padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:6}
+.tabs button{background:none;border:0;color:var(--tmute);font-size:12px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{color:var(--tink);font-weight:700}
+.tabs .add{margin-top:-24px}
+.tabs .add span{width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(255,74,28,.45)}
+.tabs .dot{position:absolute;top:8px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--acc)}
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;display:none}.scrim.on{display:block}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:min(460px,100%);max-height:90vh;overflow:auto;background:var(--paper);color:var(--ink);color-scheme:light;border-radius:20px 20px 0 0;z-index:11;padding:8px 18px 28px;transition:transform .22s ease}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 10px}
+.x{position:absolute;top:8px;right:10px;border:0;background:none;width:44px;height:44px;font-size:18px;color:var(--ink)}
+.sheet h3{font:800 26px/1.05 "Sofia Sans Condensed",sans-serif;margin:6px 40px 4px 0}
+.sheet p{margin:6px 0}
+.sheet .big{color:var(--ink)}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+input.i,select.i,textarea.i{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);min-height:48px;color:var(--ink)}
+textarea.i{min-height:64px;resize:vertical}
+.amtin{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--ink);padding:6px 0;margin-top:6px}
+.amtin span{font:600 34px/1 "IBM Plex Mono"}
+.amtin input{border:0;outline:0;background:none;font:600 44px/1.1 "IBM Plex Mono";width:100%;letter-spacing:-1px;padding:0}
+.amtin input:focus-visible{outline:none}
+.chipz{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.chipz::-webkit-scrollbar{display:none}
+.chipz button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:7px 12px;font-size:14px;min-height:38px;font-weight:600;color:var(--mute)}
+.chipz button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.face{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:92px;position:relative;color:var(--ink)}
+.face small{font-size:13px;font-weight:600}.face em{font:500 12px "IBM Plex Mono";font-style:normal;color:var(--mute);min-height:16px}
+.face.on{border-color:var(--ink);background:var(--soft)}
+.face.on::after{content:"✓";position:absolute;top:6px;right:8px;font-size:12px;font-weight:700}
+.face:not(.on) .av{opacity:.45}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:40px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.who{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--dash)}
+.who span.t{flex:1;font-weight:600}
+.who input.n{width:100px;text-align:right;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:16px}
+.who .sh{width:84px;text-align:right;color:var(--mute);font:500 13px "IBM Plex Mono";white-space:nowrap}
+details{border-top:1px dashed var(--dash);padding:10px 0;margin-top:10px}summary{font-weight:600;min-height:32px;cursor:pointer}
+.ai .tag{font-size:12px;font-weight:700;color:var(--accd)}
+.msg{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;white-space:pre-wrap;margin:10px 0}
+.hint{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.err{color:var(--accd);font-size:14px;min-height:20px;margin-top:8px}
+.sum{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
+.tg{display:flex;align-items:center;gap:12px;padding:12px 0}.tg .t{flex:1}.tg small{display:block;color:var(--mute);font-size:13px}
+.sw{appearance:none;width:48px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;border:0;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw:checked{background:var(--ink)}.sw:checked::after{left:23px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;margin:10px 0}.kv span:nth-child(even){text-align:right;font:600 14px "IBM Plex Mono";white-space:nowrap}
+ul.l{padding-left:18px;margin:6px 0;font-size:14px}ul.l li{margin:4px 0}
+.empty{padding:22px 10px;text-align:center;color:var(--mute)}
+/* notes */
+.nrow{display:flex;gap:10px;padding:12px 0;border-top:1px dashed var(--dash)}.nrow:first-of-type{border-top:0}
+.nrow .t{flex:1;font-size:15px}.nrow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.nrow .acts{margin-top:8px}
+.nrow.new .t::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:2px}
+/* whatsapp sim */
+.wa{min-height:100vh;display:flex;flex-direction:column;background:#efeae4;color:var(--ink);margin:0 -12px;color-scheme:light}
+.wah{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}.wah .t div{font-weight:700}.wah small{color:var(--mute);font-size:13px}.wah .back{color:var(--ink)}
+.wan{font-size:13px;color:var(--mute);text-align:center;margin:12px 24px}
+.wab{flex:1;padding:6px 12px 96px;display:flex;flex-direction:column;gap:8px}
+.bub{align-self:flex-end;max-width:78%;background:var(--ink);color:#fff;padding:8px 12px;border-radius:16px 16px 4px 16px}.bub small{display:block;text-align:right;font-size:11px;opacity:.7}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px;justify-content:flex-end}.chips button{border:1px dashed var(--dash);background:var(--paper);border-radius:99px;padding:6px 10px;font-size:13px;min-height:34px;color:var(--ink)}
+.wai{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(460px,100%);display:flex;gap:8px;padding:10px 12px;background:var(--paper);border-top:1px solid var(--line);z-index:7}.wai .i{flex:1}
+/* phone notification */
+.nt{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 16px));background:var(--paper);color:var(--ink);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:12px 14px;z-index:30;color-scheme:light}
+.nt small{color:var(--mute);font-size:12px;display:block}.nt b{display:block;margin-top:2px}.nt .acts{padding-top:10px}.nt em{display:block;font-size:12px;color:var(--mute);margin-top:8px;font-style:normal}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(15,14,13,.82);z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.ov .slip{width:min(380px,100%);margin:0;padding:26px 20px 30px}
+.ov .stamp.hero{position:static;display:inline-block;font-size:44px;padding:8px 16px;border-width:4px;margin:6px 0 14px;animation:thump .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes thump{from{transform:rotate(-12deg) scale(2.2);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ov .stamp.hero{animation:none}.sheet{transition:none}}
+.onb{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.onb::-webkit-scrollbar{display:none}
+.onb section{flex:0 0 100%;scroll-snap-align:start;padding:4px 2px}
+.onb h3{font:800 30px/1.05 "Sofia Sans Condensed";margin:8px 0}
+.onb p{color:var(--mute);margin:0 0 6px}
+.pips{display:flex;gap:5px;margin:14px 0}.pips i{width:7px;height:7px;border-radius:4px;background:var(--line)}.pips i.on{width:18px;background:var(--ink)}
+.snack{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 8px 8px 14px;display:none;align-items:center;gap:10px;font-size:14px;z-index:45;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.snack.on{display:flex}.snack span{flex:1}.snack button{border:0;background:none;color:var(--accd);font-weight:700;min-height:38px;padding:0 10px}
+
+/* v0.5 splits */
+.face i.adj{font-style:normal;font-size:11px;font-weight:600;color:var(--accd);line-height:1.2;text-align:center}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{min-width:calc(50% - 3px)}
+@media(min-width:420px){.seg.wrap{flex-wrap:nowrap}.seg.wrap button{min-width:0}}
+.pad{border:1.5px solid var(--ink);border-radius:14px;padding:10px;margin-top:10px}
+.pad b{display:block;font-size:14px;margin-bottom:8px}
+.say{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+.say b{font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools label.btn{cursor:pointer}
+.itm{border-top:1px dashed var(--dash)}
+.itm .ln{border-top:0}
+.itm.open{background:var(--soft);border-radius:12px;padding:0 10px 10px;margin:4px -10px}
+.itm .ln small.un{color:var(--accd);font-weight:600}
+.brush{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.brush button{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:3px 10px 3px 3px;min-height:40px;font-weight:600;font-size:13px;color:var(--ink)}
+.brush button .av{width:28px;height:28px;font-size:11px}
+.brush button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.pic{display:flex;justify-content:center;margin:6px 0}
+.pic svg{width:100%;max-width:240px;height:auto}
+.wedge{cursor:pointer;stroke:#fff;stroke-width:3}.wedge:focus-visible{outline:none;stroke:var(--ink);stroke-width:5}
+.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:6px 0}
+.tok{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);padding:4px 2px}
+.tok svg{width:26px;height:34px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:6px 0}
+.lvls button{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute)}
+.lvls button .av{width:26px;height:26px;font-size:11px}
+.lvls button.l0 .av{opacity:.4}.lvls button.l1{border-style:dashed;border-color:var(--ink);color:var(--ink)}.lvls button.l2,.lvls button.l3{border-color:var(--ink);color:var(--ink);background:var(--paper)}
+.scp{display:flex;align-items:center;gap:8px;padding:4px 0}
+.scp .t{flex:1;font-weight:600;font-size:14px}.scp .t small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.scp button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:20px;font-weight:600;color:var(--ink)}
+.scp span.n{font:600 15px "IBM Plex Mono";min-width:24px;text-align:center}
+.kinds{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.kinds button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 10px;font-size:13px;min-height:36px;font-weight:600;color:var(--mute)}
+.kinds button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.addit{display:flex;gap:6px;margin-top:10px}
+.addit input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--paper);color:var(--ink)}
+.addit input:first-child{flex:1}.addit input.p{width:96px;text-align:right}
+.linkb{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:13px;min-height:36px;padding:0}
+.sum .bad{color:var(--accd);font-weight:600}
+.beta{font:600 10px/1 "IBM Plex Mono";border:1px solid #6d675f;color:var(--tmute);border-radius:5px;padding:3px 5px;margin-left:6px;vertical-align:4px}
+.gate{max-width:460px;margin:0 auto;padding:28px 16px 40px}
+.gate h1{font:800 44px/1 "Sofia Sans Condensed";margin:0 0 6px}
+.gate .slip h3{font:800 26px/1.05 "Sofia Sans Condensed";margin:4px 0 6px}
+.pick{display:grid;gap:8px;margin-top:10px}
+.pick button{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 12px;min-height:54px;font-weight:600;text-align:left;color:var(--ink)}
+.pick button.on{border-color:var(--ink);background:var(--soft)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.offline{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#ffe9e2;color:var(--ink);font-size:13px;padding:6px 12px;border-radius:0 0 10px 10px;z-index:30}
+</style>
+</head>
+<body>
+<div class="app" id="app"><p class="tnote">Loading Evenly…</p></div>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="snack" id="snack" role="status"><span id="snackT"></span><button id="snackU">Undo</button></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const DAY=864e5, now=()=>Date.now(), KEY='evenly-beta';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=p=>'₹'+(p/100).toLocaleString('en-IN',{maximumFractionDigits:p%100?2:0});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ago=t=>{const d=Math.floor((now()-t)/DAY);return d<=0?'today':d===1?'yesterday':d+' days ago'};
+const ini=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+/* ---------- data: Supabase in the beta, an in-memory stand-in for tests ---------- */
+const CFG=window.EVENLY_CONFIG||{};
+const BASE=location.origin+location.pathname;
+let api=null,ME=null,MID={},MROW={};
+const emptyS=()=>({v:3,pools:{},res:{},debits:[],viewAs:null,people:[],groups:[],expenses:[],settles:[],auto:{},snooze:{},nudges:[],seen:{},captures:[],wa:[],tone:{}});
+let S=emptyS();
+try{S.seen=JSON.parse(localStorage.getItem(KEY+'-seen'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY+'-seen',JSON.stringify(S.seen))}catch(e){}};
+const pidOf=m=>m.user_id||('m'+m.id);
+const mid=(gid,pid)=>MID[gid]&&MID[gid][pid];
+function build(d){
+  const N=emptyS();N.seen=S.seen;N.viewAs=ME;MID={};MROW={};
+  const ppl={};
+  for(const m of [...d.members].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)))){
+    const p=pidOf(m);MROW[m.id]={gid:m.group_id,pid:p};(MID[m.group_id]??={})[p]=m.id;
+    const ex=ppl[p];if(!ex||(m.upi&&!ex.upi))ppl[p]={id:p,name:(ex&&ex.name)||m.name,upi:m.upi||(ex&&ex.upi)||'',joined:!!m.user_id};}
+  N.people=Object.values(ppl);
+  N.groups=d.groups.map(g=>({id:g.id,name:g.name,invite:g.invite,created:+new Date(g.created_at),members:[...new Set(d.members.filter(m=>m.group_id===g.id).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))).map(pidOf))]}));
+  const sh={};for(const x of d.shares){const r=MROW[x.member_id];if(r)(sh[x.expense_id]??={})[r.pid]=+x.amount}
+  N.expenses=d.expenses.filter(e=>MROW[e.paid_by]).map(e=>({id:e.id,gid:e.group_id,desc:e.descr,amount:+e.amount,paidBy:MROW[e.paid_by].pid,date:+new Date(e.created_at),mode:e.mode,how:e.how,src:e.src,mine:e.created_by===ME,shares:sh[e.id]||{}}));
+  N.settles=d.settlements.filter(x=>MROW[x.from_member]&&MROW[x.to_member]).map(x=>({id:x.id,gid:x.group_id,from:MROW[x.from_member].pid,to:MROW[x.to_member].pid,amount:+x.amount,status:x.status==='rejected'?'disputed':x.status,method:x.method,at:+new Date(x.created_at),conf:x.confirmed_at?+new Date(x.confirmed_at):null}));
+  for(const n of [...d.notes].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)))){
+    const f=MROW[n.from_member],t=MROW[n.to_member];if(!f||!t)continue;const k=f.pid+'>'+t.pid,at=+new Date(n.created_at);
+    if(n.kind==='plan'&&n.plan_by){const dt=new Date(n.plan_by+'T20:00:00');N.snooze[k]=+dt}
+    else if(n.kind==='nudge')N.nudges.push({id:n.id,to:t.pid,from:f.pid,gid:n.group_id,at,tone:n.tone});
+    else if(n.kind==='auto')N.auto[k]=n.tone!=='off';
+    else if(n.kind==='tone')N.tone[f.pid]=n.tone;}
+  for(const nd of N.nudges){const x=pairIn(N,nd.gid,nd.to,nd.from);nd.amount=Math.max(0,x)}
+  return N;
+}
+function pairIn(N,gid,a,b){let n=0;for(const e of N.expenses.filter(e=>e.gid===gid)){if(e.paidBy===b&&e.shares[a])n+=e.shares[a];if(e.paidBy===a&&e.shares[b])n-=e.shares[b]}
+  for(const x of N.settles.filter(x=>x.gid===gid&&x.status==='confirmed')){if(x.from===a&&x.to===b)n-=x.amount;if(x.from===b&&x.to===a)n+=x.amount}return n}
+let loading=null;
+async function load(){if(!api)return;loading=loading||api.loadAll().then(d=>{S=build(d)}).finally(()=>{loading=null});return loading}
+async function refresh(){try{await load();if(!sheet.classList.contains('on'))render()}catch(e){}}
+/* Supabase-backed API */
+function supaApi(sb){
+  const ok=r=>{if(r.error)throw r.error;return r.data};
+  return {
+    async loadAll(){const [g,m,e,s,st,n]=await Promise.all([sb.from('groups').select('id,name,invite,created_at'),sb.from('members').select('id,group_id,user_id,name,upi,created_at'),
+      sb.from('expenses').select('id,group_id,descr,amount,paid_by,mode,how,src,created_by,created_at').is('deleted_at',null),sb.from('shares').select('expense_id,member_id,amount'),
+      sb.from('settlements').select('id,group_id,from_member,to_member,amount,method,status,created_at,confirmed_at'),sb.from('notes').select('id,group_id,from_member,to_member,kind,plan_by,tone,created_at')]);
+      return {groups:ok(g),members:ok(m),expenses:ok(e),shares:ok(s),settlements:ok(st),notes:ok(n)}},
+    createGroup:(name,me,friends)=>sb.rpc('create_group',{p_name:name,p_me:me,p_friends:friends}).then(ok),
+    preview:inv=>sb.rpc('invite_preview',{p_invite:inv}).then(ok),
+    join:(inv,member,name)=>sb.rpc('join_group',{p_invite:inv,p_member:member,p_name:name}).then(ok),
+    addMembers:(gid,names)=>sb.from('members').insert(names.map(n=>({group_id:gid,name:n}))).then(ok),
+    addExpense:x=>sb.rpc('add_expense',{p_group:x.gid,p_descr:x.desc,p_amount:x.amount,p_paid_by:x.paidBy,p_mode:x.mode,p_how:x.how,p_src:x.src,p_shares:x.shares}).then(ok),
+    deleteExpense:(id,undo)=>sb.from('expenses').update({deleted_at:undo?null:new Date().toISOString()}).eq('id',id).then(ok),
+    settle:rows=>sb.from('settlements').insert(rows).then(ok),
+    answer:(id,yes)=>sb.rpc('answer_settlement',{p_id:id,p_ok:yes}).then(ok),
+    note:row=>sb.from('notes').insert(row).then(ok),
+    updateMe:async(name,upi)=>{const r=await sb.from('members').update({name,upi:upi||null}).eq('user_id',ME);ok(r);await sb.auth.updateUser({data:{name}})},
+    ai:async body=>{const r=await sb.functions.invoke('ai',{body});if(r.error)throw r.error;return r.data},
+    linkEmail:email=>sb.auth.updateUser({email}).then(ok),
+    signOut:()=>sb.auth.signOut()
+  }}
+const P=id=>S.people.find(p=>p.id===id)||{name:'?',id};
+const G=id=>S.groups.find(g=>g.id===id);
+const me=()=>ME;
+const nm=id=>id===me()?'You':P(id).name;
+let view={name:'home'};
+const SRC={wa:'WhatsApp',upi:'UPI prompt',ai:'AI fill',app:'In app'};
+const badge=k=>'<span class="pill src s-'+k+'">'+SRC[k]+'</span>';
+function parseQuick(t){
+  const s=String(t).replace(/₹|\brs\.?|\binr\b/gi,' ');
+  const NR=/(?:\/|÷|split\s*(?:by|in|between|into)?\s*|by\s+)(\d{1,2})\b(?:\s*(?:ways|people|ppl))?/i;
+  const nm_=s.match(NR), s2=nm_?s.replace(nm_[0],' '):s;
+  const m=s2.match(/(\d[\d,]*(?:\.\d+)?)\s*(k\b)?/i);
+  const amount=m?Math.round(parseFloat(m[1].replace(/,/g,''))*(m[2]?1000:1)*100)/100:0;
+  let desc=(s2.match(/\(([^)]+)\)/)||[])[1];
+  if(!desc)desc=(m?s2.replace(m[0],' '):s2).replace(/[()]/g,' ').replace(/\b(paid|for|i|spent)\b/gi,' ').replace(/\s+/g,' ').trim();
+  desc=(desc||'').slice(0,50);return {amount,n:nm_?+nm_[1]:null,desc:desc.charAt(0).toUpperCase()+desc.slice(1)};
+}
+
+/* ---------- money model: pairwise, private ---------- */
+function pair(gid,a,b){ // >0 : a owes b
+  const ev=[];
+  for(const e of S.expenses.filter(e=>e.gid===gid)){
+    if(e.paidBy===b&&e.shares[a])ev.push([e.date,e.shares[a]]);
+    if(e.paidBy===a&&e.shares[b])ev.push([e.date,-e.shares[b]]);}
+  let pend=0;
+  for(const s of S.settles.filter(s=>s.gid===gid)){
+    if(s.status==='confirmed'){if(s.from===a&&s.to===b)ev.push([s.conf,-s.amount]);if(s.from===b&&s.to===a)ev.push([s.conf,s.amount]);}
+    if(s.status==='claimed'&&((s.from===a&&s.to===b)||(s.from===b&&s.to===a)))pend+=s.from===a?s.amount:-s.amount;}
+  ev.sort((x,y)=>x[0]-y[0]);let n=0,since=null;
+  for(const [t,v] of ev){const was=n;n+=v;if(Math.sign(n)!==Math.sign(was)&&n!==0)since=t;if(n===0)since=null;}
+  return {net:n,pend,since};
+}
+const daysOpen=s=>s?Math.max(0,Math.floor((now()-s)/DAY)):0;
+function lines(gid,who=me()){ // my lines in a group
+  return G(gid).members.filter(o=>o!==who).map(o=>({o,gid,...pair(gid,who,o)})).filter(l=>l.net!==0);
+}
+function people(who=me()){ // cross-group, per friend
+  const m={};
+  for(const g of S.groups.filter(g=>g.members.includes(who)))for(const l of lines(g.id,who)){
+    (m[l.o]??={o:l.o,net:0,pend:0,since:null,parts:[]});const x=m[l.o];x.net+=l.net;x.pend+=l.pend;x.parts.push(l);
+    if(l.since&&(!x.since||l.since<x.since))x.since=l.since;}
+  return Object.values(m).filter(x=>x.net!==0).sort((a,b)=>b.net-a.net);
+}
+const clock=since=>{const d=daysOpen(since);return '<div class="clock" aria-label="day '+d+' of 7">'+[...Array(7)].map((_,i)=>'<i class="'+(i<d?(d>7?'late':'on'):'')+'"></i>').join('')+'</div>'};
+const autoOn=(payer,ower)=>S.auto[payer+'>'+ower]!==false;
+
+/* ---------- trip reserve & pool: money stays in each person's bank (UPI block, then debit) ---------- */
+const RK=(g,w)=>g+'>'+w;
+const resv=(g,w)=>{const r=S.res[RK(g,w)];return r&&r.status==='open'?r:null};
+const pendFor=(g,w)=>S.debits.filter(d=>d.gid===g&&d.from===w&&d.status==='pending').reduce((a,d)=>a+d.amount,0);
+const rleft=(g,w)=>{const r=resv(g,w);return r?r.amount-r.used:0};
+function routeRes(e){
+  const pr=resv(e.gid,e.paidBy);if(pr&&e.shares[e.paidBy])pr.used+=Math.max(0,Math.min(rleft(e.gid,e.paidBy)-pendFor(e.gid,e.paidBy),e.shares[e.paidBy]));
+  let n=0;
+  for(const [k,v] of Object.entries(e.shares)){if(k===e.paidBy)continue;const r=resv(e.gid,k);if(!r)continue;
+    const amt=Math.min(rleft(e.gid,k)-pendFor(e.gid,k),v);if(amt<=0)continue;
+    const db={id:uid(),gid:e.gid,exp:e.id,desc:e.desc,from:k,to:e.paidBy,amount:amt,status:'pending',at:now()};S.debits.push(db);n++;if(r.auto)doDebit(db);}
+  return n;
+}
+function doDebit(db){const r=resv(db.gid,db.from);if(!r){db.status='declined';return}
+  const amt=Math.min(db.amount,r.amount-r.used);if(amt<=0){db.status='declined';return}
+  r.used+=amt;db.amount=amt;db.status='done';db.done=now();
+  S.settles.push({id:uid(),gid:db.gid,from:db.from,to:db.to,amount:amt,status:'confirmed',at:now(),conf:now(),age:0,via:'reserve'});}
+
+const app=document.getElementById('app');
+function resSheet(gid){
+  const g=G(gid),pool=S.pools[gid],per=pool?Math.round(pool.budget/g.members.length):500000;
+  open('<h3>'+(pool?'Reserve your share':'Reserve for '+esc(g.name))+'</h3><p style="font-size:15px">Your bank blocks this amount in your own account. It’s still your money. When a friend logs an expense in '+esc(g.name)+', your share is paid to them from it, and you see every one. Whatever’s left is unblocked when the trip ends.</p><label class="f" for="ra">Amount (₹)</label><input class="i" id="ra" inputmode="decimal" value="'+(per/100)+'"><div class="tg"><span class="t"><b>Approve automatically</b><small>Leave off to approve each share with one tap.</small></span><input type="checkbox" class="sw" id="rauto" aria-label="Approve automatically"></div><div class="err" id="ferr"></div><button class="btn p w" data-a="resgo" data-g="'+gid+'">Block in my UPI app</button><p class="note" style="padding:8px 0 0">Simulated. For real, your UPI app asks for your PIN once to set up the block (UPI single-block multiple-debit).</p>');
+}
+function poolSheet(gid){
+  const g=G(gid);
+  open('<h3>Start a trip pool</h3><p style="font-size:15px">Agree on a budget for '+esc(g.name)+'. Everyone reserves their part in their own bank. Whoever pays for something logs it, and each person’s share comes out of their reserve. Everyone in the group sees how much is left in the pool.</p><label class="f" for="pb">Trip budget (₹)</label><input class="i" id="pb" inputmode="decimal" value="30000"><p class="note" id="pper" style="padding:6px 0 0"></p><div class="err" id="ferr"></div><button class="btn p w" data-a="poolgo" data-g="'+gid+'">Start the pool</button>');
+  const up=()=>{const b=parseFloat(document.getElementById('pb').value)||0;document.getElementById('pper').textContent=g.members.length+' people, so '+rs(Math.round(b*100/g.members.length))+' each. People not on Evenly yet settle the usual way.'};
+  document.getElementById('pb').addEventListener('input',up);up();
+}
+function waView(){
+  const msgs=S.wa.filter(m=>m.owner===me());
+  let h='<div class="wa"><div class="wah"><button class="back" data-a="home" aria-label="Back">‹</button><span class="av">E</span><span class="t"><div>Evenly log</div><small>Log only. Evenly never replies here.</small></span></div>';
+  h+='<p class="wan">Simulated chat. For real, you’d save Evenly’s WhatsApp number as a contact and text it like a friend. Entries wait in Evenly under “To sort”.</p>';
+  h+='<div class="wab">'+msgs.map(m=>'<div class="bub"><div>'+esc(m.text)+'</div><small>'+new Date(m.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' ✓✓</small></div>').join('')+'</div>';
+  h+='<div class="chips">'+['1200 cab /3','5000/5','Movie 840 split 2','2.4k (groceries) /4'].map(x=>'<button data-a="wachip" data-t="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
+  h+='<form class="wai" id="waf"><input class="i" id="wat" placeholder="5600 (dinner) /6" autocomplete="off" aria-label="Message"><button class="btn d" type="submit">Send</button></form></div>';
+  app.innerHTML=h;const b=app.querySelector('.wab');b.lastElementChild?.scrollIntoView({block:'end'});
+}
+function waSend(t){t=String(t).trim().slice(0,140);if(!t)return;const q=parseQuick(t);
+  S.wa.push({owner:me(),text:t,at:now()});S.captures.push({id:uid(),src:'wa',owner:me(),raw:t,at:now(),...q});render();scrollTo(0,document.body.scrollHeight);}
+document.addEventListener('submit',e=>{if(e.target.id==='waf'){e.preventDefault();const i=document.getElementById('wat');waSend(i.value);document.getElementById('wat')?.focus()}});
+let upiNow=null;
+function upiSim(){
+  const opts=[['Barbeque Nation',3480,'Barbeque Nation dinner'],['Uber',612,'Uber to the airport'],['PVR Cinemas',1240,'Movie tickets'],['Blinkit',890,'Groceries'],['Third Wave Coffee',760,'Coffee']];
+  const o=opts[Math.floor(Math.random()*opts.length)];upiNow={amount:o[1],desc:o[2],raw:'Paid ₹'+o[1].toLocaleString('en-IN')+' to '+o[0]};
+  let n=document.getElementById('nt');if(!n){n=document.createElement('div');n.id='nt';n.className='nt';n.setAttribute('role','alert');document.body.appendChild(n)}
+  n.innerHTML='<small>Evenly · just now</small><b>You paid '+rs(o[1]*100)+' to '+esc(o[0])+'</b><span>Shared with friends? Split it now or later.</span><div class="acts"><button class="btn p s" data-a="upisplit">Split it</button><button class="btn s" data-a="upilater">Later</button><button class="btn s" data-a="upino">Just me</button></div><em>Simulated phone notification. On Android, Evenly could spot the payment from the bank SMS or UPI notification, only with permission. Nothing is added inside GPay or Paytm.</em>';
+  n.style.display='block';
+}
+const ntHide=()=>{const n=document.getElementById('nt');if(n)n.style.display='none'};
+/* v0.5 split engine: whole rupees, Equal except, items with pictures, Numbers */
+const NUM=['exact','pct','shares'],LV=['none','a bite','half','most'],LW=[0,1,2,4],SCOOP=['none','a little','a plate','a big plate','seconds','went all in'];
+const ins=()=>Object.keys(F.sel).filter(k=>F.sel[k]);
+const fmtN=x=>String(Math.round(x*100)/100);
+function roundSplit(amt,raw,payer){const ids=Object.keys(raw).filter(k=>raw[k]>0);if(!ids.length)return {};
+  const tot=ids.reduce((a,k)=>a+raw[k],0),s={};let used=0;
+  const fr=ids.map(k=>{const x=amt*raw[k]/tot/100,f=Math.floor(x);s[k]=f*100;used+=f*100;return [k,x-f]});
+  let left=amt-used;fr.sort((a,b)=>b[1]-a[1]);for(const [k] of fr){if(left<100)break;s[k]+=100;left-=100}
+  if(left>0)s[raw[payer]>0?payer:ids[0]]+=left;return s}
+function exceptRaw(amt){const ids=ins(),a=F.adj;let fixed=0,extra=0,W=0;
+  ids.forEach(i=>{const x=a[i]||{k:'eq'};if(x.k==='only')fixed+=x.v;else{if(x.k==='extra')extra+=x.v;W+=x.k==='x2'?2:1}});
+  const rest=amt-fixed-extra;if(rest<0||(!W&&rest>0))return null;
+  const raw={};ids.forEach(i=>{const x=a[i]||{k:'eq'};raw[i]=x.k==='only'?x.v:rest*(x.k==='x2'?2:1)/(W||1)+(x.k==='extra'?x.v:0)});return raw}
+function guessKind(n,q){n=n.toLowerCase();if(/pizza|cake|pie\b|tart/.test(n))return 'slices';if(/biryani|pulao|fried rice|rice|noodle|hakka|maggi|khichdi|handi|bucket|pasta/.test(n))return 'bowl';return q>1?'units':'tap'}
+function mkItem(name,price,qty){qty=Math.max(1,Math.min(20,Math.round(qty)||1));const it={id:uid(),name:String(name||'Item').slice(0,40),price:Math.max(0,Math.round(price)),qty,kind:guessKind(String(name||''),qty),c:[],w:{}};setKind(it,it.kind);return it}
+function setKind(it,k){it.kind=k;it.c=k==='slices'?Array(8).fill(null):k==='units'?Array(Math.max(2,it.qty)).fill(null):[];it.w={}}
+function itemRaw(it,ids){const r={};
+  if(it.kind==='slices'||it.kind==='units'){const cl=it.c.filter(x=>x&&ids.includes(x));if(!cl.length)return null;cl.forEach(x=>r[x]=(r[x]||0)+it.price/cl.length);return r}
+  const wt=i=>it.kind==='bowl'?(it.w[i]||0):LW[it.w[i]||0],W=ids.reduce((a,i)=>a+wt(i),0);if(!W)return null;
+  ids.forEach(i=>{if(wt(i))r[i]=it.price*wt(i)/W});return r}
+function itemsRaw(){const ids=ins(),raw={};let sub=0;ids.forEach(i=>raw[i]=0);
+  for(const it of F.items){sub+=it.price;const r=itemRaw(it,ids)||Object.fromEntries(ids.map(i=>[i,it.price/ids.length]));for(const k in r)raw[k]+=r[k]}
+  return {raw,sub}}
+function shares(amt){const ids=ins();if(!ids.length)return {ok:false,s:{},msg:'Tap who was in.'};if(!amt)return {ok:false,s:{},msg:''};
+  if(F.mode==='exact'){let tot=0;const s={};ids.forEach(i=>{s[i]=Math.round(parseFloat(F.val[i]||0)*100)||0;tot+=s[i]});return {ok:tot===amt,s,tot,msg:tot===amt?'':tot<amt?rs(amt-tot)+' left to assign':rs(tot-amt)+' too much'}}
+  if(F.mode==='pct'){const v={};let t=0;ids.forEach(i=>{v[i]=parseFloat(F.val[i]||0)||0;t+=v[i]});t=Math.round(t*100)/100;
+    if(Math.abs(t-100)>0.05)return {ok:false,s:Object.fromEntries(ids.map(i=>[i,Math.round(amt*v[i]/100)])),msg:t<100?fmtN(100-t)+'% left to assign':fmtN(t-100)+'% too much'};return {ok:true,s:roundSplit(amt,v,F.paidBy)}}
+  if(F.mode==='shares'){const v={};ids.forEach(i=>v[i]=parseFloat(F.val[i]??1)||0);if(!ids.some(i=>v[i]>0))return {ok:false,s:{},msg:'Give someone at least one share.'};return {ok:true,s:roundSplit(amt,v,F.paidBy)}}
+  if(F.mode==='items'){if(!F.items.length)return {ok:false,s:{},msg:'Scan the bill or add its items.'};const {raw,sub}=itemsRaw();if(amt<sub)return {ok:false,s:{},sub,msg:'The items add up to '+rs(sub)+', more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy),sub}}
+  const raw=F.mode==='except'?exceptRaw(amt):Object.fromEntries(ids.map(i=>[i,1]));
+  if(!raw)return {ok:false,s:{},msg:'Those amounts are more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy)}}
+function adjLabel(m){const x=F.adj[m];if(!x||x.k==='eq')return '';return x.k==='only'?'only '+rs(x.v):x.k==='extra'?'+'+rs(x.v)+' extra':'double share'}
+function howText(){if(F.mode==='except'){const ex=ins().filter(i=>adjLabel(i)).map(i=>nm(i)+' '+adjLabel(i));return ex.length?'Equal, except '+ex.join(', '):'Equal'}
+  if(F.mode==='items')return 'By items: '+F.items.map(it=>it.name).join(', ');return {exact:'Exact amounts',pct:'By percent',shares:'By shares'}[F.mode]||'Equal'}
+function itemSummary(it,ids){const nmv=m=>esc(nm(m));
+  if(it.kind==='slices'||it.kind==='units'){const cnt={};it.c.forEach(x=>{if(x&&ids.includes(x))cnt[x]=(cnt[x]||0)+1});const ks=Object.keys(cnt),left=it.c.filter(x=>!x||!ids.includes(x)).length,u=it.kind==='slices'?'slice':'';
+    return ks.length?ks.map(k=>nmv(k)+' '+cnt[k]).join(', ')+(left?' · '+left+' '+(u?u+(left>1?'s':''):'')+' unclaimed, shared by them':''):''}
+  const ks=ids.filter(i=>it.w[i]);if(!ks.length)return '';return ks.map(k=>nmv(k)+' '+(it.kind==='bowl'?it.w[k]+' scoop'+(it.w[k]>1?'s':''):LV[it.w[k]])).join(', ')}
+const COLS=['#ff4a1c','#3b3fb3','#0d7a55','#b8860b','#7b4a9e','#1f7a8c','#a33b5f','#5b6b2e'];
+function pcol(m){const g=G(F.gid);const k=g.members.indexOf(m);return COLS[(k<0?0:k)%COLS.length]}
+const cav=(m,cls)=>'<span class="av" style="background:'+pcol(m)+';color:#fff;border-color:'+pcol(m)+(cls?';'+cls:'')+'">'+ini(P(m).name)+'</span>';
+function wedgeP(k,n){const a0=k/n*2*Math.PI-Math.PI/2,a1=(k+1)/n*2*Math.PI-Math.PI/2,r=102,c=120;return 'M120,120 L'+(c+r*Math.cos(a0)).toFixed(1)+','+(c+r*Math.sin(a0)).toFixed(1)+' A102,102 0 0 1 '+(c+r*Math.cos(a1)).toFixed(1)+','+(c+r*Math.sin(a1)).toFixed(1)+' Z'}
+function itemPicture(it,ids){let h='';
+  h+='<div class="kinds" role="group" aria-label="Show as">'+[['tap','Who had it'],['slices','Slices'],['bowl','Bowl'],['units','Count']].map(([k,l])=>'<button data-a="itkind" data-id="'+it.id+'" data-k="'+k+'" class="'+(it.kind===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  const brush=()=>'<div class="brush" role="group" aria-label="Who is claiming">'+ids.map(m=>'<button data-a="brush" data-m="'+m+'" class="'+(F.brush===m?'on':'')+'" aria-pressed="'+(F.brush===m)+'">'+cav(m)+esc(nm(m))+'</button>').join('')+'</div>';
+  if(it.kind==='slices'){const n=it.c.length;
+    h+=brush()+'<div class="pic"><svg viewBox="0 0 240 240" role="group" aria-label="'+esc(it.name)+', tap slices to claim"><circle cx="120" cy="120" r="114" fill="#d9a35a"/>'+it.c.map((o,k)=>{const a=(k+.5)/n*2*Math.PI-Math.PI/2,own=o&&ids.includes(o);
+      return '<path class="wedge" tabindex="0" role="button" data-a="itc" data-id="'+it.id+'" data-k="'+k+'" aria-label="Slice '+(k+1)+', '+(own?esc(nm(o)):'unclaimed')+'" d="'+wedgeP(k,n)+'" fill="'+(own?pcol(o):'#f6d27a')+'"/>'+(own?'<text x="'+(120+66*Math.cos(a)).toFixed(1)+'" y="'+(126+66*Math.sin(a)).toFixed(1)+'" text-anchor="middle" font-weight="700" font-size="17" fill="#fff" pointer-events="none">'+esc(ini(P(o).name))+'</text>':'<circle cx="'+(120+58*Math.cos(a)).toFixed(1)+'" cy="'+(120+58*Math.sin(a)).toFixed(1)+'" r="8" fill="#c0392b" pointer-events="none"/>')}).join('')+'</svg></div><p class="note" style="text-align:center">Pick a person, tap their slices. Tap again to give one back.</p>'}
+  else if(it.kind==='units'){const drink=/beer|pint|drink|cocktail|soda|coke|juice|shot|mojito|lassi|chai|coffee|tea|water|wine|whisky|mocktail/i.test(it.name);
+    h+=brush()+'<div class="toks">'+it.c.map((o,k)=>{const own=o&&ids.includes(o),f=own?pcol(o):'#f3e3b0';return '<button class="tok" data-a="itc" data-id="'+it.id+'" data-k="'+k+'" aria-label="'+(k+1)+' of '+esc(it.name)+', '+(own?esc(nm(o)):'unclaimed')+'">'+(drink?'<svg viewBox="0 0 26 34"><path d="M3 2H23L20 32H6Z" fill="'+f+'" stroke="#1b1a18" stroke-width="1.6"/><path d="M3 2H23L22.5 8H3.5Z" fill="#fff" stroke="#1b1a18" stroke-width="1.6"/></svg>':'<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#1b1a18" stroke-width="1.6"/><circle cx="17" cy="17" r="9" fill="'+f+'"/></svg>')+(own?esc(nm(o)):k+1)+'</button>'}).join('')+'</div>'}
+  else if(it.kind==='bowl'){const tot=ids.reduce((a,i)=>a+(it.w[i]||0),0);let y=190,lay='';
+    ids.forEach(i=>{const v=it.w[i]||0;if(!v)return;const hh=130*v/tot;y-=hh;lay+='<rect x="0" y="'+y.toFixed(1)+'" width="240" height="'+(hh+.5).toFixed(1)+'" fill="'+pcol(i)+'"/>'+(hh>15?'<text x="120" y="'+(y+hh/2+5).toFixed(1)+'" text-anchor="middle" font-weight="700" font-size="14" fill="#fff">'+esc(nm(i))+' · '+v+'</text>':'')});
+    h+='<div class="pic"><svg viewBox="0 0 240 210" aria-label="'+esc(it.name)+' bowl"><defs><clipPath id="bw'+it.id+'"><path d="M14 60 H226 Q222 186 120 192 Q18 186 14 60 Z"/></clipPath></defs><ellipse cx="120" cy="60" rx="106" ry="14" fill="#f3e3b0"/><g clip-path="url(#bw'+it.id+')"><rect x="0" y="60" width="240" height="140" fill="#f3e3b0"/>'+lay+'</g><path d="M10 60 H230 Q226 192 120 198 Q14 192 10 60 Z" fill="none" stroke="#1b1a18" stroke-width="3"/><rect x="80" y="196" width="80" height="10" rx="4" fill="#1b1a18"/></svg></div>'+
+      ids.map(i=>'<div class="scp">'+cav(i)+'<span class="t">'+esc(nm(i))+'<small>'+SCOOP[Math.min(5,it.w[i]||0)]+'</small></span><button data-a="its" data-id="'+it.id+'" data-m="'+i+'" data-d="-1" aria-label="One scoop less for '+esc(nm(i))+'">−</button><span class="n">'+(it.w[i]||0)+'</span><button data-a="its" data-id="'+it.id+'" data-m="'+i+'" data-d="1" aria-label="One scoop more for '+esc(nm(i))+'">+</button></div>').join('')}
+  else h+='<div class="lvls">'+ids.map(i=>{const l=it.w[i]||0;return '<button class="l'+l+'" data-a="itw" data-id="'+it.id+'" data-m="'+i+'" aria-label="'+esc(nm(i))+' had '+LV[l]+'">'+cav(i)+esc(nm(i))+'<span>'+LV[l]+'</span></button>'}).join('')+'</div><p class="note">Tap to cycle: none, a bite, half, most. A bite costs a quarter of “most”.</p>';
+  return h+'<button class="linkb" data-a="itdel" data-id="'+it.id+'">Remove this item</button>'}
+function splitUI(g,amt,sh){const ids=ins();
+  let h='<label class="f">How to split</label><div class="seg wrap" role="group" aria-label="How to split">'+[['equal','Equally'],['except','Equal, except'],['items','By items'],['num','Numbers']].map(([k,l])=>{const on=k==='num'?NUM.includes(F.mode):F.mode===k;return '<button data-a="smode" data-k="'+k+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'">'+l+'</button>'}).join('')+'</div>';
+  if(F.mode==='except'){
+    if(F.adjSel&&F.sel[F.adjSel]){const x=F.adj[F.adjSel]||{k:'eq',v:0};h+='<div class="pad"><b>'+esc(nm(F.adjSel))+' was…</b><div class="chipz" style="flex-wrap:wrap">'+[['eq','Equal'],['only','Only had'],['extra','Had extra'],['x2','Double share'],['out','Not in']].map(([k,l])=>'<button data-a="adjk" data-k="'+k+'" class="'+(x.k===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+      (x.k==='only'||x.k==='extra'?'<div class="amtin" style="margin-top:8px"><span style="font-size:22px">₹</span><input id="fadj" inputmode="decimal" style="font-size:26px" placeholder="'+(x.k==='only'?'their whole share':'cost of their extra')+'" value="'+(x.v?x.v/100:'')+'" aria-label="Amount for '+esc(nm(F.adjSel))+'"></div>':'')+'</div>'}
+    h+='<div class="say" aria-live="polite">'+(ids.some(i=>adjLabel(i))?esc(howText())+'. Everyone else splits the rest.':'Tap anyone above who was different: only had a coke, had extra drinks, or not in at all.')+'</div>'}
+  if(F.mode==='items'){
+    h+='<div class="tools"><label class="btn s d">Scan bill photo<input type="file" accept="image/*" id="fbill" hidden></label><button class="btn s" data-a="samplebill">Try a sample bill</button></div><p class="note" id="billmsg">'+esc(F.billMsg||'Evenly reads the items for you. Check them before saving.')+'</p>';
+    h+=F.items.map(it=>{const sm=itemSummary(it,ids),op=F.itOpen===it.id;return '<div class="itm'+(op?' open':'')+'"><button class="ln" data-a="itopen" data-id="'+it.id+'" aria-expanded="'+op+'"><span class="t"><div>'+esc(it.name)+(it.qty>1?' × '+it.qty:'')+'</div><small'+(sm?'':' class="un"')+'>'+(sm||'Shared by everyone · tap to claim')+'</small></span><span class="fig">'+rs(it.price)+'</span></button>'+(op?itemPicture(it,ids):'')+'</div>'}).join('');
+    h+='<div class="addit"><input id="fin" placeholder="Item, e.g. Pints x3" aria-label="Item name"><input class="p" id="fip" inputmode="decimal" placeholder="₹" aria-label="Item price"><button class="btn s" data-a="itadd">Add</button></div>';
+    if(F.items.length){const sub=F.items.reduce((a,b)=>a+b.price,0);h+='<p class="note">Items '+rs(sub)+(amt>sub?' · GST, service and the rest '+rs(amt-sub)+', shared in proportion to what each person had':'')+'</p>'}}
+  if(NUM.includes(F.mode)){
+    h+='<div class="seg" style="margin-top:10px" role="group" aria-label="Numbers">'+[['exact','Exact ₹'],['pct','Percent'],['shares','Shares']].map(([k,l])=>'<button data-a="nmode" data-k="'+k+'" class="'+(F.mode===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+      ids.map(m=>'<div class="who"><span class="t">'+esc(nm(m))+'</span><input class="n" data-a="val" data-m="'+m+'" inputmode="decimal" value="'+esc(F.val[m]??'')+'" placeholder="'+(F.mode==='exact'?'₹':F.mode==='pct'?'%':'1')+'" aria-label="'+esc(nm(m))+' '+F.mode+'"><span class="sh">'+(sh.ok&&sh.s[m]?rs(sh.s[m]):F.mode==='pct'?'%':'')+'</span></div>').join('')}
+  h+='<div class="sum"><span>'+(sh.ok?'Adds up to '+rs(amt):'<span class="bad">'+esc(sh.msg||'')+'</span>')+'</span><span>'+(sh.ok&&F.mode!=='exact'?'Rounded to whole rupees':'')+'</span></div>';
+  return h}
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.82).split(',')[1]}finally{URL.revokeObjectURL(url)}}
+async function scanBill(file){const msg=t=>{F.billMsg=t;const el=document.getElementById('billmsg');if(el)el.textContent=t};
+  msg('Reading the bill…');
+  try{const image=await shrink(file);const r=await api.ai({kind:'bill',image,mediaType:'image/jpeg'});
+    if(!r||r.error)throw new Error(r&&r.error||'no');
+    const its=(Array.isArray(r.items)?r.items:[]).filter(x=>x&&x.price>0).slice(0,30).map(x=>mkItem(x.name,x.price*100,x.qty));
+    if(!its.length){msg('Couldn’t find items on that photo. Try a sharper photo, or add them by hand.');return}
+    syncForm();F.items=its;F.itOpen=null;if(r.total>0)F.amount=String(r.total);if(!F.desc&&r.place)F.desc=String(r.place).slice(0,60);F.billMsg='Read '+its.length+' items. Check them, then tap an item to claim it.';drawAdd()}
+  catch(e){msg('Couldn’t read that photo right now. Add the items by hand, or try again.')}}
+/* AI parse with offline fallback */
+let sample=null;
+async function aiFill(){
+  const txt=document.getElementById('aiText').value.trim(),msg=document.getElementById('aiMsg');if(!txt)return;
+  const g=G(F.gid),names=g.members.map(m=>P(m).name);msg.innerHTML=' <span class="spin"></span> Reading…';
+  let r=null,usedAi=false;
+  try{r=await api.ai({kind:'text',text:txt,names,writer:P(me()).name});usedAi=!!(r&&typeof r==='object'&&!r.error)}catch(e){}
+  if(!usedAi)r=guess(txt,names);
+  const id=n=>g.members.find(m=>P(m).name.toLowerCase()===String(n||'').toLowerCase());
+  syncForm();F.usedAi=usedAi;F.desc=String(r.desc||'').slice(0,60);F.amount=r.amount?String(r.amount):F.amount;F.paidBy=id(r.paidBy)||me();
+  const ppl=Array.isArray(r.people)?r.people:[];F.adj={};F.adjSel=null;
+  if(ppl.length){F.sel={};F.val={};g.members.forEach(m=>F.sel[m]=false);
+    for(const p of ppl){const m=id(p.name);if(!m)continue;F.sel[m]=true;const v=p.value!=null?Math.round(+p.value*100):0;
+      if(p.kind==='only')F.adj[m]={k:'only',v};else if(p.kind==='extra')F.adj[m]={k:'extra',v};else if(p.kind==='double')F.adj[m]={k:'x2',v:0};else if(p.kind==='exact'||p.value!=null)F.val[m]=String(p.value)}}
+  F.mode=r.mode==='except'||Object.keys(F.adj).length?'except':r.mode==='exact'?'exact':'equal';
+  drawAdd();document.getElementById('aiText').value=txt;document.getElementById('aiMsg').textContent=usedAi?' Check it, then save. Nothing is saved until you tap Save.':' AI isn’t on yet, so this is an offline guess. Check it before saving.';
+}
+function guess(txt,names){
+  const nums=(txt.match(/\d[\d,]*(\.\d+)?/g)||[]).map(n=>parseFloat(n.replace(/,/g,'')));
+  const lower=txt.toLowerCase(),ppl=names.filter(n=>lower.includes(n.toLowerCase())).map(n=>({name:n,value:null}));
+  ppl.push({name:P(me()).name,value:null});
+  const payer=names.find(n=>new RegExp(n+'\\s+paid','i').test(txt));
+  return {desc:txt.split(/[,\d]/)[0].trim()||'Expense',amount:nums[0]||0,paidBy:payer||P(me()).name,mode:'equal',people:ppl.length>1?ppl:[]};
+}
+function score(){
+  const inExp=new Set();S.expenses.forEach(e=>{inExp.add(e.paidBy);Object.keys(e.shares).forEach(k=>inExp.add(k))});
+  const on=S.people.filter(p=>p.joined&&inExp.has(p.id)).length;
+  const rep=S.groups.filter(g=>new Set(S.expenses.filter(e=>e.gid===g.id).map(e=>new Date(e.date).toDateString())).size>=2).length;
+  let owed=0;S.expenses.forEach(e=>Object.entries(e.shares).forEach(([k,v])=>{if(k!==e.paidBy)owed+=v}));
+  const fast=S.settles.filter(s=>s.status==='confirmed'&&(s.age??0)<=7).reduce((a,s)=>a+s.amount,0);
+  return {on,rep,rate:owed?Math.round(fast/owed*100):0};
+}
+function newGroupSheet(){open('<h3>New group</h3><label class="f" for="ng">Group name</label><input class="i" id="ng" placeholder="Saturday football"><label class="f" for="nf">Friends, separated by commas</label><input class="i" id="nf" placeholder="Ishaan, Tara"><p class="note" style="padding:6px 0 0">They don’t need to install anything. You get one link to send the group.</p><div class="err" id="ferr"></div><button class="btn p w" data-a="mkgroup">Create group</button>')}
+function inviteSheet(gid){const g=G(gid),t='Join "'+g.name+'" on Evenly so we can split and settle without anyone keeping score. No app to install: '+BASE+'?j='+g.invite;open('<h3>Invite to '+esc(g.name)+'</h3><div class="msg">'+esc(t)+'</div><div class="acts" style="padding:0"><a class="btn p s" href="https://wa.me/?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn s" data-a="copy" data-t="'+esc(t)+'">Copy link</button></div><p class="note" style="padding:8px 0 0">Anyone with this link can join '+esc(g.name)+'. Send it in your group chat.</p>')}
+
+function markPaid(o,gid,status){ // one settlement per group line, written to the server
+  const parts=gid?[{gid,...pair(gid,me(),o)}]:people().find(p=>p.o===o).parts,rows=[];
+  for(const p of parts){const rem=Math.abs(p.net)-Math.abs(p.pend);if(rem<=0)continue;
+    if(status==='cash')rows.push({group_id:p.gid,from_member:mid(p.gid,o),to_member:mid(p.gid,me()),amount:rem,method:'cash',status:'confirmed'});
+    else rows.push({group_id:p.gid,from_member:mid(p.gid,me()),to_member:mid(p.gid,o),amount:rem,method:'upi',status:'claimed'});}
+  return rows.length?api.settle(rows):Promise.resolve();
+}
+function notePair(o,kind,extra,gid){ // a private note between me and one friend
+  const g=gid||(people().find(p=>p.o===o)?.parts[0]?.gid)||S.groups.find(x=>x.members.includes(o))?.id;
+  return api.note({group_id:g,from_member:mid(g,me()),to_member:mid(g,o),kind,...extra});
+}
+async function run(msg,fn,o,undo){const was=o?people().some(x=>x.o===o):false;
+  try{await fn();await load();close();render();snack(msg,undo?async()=>{await undo();await load();render()}:null);if(o&&was&&!people().some(x=>x.o===o))square(o)}
+  catch(e){toast('Couldn’t save that: '+(e.message||'network problem')+'. Try again.')}}
+
+/* ---------- v0.4 view layer: receipt look, quick-things layout ---------- */
+S.tone=S.tone||{};
+const ageTxt=since=>{const d=daysOpen(since);return d<=2?'fresh':d<7?d+' days old':'over a week old'};
+const TONES={casual:'Casual',hinglish:'Hinglish',formal:'Formal'};
+function toneTxt(tone,to,amt,from,groups,link){
+  const g=groups.join(' and ');
+  if(tone==='hinglish')return 'Hey '+to+'! Evenly here. '+g+' ka '+amt+' '+from+' ke saath pending hai. Jab time mile, UPI se 2 taps mein settle kar do.'+(link||'');
+  if(tone==='formal')return 'Hello '+to+', this is a reminder from Evenly that '+amt+' for '+g+' is outstanding with '+from+'. You can settle it by UPI whenever convenient.'+(link||'');
+  return 'Hi '+to+', quick note from Evenly: '+amt+' is open with '+from+' for '+g+'. Pay by UPI in two taps whenever it suits you.'+(link||'');
+}
+const sgn=(n)=>(n>0?'−':'+')+rs(Math.abs(n));
+const dateStr=t=>new Date(t).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+
+function debRow(db){return '<div class="deb"><b>'+esc(nm(db.to))+' paid for '+esc(db.desc)+'.</b> Take your '+rs(db.amount)+' from your '+esc(G(db.gid).name)+' reserve?<div class="acts"><button class="btn p s" data-a="debok" data-id="'+db.id+'">Approve '+rs(db.amount)+'</button><button class="btn s" data-a="debno" data-id="'+db.id+'">Pay another way</button></div></div>'}
+function poolStats(gid){const g=G(gid),pool=S.pools[gid];const rsv=g.members.map(m=>[m,S.res[RK(gid,m)]]),open=rsv.filter(([m,r])=>r&&r.status==='open');
+  const tot=open.reduce((a,[m,r])=>a+r.amount,0),used=open.reduce((a,[m,r])=>a+r.used,0);return {rsv,open,tot,used,lf:tot-used,per:pool?Math.round(pool.budget/g.members.length):0}}
+function poolCard(gid){
+  const g=G(gid),pool=S.pools[gid],mine=S.res[RK(gid,me())],pend=S.debits.filter(d=>d.gid===gid&&d.from===me()&&d.status==='pending');
+  if(!P(me()).joined)return '';
+  if(!pool&&!mine)return '<div class="slip round"><h4 class="k">'+esc(g.name)+'</h4><p class="note" style="margin-bottom:10px">No pool or reserve yet.</p><div class="acts"><button class="btn s d" data-a="poolnew" data-g="'+gid+'">Start a trip pool</button><button class="btn s" data-a="resnew" data-g="'+gid+'">Reserve just for me</button></div></div>';
+  const lock='<p class="note">The money stays in each person’s own bank, blocked with UPI’s block-and-debit feature. Evenly never holds it. Simulated here.</p>';
+  let h='<div class="slip pool">';
+  if(pool){
+    const {rsv,tot,used,lf,per}=poolStats(gid);
+    const spent=S.expenses.filter(e=>e.gid===gid&&e.date>=pool.at).reduce((a,e)=>a+e.amount,0);
+    if(pool.ended)return h+'<span class="stamp sm">SQUARE</span><h4>'+esc(g.name)+' · pool ended '+ago(pool.ended)+'</h4><div class="top"><b>'+rs(pool.spentAtEnd??used)+'</b><span>paid from reserves</span></div><p class="note">'+rs(pool.freed||0)+' that nobody used was unblocked in everyone’s own accounts. Nothing to refund.</p></div>';
+    h+='<h4>'+esc(g.name)+' · trip pool · the group sees this</h4><div class="top"><b>'+rs(lf)+'</b><span>left in the pool</span></div>';
+    h+='<div class="bar" role="img" aria-label="'+rs(used)+' used of '+rs(tot)+' reserved"><i class="used" style="width:'+(tot?used/tot*100:0)+'%"></i><i class="free" style="width:'+(tot?lf/tot*100:0)+'%"></i></div>';
+    h+='<div class="legend"><span>Budget <b>'+rs(pool.budget)+'</b></span><span>Reserved <b>'+rs(tot)+'</b></span><span>Used <b>'+rs(used)+'</b></span><span>Spent on trip <b>'+rs(spent)+'</b></span></div>';
+    h+=rsv.map(([m,r])=>'<div class="mem"><span class="av'+(P(m).joined?'':' ghost')+'" style="width:30px;height:30px;font-size:12px">'+ini(P(m).name)+'</span><span class="t">'+esc(nm(m))+'<small>'+(r&&r.status==='open'?'reserved '+rs(r.amount)+(r.auto?' · auto-approve':' · approves each one'):P(m).joined?'hasn’t reserved yet · share '+rs(per):'not on Evenly yet · settles the usual way')+'</small></span><span class="n">'+(r&&r.status==='open'?rs(r.amount-r.used)+'<small>left</small>':'')+'</span></div>').join('');
+    h+=pend.map(debRow).join('');
+    h+='<div class="acts" style="padding-top:10px">'+(mine&&mine.status==='open'?'':'<button class="btn p s" data-a="resnew" data-g="'+gid+'">Reserve my '+rs(per)+'</button>')+'<button class="btn s" data-a="poolend" data-g="'+gid+'">End trip and release</button></div>';
+  }else{
+    if(mine.status!=='open')return h+'<span class="stamp sm">SQUARE</span><h4>'+esc(g.name)+' · your reserve · released</h4><p class="note">'+rs(mine.amount-mine.used)+' was unblocked in your account. '+rs(mine.used)+' went to friends.</p><div class="acts" style="padding-top:8px"><button class="btn s" data-a="resnew" data-g="'+gid+'">Reserve again</button></div></div>';
+    h+='<h4>'+esc(g.name)+' · your trip reserve · only you see this</h4><div class="top"><b>'+rs(mine.amount-mine.used)+'</b><span>left of '+rs(mine.amount)+'</span></div><div class="bar"><i class="used" style="width:'+(mine.used/mine.amount*100)+'%"></i><i class="free" style="width:'+((mine.amount-mine.used)/mine.amount*100)+'%"></i></div>';
+    h+=pend.map(debRow).join('');
+    h+='<div class="acts" style="padding-top:10px"><button class="btn s" data-a="resend" data-g="'+gid+'">Release what’s left</button></div>';
+  }
+  if(mine&&mine.status==='open')h+='<div class="tg" style="padding-bottom:0"><span class="t"><b>Approve automatically</b><small>Off: tap to approve each share. On: your share goes as soon as a friend logs it.</small></span><input type="checkbox" class="sw" data-a="resauto" data-g="'+gid+'"'+(mine.auto?' checked':'')+' aria-label="Approve automatically"></div>';
+  return h+lock+'</div>';
+}
+let poolOpen={};
+function poolStrip(gid){
+  const pool=S.pools[gid],mine=S.res[RK(gid,me())],np=S.debits.filter(d=>d.gid===gid&&d.from===me()&&d.status==='pending').length;
+  if(!P(me()).joined)return '';
+  if(!pool&&!mine)return '<div class="acts" style="margin-top:12px"><button class="btn s t" data-a="poolnew" data-g="'+gid+'">Start a trip pool</button><button class="btn s t" data-a="resnew" data-g="'+gid+'">Reserve just for me</button></div>';
+  let label,sub;
+  if(pool&&!pool.ended){const st=poolStats(gid);label='<span class="fig">'+rs(st.lf)+'</span> left in the pool';sub=st.open.length+' of '+G(gid).members.length+' reserved'+(np?' · '+np+' to approve':'')}
+  else if(pool){label='Pool ended';sub=rs(pool.freed||0)+' unblocked'}
+  else if(mine.status==='open'){label='<span class="fig">'+rs(mine.amount-mine.used)+'</span> left in your reserve';sub='Only you see this'+(np?' · '+np+' to approve':'')}
+  else{label='Reserve released';sub=rs(mine.amount-mine.used)+' unblocked'}
+  const o=poolOpen[gid];
+  return '<button class="strip'+(o?' open':'')+'" data-a="pstrip" data-g="'+gid+'" aria-expanded="'+!!o+'"><span class="t">'+label+'<small>'+sub+'</small></span><i>›</i></button>'+(o?poolCard(gid):'');
+}
+
+/* quick things: one queue of everything waiting on you */
+function quick(){
+  const q=[];
+  for(const s of S.settles.filter(s=>s.to===me()&&s.status==='claimed'))q.push({t:s.at,h:'<span class="av">'+ini(P(s.from).name)+'</span><span class="t"><b>'+esc(P(s.from).name)+' says they paid '+rs(s.amount)+'</b><small>'+esc(G(s.gid).name)+' · check your bank</small></span>',a:'<button class="btn d s" data-a="confirm" data-id="'+s.id+'">Got it</button><button class="btn s" data-a="dispute" data-id="'+s.id+'">Not yet</button>'});
+  for(const db of S.debits.filter(d=>d.from===me()&&d.status==='pending'))q.push({t:db.at,h:'<span class="av">'+ini(P(db.to).name)+'</span><span class="t"><b>'+rs(db.amount)+' for '+esc(db.desc)+'</b><small>'+esc(P(db.to).name)+' paid · from your '+esc(G(db.gid).name)+' reserve</small></span>',a:'<button class="btn p s" data-a="debok" data-id="'+db.id+'">Approve</button><button class="btn s" data-a="debno" data-id="'+db.id+'">Another way</button>'});
+  for(const c of S.captures.filter(c=>c.owner===me()))q.push({t:c.at,h:'<span class="av">'+(c.src==='wa'?'W':'₹')+'</span><span class="t"><b>“'+esc(c.raw)+'”</b><small>'+badge(c.src)+(c.amount?rs(Math.round(c.amount*100)):'')+(c.n?' split '+c.n+' ways':' · who was in?')+'</small></span>',a:'<button class="btn d s" data-a="sort" data-id="'+c.id+'">Sort it</button><button class="btn s" data-a="solo" data-id="'+c.id+'">Only me</button>'});
+  for(const x of people().filter(x=>x.net-x.pend>0)){const sn=S.snooze[me()+'>'+x.o];
+    q.push({t:x.since||0,h:'<span class="av'+(P(x.o).joined?'':' ghost')+'">'+ini(P(x.o).name)+'</span><span class="t"><b>Pay '+esc(P(x.o).name)+' '+rs(x.net-x.pend)+'</b><small>'+esc(x.parts.map(p=>G(p.gid).name).join(', '))+(sn&&sn>now()?' · you planned '+dateStr(sn):'')+'</small></span>',a:'<button class="btn p s" data-a="pair" data-o="'+x.o+'">Pay now</button>'+(sn&&sn>now()?'':'<button class="btn s" data-a="pair" data-o="'+x.o+'">Pick a day</button>')});}
+  return q;
+}
+const tabs=document.getElementById('tabs');
+const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',groups:'<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 14.6c3 .1 6 1.8 6 5.4"/>',pool:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-3.8 3.6-6 7.5-6s6.9 2.2 7.5 6"/>',notes:'<path d="M5 4h14v16l-3-2-3 2-3-2-3 2-2-1.3z"/><path d="M8 9h8M8 13h6"/>'};
+const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+IC[k]+'</svg>';
+function drawTabs(){
+  if(view.name==='wa'){tabs.style.display='none';return}tabs.style.display='';
+  const cur=view.name==='group'?'groups':view.name,t=(k,l)=>'<button data-a="tab" data-k="'+k+'" class="'+(cur===k?'on':'')+'"'+(cur===k?' aria-current="page"':'')+'>'+ic(k)+l+(k==='notes'&&unseen()?'<span class="dot"></span>':'')+'</button>';
+  tabs.innerHTML=t('home','Home')+t('groups','Groups')+(P(me()).joined?'<button class="add" data-a="add" aria-label="Add an expense"><span>+</span></button>':'<span></span>')+t('pool','You')+t('notes','Notes');
+}
+function topBar(){const p=P(me());return '<div class="top"><h1>evenly<span class="beta">BETA</span></h1><span class="sp"></span><button class="as" data-a="tab" data-k="pool" title="Your profile"><b>'+esc(p.name)+'</b></button></div>'}
+function friendLn(x,gid){
+  const owe=x.net>0,sn=owe?S.snooze[me()+'>'+x.o]:S.snooze[x.o+'>'+me()];
+  let sub;
+  if(x.pend)sub=owe?'you marked '+rs(Math.abs(x.pend))+' paid · waiting':P(x.o).name+' says they paid '+rs(Math.abs(x.pend));
+  else sub=(gid?'':x.parts.map(p=>G(p.gid).name).join(', ')+' · ')+(owe?(sn&&sn>now()?'you plan '+dateStr(sn):'you owe'):(sn&&sn>now()?'plans to pay '+dateStr(sn):ageTxt(x.since)));
+  return '<button class="ln" data-a="pair" data-o="'+x.o+'"'+(gid?' data-g="'+gid+'"':'')+'><span class="t"><div>'+esc(P(x.o).name)+(P(x.o).joined?'':' <span class="pill">not joined yet</span>')+'</div><small>'+esc(sub)+'</small></span><span class="fig">'+sgn(x.net)+'</span></button>';
+}
+function home(){
+  const ps=people(),owe=ps.filter(x=>x.net>0).reduce((s,x)=>s+x.net,0),owed=Math.abs(ps.filter(x=>x.net<0).reduce((s,x)=>s+x.net,0)),net=owed-owe;
+  let h=topBar();
+  h+='<div class="slip">';
+  if(!ps.length)h+='<span class="stamp">SQUARE</span><div class="k">Your slip · only you see this</div><div class="big">₹0</div><div class="k">All square with everyone</div>';
+  else{
+    h+='<div class="k">Your slip · only you see this</div><div class="big">'+(net>=0?'+':'−')+rs(Math.abs(net))+'</div><div class="k">'+(net>=0?'coming back to you':'to pay, overall')+'</div>';
+    h+='<div class="lines">'+ps.map(x=>friendLn(x)).join('')+'</div>';
+    const top1=ps.filter(x=>x.net-x.pend>0).sort((a,b)=>b.net-a.net)[0];
+    if(top1)h+='<button class="btn p w" data-a="pair" data-o="'+top1.o+'" style="margin-top:8px">Pay '+esc(P(top1.o).name)+' '+rs(top1.net-top1.pend)+'</button>';
+  }
+  h+='</div>';
+  if(!P(me()).joined)h+='<div class="slip round"><b>No account needed.</b><p class="note">You opened a link a friend shared. You can see your own amounts, pay by UPI and mark it paid right here. Join to add expenses of your own.</p><button class="btn d s" data-a="join" style="margin-top:10px">Join Evenly</button></div>';
+  const q=quick().sort((a,b)=>b.t-a.t);
+  if(q.length){h+='<div class="qhead"><h2>'+q.length+' quick thing'+(q.length>1?'s':'')+'</h2><span>about '+Math.max(10,q.length*8)+' seconds</span></div><div class="qt" id="qt" tabindex="0" aria-label="Quick things">'+q.map(x=>'<div class="qc'+(q.length===1?' only':'')+'"><div class="h">'+x.h+'</div><div class="acts">'+x.a+'</div></div>').join('')+'</div>'+(q.length>1?'<div class="qnav"><button data-a="qprev" aria-label="Previous">‹</button><button data-a="qnext" aria-label="Next">›</button></div>':'');}
+  else h+='<h2>Quick things</h2><div class="calm">Nothing waiting on you. Enjoy your day.</div>';
+  for(const g of S.groups.filter(g=>g.members.includes(me())&&S.pools[g.id]&&!S.pools[g.id].ended)){const st=poolStats(g.id);h+='<button class="strip" data-a="tab" data-k="pool"><span class="t"><span class="fig">'+rs(st.lf)+'</span> left in the '+esc(g.name)+' pool<small>'+st.open.length+' of '+g.members.length+' reserved</small></span><i>›</i></button>'}
+  const rec=S.settles.filter(s=>s.status==='confirmed'&&(s.from===me()||s.to===me())&&s.conf>now()-7*DAY).sort((a,b)=>b.conf-a.conf).slice(0,2);
+  if(rec.length)h+='<h2>Recently settled</h2>'+rec.map(s=>'<div class="slip"><span class="stamp sm">SETTLED</span><div class="k">'+esc(G(s.gid).name)+(s.via==='reserve'?' · from reserve':'')+'</div><div class="ln" style="border:0"><span class="t"><div>'+(s.to===me()?esc(P(s.from).name)+' paid you':'You paid '+esc(P(s.to).name))+'</div><small>'+ago(s.conf)+'</small></span><span class="fig">'+rs(s.amount)+'</span></div></div>').join('');
+  app.innerHTML=h;
+}
+function groupsView(){
+  const gs=S.groups.filter(g=>g.members.includes(me()));
+  let h=topBar()+'<div class="title">Groups</div>';
+  h+='<div class="slip"><div class="k">Your groups · your position in each</div><div class="lines">'+gs.map(g=>{const n=lines(g.id).reduce((s,l)=>s+l.net,0);return '<button class="ln" data-a="group" data-g="'+g.id+'"><span class="av">'+ini(g.name)+'</span><span class="t"><div>'+esc(g.name)+'</div><small>'+g.members.length+' people · '+S.expenses.filter(e=>e.gid===g.id).length+' expenses'+(S.pools[g.id]&&!S.pools[g.id].ended?' · pool on':'')+'</small></span><span class="fig">'+(n?sgn(n):'square')+'</span></button>'}).join('')+'<button class="ln" data-a="newgroup"><span class="av ghost">+</span><span class="t"><div>New group</div><small>Works even if friends haven’t joined</small></span></button></div></div>';
+  app.innerHTML=h;
+}
+function group(gid){
+  const g=G(gid),ls=lines(gid),ex=S.expenses.filter(e=>e.gid===gid).sort((a,b)=>b.date-a.date);
+  let h='<div class="top"><button class="back" data-a="tab" data-k="groups">‹ Groups</button><span class="sp"></span></div><div class="title">'+esc(g.name)+'</div><p class="sub">'+g.members.map(m=>esc(nm(m))+(P(m).joined?'':' (not joined yet)')).join(', ')+'</p>';
+  h+='<div class="slip"><div class="k">You and each person · private to the two of you</div><div class="lines">'+(ls.length?ls.map(l=>friendLn(l,gid)).join(''):'<p class="note">You’re square with everyone here.</p>')+'</div></div>';
+  h+='<div class="slip"><div class="k">Expenses</div><div class="lines">'+(ex.length?ex.map(e=>{const mine=e.shares[me()]||0,paid=e.paidBy===me();
+    const r=paid?rs(e.amount-mine)+'<small>you lent</small>':mine?rs(mine)+'<small>your share</small>':'<small>not involved</small>';
+    return '<button class="ln" data-a="exp" data-id="'+e.id+'"><span class="t"><div>'+esc(e.desc)+'</div><small>'+esc(nm(e.paidBy))+' paid'+(paid||mine?' '+rs(e.amount):'')+' · '+ago(e.date)+'</small>'+(e.src&&e.src!=='app'&&paid?'<small>'+badge(e.src)+'</small>':'')+'</span><span class="fig">'+r+'</span></button>'}).join(''):'<p class="note">No expenses yet.</p>')+'</div></div>';
+  const pend=g.members.filter(m=>!P(m).joined);h+='<div class="acts" style="margin-top:12px"><button class="btn s t" data-a="invite" data-g="'+gid+'">Invite to group</button></div>'+(pend.length?'<p class="tnote">'+esc(pend.map(m=>P(m).name).join(', '))+' can still see and pay their share once they open the invite link.</p>':'');
+  app.innerHTML=h;
+}
+function poolView(){ // the "You" tab in the beta
+  const p=P(me()),u=api&&api.user?api.user:{};
+  let h='<div class="top"><h1>evenly<span class="beta">BETA</span></h1></div><div class="title">You</div><p class="sub">How friends see you, and how they pay you.</p>';
+  h+='<div class="slip round"><label class="f" for="pn" style="margin-top:0">Your name</label><input class="i" id="pn" value="'+esc(p.name)+'" maxlength="24"><label class="f" for="pu">Your UPI ID</label><input class="i" id="pu" value="'+esc(p.upi||'')+'" placeholder="name@okhdfc" autocapitalize="off" maxlength="60"><p class="note">Friends who owe you get a UPI link with the amount filled in. Evenly never touches the money.</p><div class="err" id="perr"></div><button class="btn d w" data-a="saveme">Save</button></div>';
+  h+='<div class="slip round"><b>Keep your account</b><p class="note">You’re signed in on this phone only. Add your email so you can sign back in if you change phones or clear your browser.</p>'+(u.email?'<p class="note">Linked to '+esc(u.email)+'.</p>':'<div class="addit"><input id="pe" type="email" placeholder="you@email.com" aria-label="Email" style="flex:1"><button class="btn s" data-a="linkmail">Link</button></div>')+'</div>';
+  h+='<div class="slip round"><b>About this beta</b><p class="note">Evenly is a student capstone in testing with a few friend groups. What one person owes is visible only to them and the person they owe. Nobody sees a ranking, and reminders go privately, never in the group.</p><div class="acts" style="padding-top:8px"><button class="btn s" data-a="onb">How it works</button><button class="btn s" data-a="signout">Sign out</button></div></div>';
+  app.innerHTML=h;
+}
+/* inbox: Evenly speaks, the payer doesn't have to */
+function inbox(who=me()){
+  const out=[];
+  for(const x of people(who)){
+    if(x.net-x.pend>0){const d=daysOpen(x.since),sn=S.snooze[who+'>'+x.o];
+      if(autoOn(x.o,who)&&d>=2&&!(sn&&sn>now()))out.push({k:'due',t:x.since+2*DAY,o:x.o,txt:toneTxt(S.tone[x.o]||'casual',P(who).name,rs(x.net-x.pend),P(x.o).name,x.parts.map(p=>G(p.gid).name))});}
+  }
+  for(const n of S.nudges.filter(n=>n.to===who&&n.amount>0))out.push({k:'nudge',t:n.at,o:n.from,txt:toneTxt(n.tone||'casual',P(who).name,rs(n.amount),P(n.from).name,[G(n.gid).name])});
+  for(const s of S.settles.filter(s=>s.from===who&&s.status==='confirmed'&&s.conf>now()-10*DAY&&s.method!=='cash'))out.push({k:'ok',t:s.conf,o:s.to,txt:P(s.to).name+' confirmed your '+rs(s.amount)+' for '+G(s.gid).name+'.'});
+  for(const s of S.settles.filter(s=>s.from===who&&s.status==='disputed'))out.push({k:'disp',t:s.at,o:s.to,txt:P(s.to).name+' hasn’t seen your '+rs(s.amount)+' yet. Check your UPI app for a failed or pending payment.'});
+  for(const s of S.settles.filter(s=>s.to===who&&s.status==='claimed'))out.push({k:'claim',t:s.at,o:s.from,id:s.id,txt:P(s.from).name+' says they paid you '+rs(s.amount)+'. Confirm when you see it.'});
+  for(const db of S.debits.filter(d=>d.from===who&&d.status==='pending'))out.push({k:'deb',t:db.at,o:db.to,id:db.id,txt:P(db.to).name+' paid for '+db.desc+'. Your '+rs(db.amount)+' is ready to come out of your '+G(db.gid).name+' reserve.'});
+  for(const db of S.debits.filter(d=>d.to===who&&d.status==='done'))out.push({k:'ok',t:db.done,o:db.from,txt:rs(db.amount)+' from '+P(db.from).name+'’s reserve came in for '+db.desc+'.'});
+  return out.sort((a,b)=>b.t-a.t);
+}
+const unseen=()=>inbox().filter(n=>n.t>(S.seen[me()]||0)).length;
+function notesView(){
+  const n=inbox(),seen=S.seen[me()]||0;S.seen[me()]=now();
+  let h=topBar()+'<div class="title">Notes from Evenly</div><p class="sub">Private to you. Nobody else in your groups sees these.</p>';
+  h+='<div class="slip">'+(n.length?n.map(x=>'<div class="nrow'+(x.t>seen?' new':'')+'"><span class="av">'+ini(P(x.o).name)+'</span><div class="t">'+esc(x.txt)+'<small>'+ago(x.t)+'</small>'+(x.k==='due'||x.k==='nudge'?'<div class="acts"><button class="btn p s" data-a="pair" data-o="'+x.o+'">Settle up</button></div>':x.k==='deb'?'<div class="acts"><button class="btn p s" data-a="debok" data-id="'+x.id+'">Approve</button><button class="btn s" data-a="debno" data-id="'+x.id+'">Another way</button></div>':x.k==='claim'?'<div class="acts"><button class="btn d s" data-a="confirm" data-id="'+x.id+'">Got it</button><button class="btn s" data-a="dispute" data-id="'+x.id+'">Not yet</button></div>':'')+'</div></div>').join(''):'<p class="empty">Nothing here. You’re all caught up.</p>')+'</div>';
+  app.innerHTML=h;
+}
+function render(){
+  const v=view.name;
+  if(v==='wa')waView();else if(v==='group'&&G(view.gid))group(view.gid);else if(v==='groups')groupsView();else if(v==='pool')poolView();else if(v==='notes')notesView();else home();
+  drawTabs();
+}
+
+/* ---------- sheets, snack, overlays ---------- */
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),ov=document.getElementById('ov');
+function open(html,keep){const st=sheet.scrollTop;sheet.innerHTML='<div class="grab"></div><button class="x" data-a="close" aria-label="Close">✕</button>'+html;sheet.classList.add('on');scrim.classList.add('on');sheet.scrollTop=keep?st:0}
+function close(){sheet.classList.remove('on');scrim.classList.remove('on')}
+scrim.onclick=close;
+let st_,undoSnap=null;
+function snack(m,prev){const s=document.getElementById('snack');document.getElementById('snackT').textContent=m;undoSnap=prev||null;document.getElementById('snackU').style.display=prev?'':'none';s.classList.add('on');clearTimeout(st_);st_=setTimeout(()=>{s.classList.remove('on');undoSnap=null},prev?5000:2600)}
+const toast=m=>snack(m);
+document.getElementById('snackU').onclick=async()=>{if(!undoSnap)return;const f=undoSnap;undoSnap=null;document.getElementById('snack').classList.remove('on');ov.classList.remove('on');try{await f();snack('Undone')}catch(e){toast('Couldn’t undo')}};
+function act(msg,fn,o){const prev=JSON.stringify(S),was=o?people().some(x=>x.o===o):false;fn();close();render();snack(msg,prev);if(o&&was&&!people().some(x=>x.o===o))square(o)}
+function square(o){const f=P(o),txt=P(me()).name+' and '+f.name+' are square. Settled on Evenly.';
+  ov.innerHTML='<div class="slip" style="text-align:center"><div class="k">'+dateStr(now())+'</div><span class="stamp hero">SQUARE</span><h3 style="font:800 28px/1.1 Sofia Sans Condensed;margin:0 0 6px">You and '+esc(f.name)+' are square</h3><p class="note" style="margin-bottom:16px">Nothing open between you, in any group.</p><div class="acts" style="justify-content:center"><a class="btn s" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Share “we’re square”</a><button class="btn d s" data-a="ovclose">Done</button></div><p class="note">Sharing only ever says good news. Nobody sees who still owes.</p></div>';
+  ov.classList.add('on');}
+function onboard(){
+  const sl=[['Paid for everyone?','Log it in three taps. Uneven? Say who had less, or tap what each person had on the bill. Friends open one link to see their share.'],['Evenly does the asking','Private reminders in Evenly’s voice, only to the person involved. Never in the group, never your words.'],['Friends pay in two taps','UPI opens with the amount filled in. You tap Got it, and Evenly stamps it square.']];
+  ov.innerHTML='<div class="slip"><div class="onb" id="onb">'+sl.map((s,i)=>'<section>'+(i===2?'<span class="stamp sm" style="position:static;display:inline-block;margin:4px 0 8px">SQUARE</span>':'<div class="k">'+(i+1)+' of 3</div>')+'<h3>'+s[0]+'</h3><p>'+s[1]+'</p></section>').join('')+'</div><div class="pips" id="pips">'+sl.map((_,i)=>'<i class="'+(i?'':'on')+'"></i>').join('')+'</div><div class="acts"><button class="btn s" data-a="ovdone">Skip</button><button class="btn p s" data-a="onbnext" style="margin-left:auto">Next</button></div></div>';
+  ov.classList.add('on');
+  const o=document.getElementById('onb');o.addEventListener('scroll',()=>{const i=Math.round(o.scrollLeft/o.clientWidth);document.querySelectorAll('#pips i').forEach((p,k)=>p.classList.toggle('on',k===i));const nb=ov.querySelector('[data-a=onbnext]');if(nb)nb.textContent=i===2?'Start':'Next'});
+}
+
+function pairSheet(o,gid){
+  const x=gid?{o,...pair(gid,me(),o),parts:[{gid,...pair(gid,me(),o)}]}:people().find(p=>p.o===o);
+  if(!x||!x.net){close();return}
+  const owe=x.net>0,rem=Math.abs(x.net)-Math.abs(x.pend),f=P(o),gn=x.parts.map(p=>G(p.gid).name);
+  let h='<h3>'+(owe?'You owe '+esc(f.name):esc(f.name)+' owes you')+'</h3><div class="big">'+rs(Math.abs(x.net))+'</div><p class="note">'+x.parts.map(p=>esc(G(p.gid).name)+' '+rs(Math.abs(p.net))).join(' · ')+(owe?'':' · '+ageTxt(x.since))+'</p>';
+  if(owe){
+    if(x.pend)h+='<div class="msg">You marked '+rs(x.pend)+' as paid. Waiting for '+esc(f.name)+' to confirm.</div>';
+    if(rem>0){
+      const upi=f.upi?'upi://pay?pa='+encodeURIComponent(f.upi)+'&pn='+encodeURIComponent(f.name)+'&am='+(rem/100).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Evenly '+gn.join(' + ')):'';
+      h+=upi?'<a class="btn p w" style="margin-top:14px" href="'+esc(upi)+'" data-a="upi">Pay '+rs(rem)+' in your UPI app</a><p class="note">To <span class="mono">'+esc(f.upi)+'</span> <button class="btn s" data-a="copy" data-t="'+esc(f.upi)+'">Copy UPI ID</button></p>':'<p class="msg">'+esc(f.name)+' hasn’t added a UPI ID yet. Pay them directly, then mark it paid here.</p>';
+      h+='<button class="btn d w" style="margin-top:10px" data-a="markpaid" data-o="'+o+'"'+(gid?' data-g="'+gid+'"':'')+'>I’ve paid '+rs(rem)+'</button>';
+      h+='<label class="f">Not today? Pick a day</label><div class="seg">'+[['Fri','Friday'],['1st','Payday (1st)'],['3','In 3 days']].map(([k,l])=>'<button data-a="snooze" data-o="'+o+'" data-k="'+k+'">'+l+'</button>').join('')+'</div><p class="note">'+esc(f.name)+' sees only the day you pick, so they don’t need to ask. Evenly reminds you, not them.</p>';
+    }
+  }else{
+    if(x.pend)h+='<div class="msg">'+esc(f.name)+' says they paid '+rs(-x.pend)+'. Confirm it from your quick things once it shows in your bank.</div>';
+    const sn=S.snooze[o+'>'+me()];
+    if(sn&&sn>now())h+='<div class="msg">'+esc(f.name)+' plans to pay by '+new Date(sn).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+'.</div>';
+    h+='<div class="tg"><span class="t"><b>Let Evenly ask for me</b><small>A private note to '+esc(f.name)+' only, on day 2 and day 5. Never in the group, never your words.</small></span><input type="checkbox" class="sw" data-a="auto" data-o="'+o+'"'+(autoOn(me(),o)?' checked':'')+' aria-label="Let Evenly ask for me"></div>';
+    const tone=S.tone[me()]||'casual',link=f.joined?'':'\nNo app needed: '+BASE+'?j='+G(gid||x.parts[0].gid).invite,txt=toneTxt(tone,f.name,rs(rem),P(me()).name,gn,link);
+    h+='<label class="f">How Evenly sounds</label><div class="seg">'+Object.entries(TONES).map(([k,l])=>'<button data-a="tone" data-k="'+k+'" data-o="'+o+'"'+(gid?' data-g="'+gid+'"':'')+' class="'+(tone===k?'on':'')+'">'+l+'</button>').join('')+'</div><div class="msg">'+esc(txt)+'</div>';
+    h+='<div class="acts"><button class="btn d s" data-a="nudge" data-o="'+o+'" data-g="'+(gid||x.parts[0].gid)+'" data-amt="'+rem+'">Send one now via Evenly</button><a class="btn s" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Share on WhatsApp</a></div>';
+    h+='<details><summary>They paid me in cash</summary><p class="note">Records it as received and settled.</p><button class="btn s" data-a="cash" data-o="'+o+'"'+(gid?' data-g="'+gid+'"':'')+' style="margin-top:8px">Record '+rs(rem)+' received</button></details>';
+  }
+  open(h,pairSheet.keep);pairSheet.keep=false;
+}
+function expSheet(id){
+  const e=S.expenses.find(e=>e.id===id),paid=e.paidBy===me();
+  let h='<h3>'+esc(e.desc)+'</h3><p class="note">'+esc(G(e.gid).name)+' · '+new Date(e.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' · '+(e.how?esc(e.how):'split '+e.mode)+'</p><div class="kv"><span>Total</span><span>'+rs(e.amount)+'</span><span>Paid by</span><span>'+esc(nm(e.paidBy))+'</span>'+(e.src&&paid?'<span>Logged via</span><span>'+SRC[e.src]+'</span>':'');
+  const vis=paid?Object.keys(e.shares):[me()].filter(k=>e.shares[k]);
+  for(const k of vis)h+='<span>'+(k===me()?'Your share':esc(nm(k))+'’s share')+'</span><span>'+rs(e.shares[k])+'</span>';
+  h+='</div>'+(paid?'':'<p class="note">Other people’s shares stay between them and '+esc(P(e.paidBy).name)+'.</p>');
+  if(paid||e.mine)h+='<button class="btn s" data-a="delexp" data-id="'+e.id+'" style="margin-top:12px">Delete expense</button>';
+  open(h);
+}
+/* add expense: amount first, tap faces */
+let F;
+function addSheet(gid,c){
+  const mine=S.groups.filter(g=>g.members.includes(me()));
+  if(!gid){const last=S.expenses.filter(e=>mine.some(g=>g.id===e.gid)).sort((a,b)=>b.date-a.date)[0];gid=last?.gid||mine[0]?.id}
+  if(!gid){newGroupSheet();return}
+  F={gid,desc:'',amount:'',paidBy:me(),mode:'equal',sel:Object.fromEntries(G(gid).members.map(m=>[m,true])),val:{},adj:{},adjSel:null,items:[],itOpen:null,brush:me(),billMsg:''};
+  if(c)Object.assign(F,{cap:c.id||null,src:c.src,raw:c.raw,desc:c.desc||'',amount:c.amount?String(c.amount):'',want:c.n||null});
+  drawAdd(false);setTimeout(()=>document.getElementById('fa')?.focus(),250);
+}
+function drawAdd(keep=true){
+  const g=G(F.gid),amt=Math.round(parseFloat(F.amount||0)*100)||0,sh=shares(amt),cnt=Object.values(F.sel).filter(Boolean).length;
+  let h='<h3>'+(F.src?'Sort this expense':'Add an expense')+'</h3>';
+  if(F.src)h+='<p class="note">'+badge(F.src)+'“'+esc(F.raw)+'”. Check it and tap who was in.</p>';
+  h+='<div class="amtin"><span>₹</span><input id="fa" inputmode="decimal" placeholder="0" value="'+esc(F.amount)+'" aria-label="Amount in rupees"></div>';
+  h+='<input class="i" id="fd" value="'+esc(F.desc)+'" placeholder="What was it? (optional)" style="margin-top:12px" aria-label="What was it">';
+  h+='<label class="f">Group</label><div class="chipz">'+S.groups.filter(x=>x.members.includes(me())).map(x=>'<button data-a="pickg" data-k="'+x.id+'" class="'+(x.id===F.gid?'on':'')+'">'+esc(x.name)+'</button>').join('')+'</div>';
+  h+='<label class="f">'+(F.mode==='except'?'Who was different? Tap them':'Who was in? Tap to change')+'</label><div class="faces">'+g.members.map(m=>'<button class="face'+(F.sel[m]?' on':'')+'" data-a="face" data-m="'+m+'" aria-pressed="'+!!F.sel[m]+'"><span class="av'+(P(m).joined?'':' ghost')+'">'+ini(P(m).name)+'</span><small>'+esc(nm(m))+'</small><em>'+(sh.ok&&sh.s[m]?rs(sh.s[m]):'')+'</em>'+(F.mode==='except'&&adjLabel(m)?'<i class="adj">'+esc(adjLabel(m))+'</i>':'')+'</button>').join('')+'</div>';
+  if(F.want&&F.want!==cnt)h+='<div class="hint">You said split '+F.want+' ways, and '+cnt+' '+(cnt===1?'person is':'people are')+' picked.'+(F.want>cnt?' Add the other '+(F.want-cnt)+' to '+esc(g.name)+'? They don’t need an account.<input class="i" id="fx" placeholder="Names, separated by commas" style="margin-top:8px"><button class="btn s" data-a="addppl" style="margin-top:8px">Add to group</button>':' Untap anyone who wasn’t there.')+'</div>';
+  h+='<label class="f" for="fp">Paid by</label><select class="i" id="fp">'+g.members.map(m=>'<option value="'+m+'"'+(m===F.paidBy?' selected':'')+'>'+esc(nm(m))+'</option>').join('')+'</select>';
+  h+=splitUI(g,amt,sh);
+  if(!F.src)h+='<details class="ai"'+(F.aiOpen?' open':'')+' id="aid"><summary>Or type it like a text <span class="tag">AI</span></summary><textarea class="i" id="aiText" placeholder="Dinner 2400 at Toit, I paid, Rohan only had dessert for 300, rest split with Priya" style="margin-top:6px"></textarea><button class="btn s" style="margin-top:8px" data-a="ai">'+'Fill it in for me'+'</button><span class="note" id="aiMsg"></span></details>';
+  h+='<div class="err" id="ferr"></div><button class="btn p w" data-a="saveexp" style="margin-top:6px">Save'+(amt?' '+rs(amt):'')+'</button>';
+  open(h,keep);
+}
+function syncForm(){const v=id=>document.getElementById(id);if(!v('fa'))return;F.desc=v('fd').value;F.amount=v('fa').value;F.paidBy=v('fp').value;
+  F.moreOpen=!!v('more')?.open;F.aiOpen=!!v('aid')?.open;sheet.querySelectorAll('input.n').forEach(i=>F.val[i.dataset.m]=i.value)}
+/* ---------- events ---------- */
+document.addEventListener('submit',e=>{if(e.target.id==='waf'){e.preventDefault();waSend(document.getElementById('wat').value);document.getElementById('wat')?.focus()}});
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
+  if(['auto','resauto'].includes(a))return;
+  if(a==='upi'){setTimeout(()=>toast('Opened your UPI app. Come back and tap “I’ve paid”.'),300);return}
+  if(b.tagName==='A'&&!a)return;
+  ev.preventDefault();
+  switch(a){
+    case 'tab':view={name:d.k};close();render();scrollTo(0,0);break;
+    case 'home':view={name:'home'};close();render();scrollTo(0,0);break;
+    case 'qprev':case 'qnext':{const q=document.getElementById('qt');q.scrollBy({left:(a==='qnext'?1:-1)*q.clientWidth*.88,behavior:'smooth'});break}
+    case 'pstrip':poolOpen[d.g]=!poolOpen[d.g];render();break;
+    
+    case 'wa':close();ntHide();view={name:'wa'};render();scrollTo(0,document.body.scrollHeight);break;
+    case 'wachip':waSend(d.t);break;
+    case 'upisim':close();upiSim();break;
+    case 'upisplit':ntHide();addSheet(null,{src:'upi',...upiNow});break;
+    case 'upilater':ntHide();S.captures.push({id:uid(),src:'upi',owner:me(),at:now(),n:null,...upiNow});view={name:'home'};render();toast('Saved to your quick things.');break;
+    case 'upino':ntHide();toast('Ignored. Evenly only tracks shared spends.');break;
+    case 'sort':addSheet(null,S.captures.find(c=>c.id===d.id));break;
+    case 'solo':act('Removed. Evenly only tracks shared spends.',()=>{S.captures=S.captures.filter(c=>c.id!==d.id)});break;
+    case 'addppl':{syncForm();const fx=document.getElementById('fx').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);if(!fx.length)break;
+      try{await api.addMembers(F.gid,fx.map(f=>f.slice(0,24)));await load();G(F.gid).members.forEach(m=>{if(!(m in F.sel))F.sel[m]=true});drawAdd()}catch(e){toast('Couldn’t add: '+(e.message||'network problem'))}break}
+    case 'poolnew':poolSheet(d.g);break;
+    case 'resnew':resSheet(d.g);break;
+    case 'poolgo':{const v=Math.round((parseFloat(document.getElementById('pb').value)||0)*100);if(v<=0){document.getElementById('ferr').textContent='Enter a budget.';break}
+      S.pools[d.g]={budget:v,at:now()};poolOpen[d.g]=true;close();render();resSheet(d.g);break}
+    case 'resgo':{const v=Math.round((parseFloat(document.getElementById('ra').value)||0)*100);if(v<=0){document.getElementById('ferr').textContent='Enter an amount.';break}
+      S.res[RK(d.g,me())]={amount:v,used:0,auto:document.getElementById('rauto').checked,status:'open',at:now()};poolOpen[d.g]=true;close();render();toast(rs(v)+' blocked in your bank for '+G(d.g).name+'.');break}
+    case 'debok':{const db=S.debits.find(x=>x.id===d.id);if(!db||db.status!=='pending')break;act(rs(db.amount)+' sent to '+P(db.to).name+'. Settled.',()=>doDebit(db),db.to);break}
+    case 'debno':{const db=S.debits.find(x=>x.id===d.id);if(db)act('Kept out of your reserve. Settle it the usual way.',()=>{db.status='declined'});break}
+    case 'poolend':{const g=G(d.g);act('Unused reserves unblocked in everyone’s accounts.',()=>{let freed=0,used=0;for(const m of g.members){const r=resv(d.g,m);if(r){freed+=r.amount-r.used;used+=r.used;r.status='released'}}
+      S.debits.forEach(x=>{if(x.gid===d.g&&x.status==='pending')x.status='declined'});Object.assign(S.pools[d.g],{ended:now(),freed,spentAtEnd:used})});break}
+    case 'resend':act('Unblocked in your account.',()=>{const r=resv(d.g,me());if(r){r.status='released';S.debits.forEach(x=>{if(x.gid===d.g&&x.from===me()&&x.status==='pending')x.status='declined'})}});break;
+    case 'close':close();break;
+    case 'ovclose':ov.classList.remove('on');break;
+    case 'ovdone':ov.classList.remove('on');try{localStorage.setItem('evenly-onb','1')}catch(e){}break;
+    case 'onbnext':{const o=document.getElementById('onb'),i=Math.round(o.scrollLeft/o.clientWidth);if(i>=2){ov.classList.remove('on');try{localStorage.setItem('evenly-onb','1')}catch(e){}}else o.scrollTo({left:(i+1)*o.clientWidth,behavior:'smooth'});break}
+    case 'onb':close();onboard();break;
+    case 'group':view={name:'group',gid:d.g};render();scrollTo(0,0);break;
+    case 'pair':pairSheet(d.o,d.g);break;
+    case 'exp':expSheet(d.id);break;
+    case 'add':addSheet(view.name==='group'?view.gid:null);break;
+    
+    case 'newgroup':newGroupSheet();break;
+    case 'invite':inviteSheet(d.g);break;
+    
+    
+    case 'confirm':{const s=S.settles.find(s=>s.id===d.id);if(!s)break;run('Confirmed. '+rs(s.amount)+' from '+P(s.from).name+'.',()=>api.answer(s.id,true),s.from);break}
+    case 'dispute':{const s=S.settles.find(s=>s.id===d.id);if(!s)break;run('Evenly let '+P(s.from).name+' know, privately.',()=>api.answer(s.id,false));break}
+    case 'markpaid':run(P(d.o).name+' will be asked to confirm.',()=>markPaid(d.o,d.g));break;
+    case 'cash':run('Recorded as received.',()=>markPaid(d.o,d.g,'cash'),d.o);break;
+    case 'snooze':{const t=new Date();if(d.k==='Fri')t.setDate(t.getDate()+((5-t.getDay()+7)%7||7));else if(d.k==='1st'){t.setMonth(t.getMonth()+1,1)}else t.setDate(t.getDate()+3);const iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');run(P(d.o).name+' will see you plan to pay by '+dateStr(+t)+'.',()=>notePair(d.o,'plan',{plan_by:iso}));break}
+    case 'tone':S.tone[me()]=d.k;pairSheet.keep=true;pairSheet(d.o,d.g);notePair(d.o,'tone',{tone:d.k},d.g).catch(()=>{});break;
+    case 'nudge':run('Evenly sent it to '+P(d.o).name+', privately.',()=>notePair(d.o,'nudge',{tone:S.tone[me()]||'casual'},d.g));break;
+    case 'copy':try{await navigator.clipboard.writeText(d.t);toast('Copied')}catch(e){toast('Copy blocked here: '+d.t)}break;
+    case 'delexp':{const id=d.id;run('Expense deleted.',()=>api.deleteExpense(id),null,async()=>{await api.deleteExpense(id,true)});break}
+    case 'mode':syncForm();F.mode=d.k;drawAdd();break;
+    case 'face':syncForm();if(F.mode==='except'){F.sel[d.m]=true;F.adjSel=F.adjSel===d.m?null:d.m}else F.sel[d.m]=!F.sel[d.m];drawAdd();break;
+    case 'smode':{syncForm();const amt=Math.round(parseFloat(F.amount||0)*100)||0;
+      if(d.k==='num'){if(!NUM.includes(F.mode)){const cur=shares(amt);F.mode='exact';F.val={};ins().forEach(i=>F.val[i]=cur.ok?String((cur.s[i]||0)/100):'')}}
+      else{F.mode=d.k;if(d.k==='items'&&!F.itOpen&&F.items[0])F.itOpen=F.items[0].id}
+      F.adjSel=null;drawAdd();break}
+    case 'nmode':{syncForm();const amt=Math.round(parseFloat(F.amount||0)*100)||0,cur=shares(amt),ids=ins();
+      if(cur.ok&&amt){const mn=Math.min(...ids.map(i=>cur.s[i]||0).filter(x=>x>0))||1;F.val={};ids.forEach(i=>{const v=cur.s[i]||0;F.val[i]=d.k==='exact'?String(v/100):d.k==='pct'?fmtN(Math.round(v/amt*1000)/10):fmtN(Math.round(v/mn*2)/2)});if(d.k==='pct'){const big=ids.reduce((x,y)=>(cur.s[y]||0)>(cur.s[x]||0)?y:x,ids[0]),rest=ids.filter(i=>i!==big).reduce((t,i)=>t+parseFloat(F.val[i]),0);F.val[big]=fmtN(Math.round((100-rest)*10)/10)}}
+      F.mode=d.k;drawAdd();break}
+    case 'adjk':{syncForm();const m=F.adjSel;if(!m)break;if(d.k==='out'){F.sel[m]=false;delete F.adj[m];F.adjSel=null;drawAdd();break}
+      const x=F.adj[m]||(F.adj[m]={k:'eq',v:0});if(x.k!==d.k)x.v=0;x.k=d.k;drawAdd();setTimeout(()=>document.getElementById('fadj')?.focus(),30);break}
+    case 'samplebill':{syncForm();F.items=[mkItem('Pepperoni pizza',84000,1),mkItem('Chicken biryani, 1 kg',96000,1),mkItem('Pints',88000,4),mkItem('Chilli chicken',36000,1),mkItem('Veg momos',24000,1)];
+      F.amount='3600';if(!F.desc)F.desc='Toit, Indiranagar';F.itOpen=F.items[0].id;F.billMsg='Sample bill: ₹3,280 of items plus ₹320 GST and service. Tap an item to claim it.';drawAdd();break}
+    case 'itopen':syncForm();F.itOpen=F.itOpen===d.id?null:d.id;drawAdd();break;
+    case 'itkind':{syncForm();const it=F.items.find(x=>x.id===d.id);if(it&&it.kind!==d.k)setKind(it,d.k);drawAdd();break}
+    case 'brush':F.brush=d.m;syncForm();drawAdd();break;
+    case 'itc':{syncForm();const it=F.items.find(x=>x.id===d.id);if(!it)break;if(!F.sel[F.brush])F.brush=ins()[0];const k=+d.k;it.c[k]=it.c[k]===F.brush?null:F.brush;drawAdd();break}
+    case 'itw':{syncForm();const it=F.items.find(x=>x.id===d.id);if(it){it.w[d.m]=((it.w[d.m]||0)+1)%4}drawAdd();break}
+    case 'its':{syncForm();const it=F.items.find(x=>x.id===d.id);if(it){it.w[d.m]=Math.max(0,Math.min(9,(it.w[d.m]||0)+ +d.d))}drawAdd();break}
+    case 'itdel':syncForm();F.items=F.items.filter(x=>x.id!==d.id);drawAdd();break;
+    case 'itadd':{syncForm();const n=document.getElementById('fin').value.trim(),pr=parseFloat(document.getElementById('fip').value);if(!n||!(pr>0)){document.getElementById('fin').focus();break}
+      const q=n.match(/\s*(?:x|×|\*)\s*(\d{1,2})\s*$/i);const it=mkItem(q?n.slice(0,q.index):n,Math.round(pr*100),q?+q[1]:1);F.items.push(it);F.itOpen=it.id;
+      const sub=F.items.reduce((a,b)=>a+b.price,0);if(!(parseFloat(F.amount)>0)||Math.round(parseFloat(F.amount)*100)<sub)F.amount=String(sub/100);drawAdd();setTimeout(()=>document.getElementById('fin')?.focus(),30);break}
+    case 'pickg':{syncForm();const g=d.k;F.gid=g;F.paidBy=G(g).members.includes(me())?me():G(g).members[0];F.sel=Object.fromEntries(G(g).members.map(m=>[m,true]));F.val={};drawAdd();break}
+    case 'ai':syncForm();F.aiOpen=true;aiFill();break;
+    case 'saveexp':{syncForm();const amt=Math.round(parseFloat(F.amount||0)*100)||0,sh=shares(amt),err=document.getElementById('ferr');
+      if(!amt){err.textContent='Enter an amount.';break}
+      if(!sh.ok){err.textContent=sh.msg||'Tap who was in.';break}
+      const rows=Object.entries(sh.s).filter(([k,v])=>v>0).map(([k,v])=>({member:mid(F.gid,k),amount:v}));
+      if(rows.some(r=>!r.member)){err.textContent='Someone in this split isn’t in the group any more. Close and try again.';break}
+      b.disabled=true;b.innerHTML='<span class="spin"></span> Saving';
+      try{const id=await api.addExpense({gid:F.gid,desc:(F.desc.trim()||'Shared expense').slice(0,60),amount:amt,paidBy:mid(F.gid,F.paidBy),mode:F.mode,how:howText().slice(0,300),src:F.src||(F.usedAi?'ai':'app'),shares:rows});
+        await load();view={name:'group',gid:F.gid};close();render();scrollTo(0,0);snack('Saved. Each person sees only their own share.',async()=>{await api.deleteExpense(id);await load();render()})}
+      catch(e){b.disabled=false;b.textContent='Save';err.textContent='Couldn’t save: '+(e.message||'network problem')+'. Try again.'}
+      break}
+    case 'mkgroup':{const n=document.getElementById('ng').value.trim(),fs=document.getElementById('nf').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),err=document.getElementById('ferr');
+      if(!n){err.textContent='Give the group a name.';break}
+      b.disabled=true;try{const gid=await api.createGroup(n.slice(0,40),P(me()).name||'Me',fs.map(f=>f.slice(0,24)));await load();view={name:'group',gid};render();inviteSheet(gid)}catch(e){b.disabled=false;err.textContent='Couldn’t create it: '+(e.message||'network problem')}break}
+    case 'saveme':{const n=document.getElementById('pn').value.trim().slice(0,24),u=document.getElementById('pu').value.trim().slice(0,60),err=document.getElementById('perr');
+      if(!n){err.textContent='Add your name.';break}if(u&&!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u)){err.textContent='That doesn’t look like a UPI ID (like name@okhdfc).';break}
+      try{await api.updateMe(n,u);await load();render();toast('Saved')}catch(e){err.textContent='Couldn’t save: '+(e.message||'network problem')}break}
+    case 'linkmail':{const em=document.getElementById('pe').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){toast('Enter your email');break}
+      try{await api.linkEmail(em);toast('Check '+em+' for a link to confirm it.')}catch(e){toast('Couldn’t link: '+(e.message||'try again later'))}break}
+    case 'signout':{if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to sign out';break}await api.signOut();location.href=BASE;break}
+  }
+});
+document.addEventListener('change',ev=>{const b=ev.target.closest('[data-a]')||ev.target;const d=b.dataset||{};
+  if(d.a==='resauto'){const r=resv(d.g,me());if(r){r.auto=b.checked;save();toast(b.checked?'Shares will come out automatically.':'You’ll approve each share.')}}
+  if(d.a==='auto'){S.auto[me()+'>'+d.o]=b.checked;notePair(d.o,'auto',{tone:b.checked?'on':'off'}).then(()=>toast(b.checked?'Evenly will handle reminders.':'Reminders off for '+P(d.o).name)).catch(()=>toast('Couldn’t save that. Try again.'))}
+  if(ev.target.id==='fp'||ev.target.id==='fa'||d.a==='val'){syncForm();setTimeout(()=>{const f=document.activeElement,id=f&&f.id,dm=f&&f.dataset&&f.dataset.m,pos=f&&f.selectionStart;syncForm();drawAdd();const n=id?document.getElementById(id):dm?sheet.querySelector('input.n[data-m="'+dm+'"]'):null;if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},0)}
+  if(ev.target.id==='fadj'&&F.adjSel&&F.adj[F.adjSel]){F.adj[F.adjSel].v=Math.max(0,Math.round(parseFloat(ev.target.value||0)*100)||0);syncForm();drawAdd()}
+  if(ev.target.id==='fbill'&&ev.target.files&&ev.target.files[0])scanBill(ev.target.files[0]);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();ov.classList.remove('on')}
+  const wd=e.target.closest&&e.target.closest('.wedge');if(wd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wd.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+  if(document.activeElement?.id==='qt'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const q=document.getElementById('qt');q.scrollBy({left:(e.key==='ArrowRight'?1:-1)*q.clientWidth*.88,behavior:'smooth'})}});
+
+/* ---------- start: sign in quietly, join from an invite link, then load ---------- */
+function gate(h){tabs.style.display='none';app.innerHTML='<div class="gate">'+h+'</div>'}
+async function startSession(sb){let {data:{session}}=await sb.auth.getSession();if(session)return session;const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;return r.data.session}
+async function joinFlow(inv){
+  let pv;try{pv=await api.preview(inv)}catch(e){pv=null}
+  if(!pv){gate('<h1>evenly</h1><div class="slip round"><h3>That invite link doesn’t work</h3><p class="note">Ask your friend to send the link again from Evenly.</p><a class="btn d s" href="'+esc(BASE)+'">Open Evenly</a></div>');return false}
+  if(pv.already){await api.join(inv,null,null);history.replaceState(null,'',BASE);return pv.id}
+  return new Promise(res=>{let pick=null;
+    const draw=()=>gate('<h1>evenly</h1><div class="slip"><div class="k">You’re invited</div><h3>Join '+esc(pv.name)+'</h3><p class="note">Split costs and settle by UPI. Each person sees only their own amounts. Nothing to install.</p>'+
+      (pv.open.length?'<label class="f">Which one is you?</label><div class="pick">'+pv.open.map(o=>'<button data-a="jp" data-k="'+esc(o.id)+'" class="'+(pick===o.id?'on':'')+'"><span class="av">'+esc(ini(o.name))+'</span>'+esc(o.name)+'</button>').join('')+'<button data-a="jp" data-k="new" class="'+(pick==='new'?'on':'')+'"><span class="av ghost">+</span>I’m someone else</button></div>':'')+
+      (!pv.open.length||pick==='new'?'<label class="f" for="jn">Your name</label><input class="i" id="jn" maxlength="24" autocomplete="given-name">':'')+
+      '<div class="err" id="jerr"></div><button class="btn p w" data-a="jgo">Join '+esc(pv.name)+'</button></div>');
+    draw();
+    const h=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;
+      if(b.dataset.a==='jp'){pick=b.dataset.k;draw();setTimeout(()=>document.getElementById('jn')?.focus(),30)}
+      if(b.dataset.a==='jgo'){const nmv=(document.getElementById('jn')?.value||'').trim();const err=document.getElementById('jerr');
+        if(pv.open.length&&!pick){err.textContent='Tap your name, or “I’m someone else”.';return}
+        if((pick==='new'||!pv.open.length)&&!nmv){err.textContent='Add your name.';return}
+        b.disabled=true;try{const g=await api.join(inv,pick&&pick!=='new'?pick:null,nmv||null);document.removeEventListener('click',h,true);history.replaceState(null,'',BASE);res(g)}catch(e){b.disabled=false;err.textContent='Couldn’t join: '+(e.message||'network problem')}}};
+    document.addEventListener('click',h,true);});
+}
+function welcome(){return new Promise(res=>{
+  gate('<h1>evenly</h1><p class="tnote" style="margin:0 0 12px">Split costs with friends. Settle by UPI. Nobody has to chase.</p><div class="slip"><h3>Paid for everyone?</h3><p class="note">Log it in three taps, uneven splits included. Each friend opens one link to see and pay their share. Evenly does the reminding, privately.</p><label class="f" for="wn">Your name</label><input class="i" id="wn" maxlength="24" autocomplete="given-name"><label class="f" for="wg">Your first group</label><input class="i" id="wg" maxlength="40" placeholder="Thursday dinners"><label class="f" for="wf">Friends in it, separated by commas</label><input class="i" id="wf" placeholder="Priya, Rohan, Meera"><div class="err" id="werr"></div><button class="btn p w" data-a="wgo">Start</button><p class="note">Beta for a student project. No sign-up needed; you can add your email later to keep your account.</p></div>');
+  const h=async ev=>{const b=ev.target.closest('[data-a="wgo"]');if(!b)return;ev.stopPropagation();
+    const n=document.getElementById('wn').value.trim(),g=document.getElementById('wg').value.trim(),fs=document.getElementById('wf').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),err=document.getElementById('werr');
+    if(!n){err.textContent='Add your name.';return}if(!g){err.textContent='Name your first group.';return}
+    b.disabled=true;try{const gid=await api.createGroup(g.slice(0,40),n.slice(0,24),fs.map(f=>f.slice(0,24)));document.removeEventListener('click',h,true);res(gid)}catch(e){b.disabled=false;err.textContent='Couldn’t start: '+(e.message||'network problem')}};
+  document.addEventListener('click',h,true);})}
+async function boot(){
+  gate('<h1>evenly</h1><p class="tnote"><span class="spin"></span> Opening…</p>');
+  try{
+    if(window.EVENLY_API){api=window.EVENLY_API}
+    else{if(!CFG.url||!CFG.anonKey||!window.supabase){gate('<h1>evenly</h1><div class="slip round"><h3>Not set up yet</h3><p class="note">Add the Supabase URL and anon key to config.js.</p></div>');return}
+      const sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});api=supaApi(sb);
+      const ses=await startSession(sb);api.user=ses.user;}
+    ME=api.user.id;
+    const inv=new URLSearchParams(location.search).get('j');let goto=null;
+    if(inv){goto=await joinFlow(inv);if(goto===false)return}
+    await load();
+    let fresh=false;if(!goto&&!S.groups.length){goto=await welcome();fresh=true;await load()}
+    view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);
+    try{if(!localStorage.getItem('evenly-onb')&&!inv)onboard()}catch(e){}
+  }catch(e){gate('<h1>evenly</h1><div class="slip round"><h3>Couldn’t connect</h3><p class="note">'+esc(e.message||'Check your internet and try again.')+'</p><button class="btn d s" onclick="location.reload()">Try again</button></div>')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+setInterval(()=>{if(document.visibilityState==='visible'&&api&&ME)refresh()},30000);
+addEventListener('offline',()=>{const o=document.createElement('div');o.className='offline';o.id='offl';o.textContent='You’re offline. Changes will need a connection.';document.body.append(o)});
+addEventListener('online',()=>{document.getElementById('offl')?.remove();refresh()});
+boot();
+}
+</script>
+</body>
+</html>
