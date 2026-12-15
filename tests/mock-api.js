@@ -15,7 +15,7 @@
     async loadAll(){const ex=db.expenses.filter(e=>isMember(e.group_id)&&!e.deleted_at);
       return {groups:db.groups.filter(g=>isMember(g.id)),members:db.members.filter(m=>isMember(m.group_id)),expenses:ex,
         shares:db.shares.filter(s=>mine(s.member_id)||db.expenses.some(e=>e.id===s.expense_id&&mine(e.paid_by))),
-        settlements:db.settlements.filter(s=>mine(s.from_member)||mine(s.to_member)),notes:db.notes.filter(n=>mine(n.from_member)||mine(n.to_member))}},
+        settlements:db.settlements.filter(s=>mine(s.from_member)||mine(s.to_member)),notes:db.notes.filter(n=>mine(n.from_member)||mine(n.to_member)),recurring:(db.recurring||[]).filter(r=>r.created_by===uid&&isMember(r.group_id))}},
     async createGroup(name,me,friends){const g={id:uuid(),name,invite:uuid().slice(0,10),created_at:ts(),is_test:false};db.groups.push(g);
       db.members.push({id:uuid(),group_id:g.id,user_id:uid,name:me,upi:null,created_at:ts()});
       for(const f of friends)db.members.push({id:uuid(),group_id:g.id,user_id:null,name:f,upi:null,created_at:ts()});save();return g.id},
@@ -35,6 +35,18 @@
     async note(row){mine(row.from_member)||fail('row-level security');db.notes.push({...row,id:uuid(),created_at:ts()});save()},
     async updateMe(name,upi){db.members.filter(m=>m.user_id===uid).forEach(m=>{m.name=name;m.upi=upi||null});save()},
     async ai(body){if(window.MOCK_AI)return window.MOCK_AI(body);throw new Error('AI not configured')},
+    v2:true,
+    async saveExpense(x){isMember(x.gid)||fail('not in this group');const tot=x.shares.reduce((a,s)=>a+s.amount,0);if(tot!==x.amount)fail('shares add up to '+tot+' not '+x.amount);
+      let id=x.id;const f={group_id:x.gid,descr:x.desc,amount:x.amount,paid_by:x.paidBy,mode:x.mode,how:x.how,src:x.src,category:x.cat||'other',receipt:x.receipt||null,pins:x.pins||null};
+      if(id){const e=db.expenses.find(e=>e.id===id&&!e.deleted_at)||fail('not found');mine(e.paid_by)||fail('only the person who paid can edit this');Object.assign(e,f,{updated_at:ts()});db.shares=db.shares.filter(s=>s.expense_id!==id)}
+      else{id=uuid();db.expenses.push({id,...f,created_by:uid,created_at:ts(),deleted_at:null})}
+      for(const s of x.shares)if(s.amount>0)db.shares.push({expense_id:id,member_id:s.member,amount:s.amount,items:s.items||null});save();return id},
+    async uploadReceipt(gid,blob){isMember(gid)||fail('not in group');const r=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(blob)});const k=gid+'/'+uuid()+'.jpg';(db.files=db.files||{})[k]=r;save();return k},
+    async receiptUrl(path){return (db.files||{})[path]||''},
+    async renameGroup(gid,name){isMember(gid)||fail('not in group');db.groups.find(g=>g.id===gid).name=name;save()},
+    async addRecurring(row){isMember(row.group_id)||fail('not in group');(db.recurring=db.recurring||[]).push({id:uuid(),active:true,...row,created_by:uid});save()},
+    async updRecurring(id,p){const r=(db.recurring||[]).find(r=>r.id===id&&r.created_by===uid);if(r)Object.assign(r,p);save()},
+    async delRecurring(id){db.recurring=(db.recurring||[]).filter(r=>!(r.id===id&&r.created_by===uid));save()},
     async linkEmail(){},async feedback(row){fresh();(db.feedback=db.feedback||[]).push({...row,user_id:uid,created_at:ts()});save()},async signOut(){localStorage.removeItem('evenly-mock-user')}
   };
   // read the stored database fresh before every call, so two pages never overwrite each other

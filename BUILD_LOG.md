@@ -23,3 +23,16 @@
 - Feedback button on Home, Groups, group and You screens: rating (Confusing … Love it), a note, and the screen they were on. Stored in `feedback`; testers can insert only, nobody can read through the app (checked on local Postgres: select denied, spoofed user denied, bad rating denied).
 - New users no longer see the how-it-works overlay on top of the invite sheet (checked on a Pixel 5 sized screen).
 - Tester kit (WhatsApp message + day-3 questions): TESTERS.md.
+
+## 2026-12-15: v2, from beta to finished product
+Testers asked for more features and a more finished feel. v picked the full upgrade and "attach photo only" for bills (AI stays off).
+- **Design:** new landing page ("Split the bill. Not the friendship."), logo, loading screen, colour avatars per person, category icons, group header with stats, Balances / Expenses / Spend tabs, softer cards, motion on screen changes (off for reduced-motion users). Beta labels removed.
+- **Bill photo, pinned:** snap or upload the bill, tap each item on the photo to drop a numbered pin, type its price, tap who had it. Unclaimed items and tax are shared in proportion. The photo is kept as a receipt in a private storage bucket; each person sees the pins they had highlighted. Who had what is stored on each person's own share row, so the privacy rule still holds.
+- **Edit expenses:** the payer (the only person who sees every share) can edit amount, split, category and description. Server function `save_expense` re-checks that shares add up.
+- **Categories + Spend view:** auto-guessed from the description (Swiggy → Food, Uber → Travel…), changeable with one tap. Group Spend tab shows this month / last month / all time by category, plus your own share by category.
+- **Activity tab with search** (replaces Notes): notes from Evenly on top, then every expense and payment, grouped by day, searchable and filterable.
+- **Group settings:** rename, see who joined, stop repeating costs, archive a group (only for you).
+- **Repeating costs:** "Every week / Every month" when adding. Logged automatically the next time its owner opens Evenly on or after the due date.
+- **Install as app:** service worker, PNG icons, install button on Android; instructions on iPhone.
+- Bugs fixed: closing the add sheet right after typing an amount reopened it; items with no price produced an empty split.
+- Checked: upgrade_v2.sql on local Postgres (only payer edits, receipt must be in the group's folder, storage limited to members, recurring visible only to its owner). Browser tests on a 390px phone screen: tests/e2e_mock.py and tests/e2e_v2.py.

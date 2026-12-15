@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1f1d1b">
-<meta name="description" content="Evenly beta: split shared costs with friends, settle by UPI, and nobody has to chase.">
+<meta name="description" content="Split shared costs with friends, uneven splits included. Snap the bill, settle by UPI, and nobody has to chase.">
+<meta property="og:title" content="Evenly · split the bill, not the friendship">
+<meta property="og:description" content="Log shared costs in seconds, split them any way you like, and settle by UPI.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Evenly"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Evenly beta</title>
+<title>Evenly · split costs with friends</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -223,6 +226,120 @@ ul.l{padding-left:18px;margin:6px 0;font-size:14px}ul.l li{margin:4px 0}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .offline{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#ffe9e2;color:var(--ink);font-size:13px;padding:6px 12px;border-radius:0 0 10px 10px;z-index:30}
+
+/* ===== v2: finished-product layer ===== */
+:root{--pos:#0d7a4c;--neg:#c93510;--card:#fff}
+.app.enter>*{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
+.app.enter>*:nth-child(2){animation-delay:.03s}.app.enter>*:nth-child(3){animation-delay:.06s}.app.enter>*:nth-child(4){animation-delay:.09s}.app.enter>*:nth-child(5){animation-delay:.12s}.app.enter>*:nth-child(n+6){animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.app.enter>*{animation:none}}
+.btn,.ln,.gcard,.face,.chipz button,.seg button,.tabs button,.ib{transition:transform .12s ease,background-color .15s,border-color .15s,box-shadow .15s}
+.btn:active,.gcard:active,.face:active,.ib:active,.chipz button:active{transform:scale(.97)}
+.ln:active{background:rgba(0,0,0,.03)}
+.brand{display:flex;align-items:center;gap:8px}.brand h1{font:800 27px/1 "Sofia Sans Condensed",sans-serif;margin:0;letter-spacing:.2px}
+.brand.big h1{font-size:40px}.brand.big .logo{width:40px;height:40px}
+.logo{width:30px;height:30px;flex:none}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid #3a3733;background:var(--table2);color:var(--tink);display:grid;place-items:center;padding:0}
+.ib svg{width:20px;height:20px}
+.me-b{border:0;background:none;padding:0;border-radius:50%}
+.av{background:#ece7e0;border-color:transparent;font-weight:700}
+.av.me{background:var(--ink);color:#fff;border-color:var(--ink)}
+.top .av.me{background:var(--tink);color:var(--ink);border-color:var(--tink)}
+.av.ghost{border:1.5px dashed currentColor!important}
+.av.xl{width:64px;height:64px;font-size:22px}.prof .av.me{background:var(--tink);color:var(--ink)}
+.av.more{background:#3a3733;color:var(--tink);font-size:11px}
+.stack{display:flex;margin-top:6px}.stack .av{width:26px;height:26px;font-size:10px;margin-left:-6px;border:2px solid var(--table)!important;box-sizing:content-box}.stack .av:first-child{margin-left:0}
+.slip .stack .av,.card .stack .av{border-color:var(--paper)!important}
+.stack .av.me{background:var(--tink);color:var(--ink)}.gcard .stack .av.me,.card .stack .av.me{background:var(--ink);color:#fff}
+.hello{display:flex;flex-direction:column;margin:10px 4px 0}.hello b{font:800 30px/1.05 "Sofia Sans Condensed"}.hello span{color:var(--tmute);font-size:14px}
+.slip.hero{padding-top:16px}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.split2>div{background:var(--soft);border-radius:12px;padding:8px 12px}.split2 small{display:block;color:var(--mute);font-size:12px}.split2 b{font:600 18px "IBM Plex Mono"}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.ln .fig.pos,.ln .fig .pos{color:var(--pos)}.ln .fig.neg,.ln .fig .neg{color:var(--neg)}
+.card{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);color-scheme:light;border:0;border-radius:18px;padding:14px;margin-top:12px;box-shadow:0 1px 0 rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.18)}
+.card.list{padding:4px 14px}
+.card h4{font:600 11px/1.4 "IBM Plex Mono";color:var(--mute);text-transform:uppercase;letter-spacing:.3px;margin:16px 0 6px}
+.card .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card .row small{display:block;color:var(--mute);font-size:12px}.card .row b{font-size:22px;font-weight:600}
+.calm{display:flex;align-items:center;gap:12px}.calm .logo{width:34px;height:34px;opacity:.9}
+.cat{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+.cat svg{width:58%;height:58%}
+.bars{display:grid;gap:10px;margin-top:6px}
+.brow{display:flex;align-items:center;gap:10px}.brow .t{flex:1;font-size:14px;font-weight:600}.brow i{display:block;height:6px;border-radius:9px;background:var(--soft);margin-top:4px;overflow:hidden}.brow i b{display:block;height:100%;border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.brow .fig{font:600 14px "IBM Plex Mono";white-space:nowrap}
+.insight{cursor:pointer}
+.glist{display:grid;gap:10px;margin-top:12px}
+.gcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);color-scheme:light;border:0;border-radius:18px;padding:12px 14px}
+.gcard .t{flex:1}.gcard b{display:block;font-size:17px}.gcard small{color:var(--mute);font-size:13px}.gcard .fig{font:600 16px "IBM Plex Mono";white-space:nowrap}.gcard .fig em{font:600 12px "Instrument Sans";color:var(--mute);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:2px 8px}
+.gt{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:800 17px "Sofia Sans Condensed";flex:none;letter-spacing:.3px}
+.ghero{display:flex;align-items:center;gap:12px;margin:6px 4px 0}.ghero .t{flex:1}.ghero .title{font-size:30px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.stats>div{background:var(--table2);border:1px solid #34312d;border-radius:14px;padding:10px 12px}.stats small{display:block;font-size:11px;color:var(--tmute)}.stats b{font:600 15px "IBM Plex Mono";white-space:nowrap}
+.seg.dark{background:var(--table2);border:1px solid #34312d;margin-top:12px}.seg.dark button{color:var(--tmute)}.seg.dark button.on{background:var(--tink);color:var(--ink)}
+.chipz.dark{margin-top:10px}.chipz.dark button{background:var(--table2);border-color:#3a3733;color:var(--tmute)}.chipz.dark button.on{background:var(--tink);border-color:var(--tink);color:var(--ink)}
+.chipz.cats{margin-top:10px}.chipz.cats button{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 4px}.chipz.cats button.on{background:var(--soft);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chipz.cats .cat{border-radius:99px}
+.search{display:flex;align-items:center;gap:8px;background:var(--table2);border:1px solid #3a3733;border-radius:14px;padding:0 12px;margin-top:12px;color:var(--tmute)}
+.search svg{width:18px;height:18px;flex:none}.search input{flex:1;border:0;background:none;outline:0;color:var(--tink);font-size:16px;min-height:46px}
+.search input::-webkit-search-cancel-button{filter:invert(1)}
+.day{font:600 11px/1.4 "IBM Plex Mono";text-transform:uppercase;letter-spacing:.3px;color:var(--mute);padding:12px 0 2px}
+.card.list .ln:first-child,.card.list .day+.ln{border-top:0}
+.ln.ex .t div{display:flex;align-items:center;gap:5px}
+.clip{display:inline-grid;color:var(--mute)}.clip svg{width:14px;height:14px}
+.empty{padding:22px 8px;text-align:center;color:var(--mute);font-size:14px}
+.empty-d{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 16px;color:var(--tmute)}.empty-d .logo{width:56px;height:56px;margin-bottom:6px}.empty-d b{color:var(--tink);font-size:18px}
+details.arch{border-top:0;margin-top:16px;color:var(--tmute)}
+.linkb{display:block;margin:6px auto 8px;color:var(--accd);text-decoration:none;font-weight:600}
+.prof{display:flex;align-items:center;gap:14px;margin:12px 4px 4px}
+.inst .row1{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.inst .logo{width:40px;height:40px}
+.menu .ln svg{width:22px;height:22px;color:var(--ink);margin:0 7px}.menu .ln i{font-style:normal;color:var(--mute);font-size:20px}
+.fine{text-align:center;color:#6f6961;font-size:12px;margin:22px 0 0}
+.eh{display:flex;gap:12px;align-items:center}
+.who2{display:flex;align-items:center;gap:8px}.who2 .av{width:26px;height:26px;font-size:10px}
+.kv{align-items:center}
+/* bill photo + pins */
+.billrow{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--dash);border-radius:14px;padding:10px 12px;margin-top:10px;cursor:pointer;color:var(--ink);background:var(--paper)}
+.billrow>svg{width:26px;height:26px;color:var(--accd);flex:none}
+.billrow .t{flex:1}.billrow small{display:block;color:var(--mute);font-size:12px}
+.billrow.has{border-style:solid;cursor:default}.billrow img{width:44px;height:52px;object-fit:cover;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2);transform:rotate(-3deg)}
+.billrow .linkb{margin:0;color:var(--mute);font-weight:500}
+.board{position:relative;margin:12px auto 4px;max-width:420px;background:#f6f3ee;padding:8px 8px 18px;box-shadow:0 8px 24px rgba(0,0,0,.18);transform:rotate(-.6deg);
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%,#0000 97%,#000) 0 0/14px 100% repeat-x;mask:radial-gradient(circle 6px at 50% 100%,#0000 97%,#000) 0 0/14px 100% repeat-x}
+.board img{display:block;width:100%;height:auto;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.board .scan{position:absolute;left:8px;right:8px;top:8px;height:3px;background:linear-gradient(90deg,transparent,#ff4a1c,transparent);box-shadow:0 0 12px #ff4a1c;animation:scan 1.6s ease-in-out 1 both;pointer-events:none;opacity:0}
+@keyframes scan{0%{top:8px;opacity:1}90%{opacity:1}100%{top:calc(100% - 20px);opacity:0}}
+.board.view{transform:none;min-height:80px}.board.view img{cursor:default}.board .ph{padding:30px;text-align:center;color:var(--mute);font-size:14px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;border:2px solid #fff;font:700 12px/1 "Instrument Sans";display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35),0 0 0 4px rgba(255,74,28,.18);padding:0;animation:drop .35s cubic-bezier(.2,1.6,.4,1) both}
+button.pin{cursor:pointer}
+.pin.on{outline:3px solid var(--acc);outline-offset:1px}
+.pin.mine{background:var(--acc)}
+.pin.st{position:static;transform:none;flex:none;width:24px;height:24px;font-size:11px;animation:none;box-shadow:none;margin-right:2px}
+@keyframes drop{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+.pinl{display:grid;gap:2px;margin-top:8px}.pinl>div{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--dash);font-size:14px}.pinl .n{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.pinl .mine .n{background:var(--acc)}.pinl .t{flex:1}.pinl small{display:block;color:var(--mute);font-size:12px}.pinl .fig{font:600 13px "IBM Plex Mono"}
+.itm .ln{gap:8px}
+/* landing */
+.land{padding-top:8px}
+.hero-t{font:800 44px/1 "Sofia Sans Condensed";color:var(--tink);margin:22px 0 10px;letter-spacing:-.3px}.hero-t em{font-style:normal;color:var(--acc)}
+.lead{color:var(--tmute);font-size:17px;margin:0 0 6px}
+.art{position:relative;height:230px;margin:22px 0 8px}
+.art .slip{position:absolute;margin:0;width:78%;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.art .a1{left:0;top:0;transform:rotate(-4deg);animation:float1 6s ease-in-out infinite}
+.art .a2{right:0;top:122px;width:62%;transform:rotate(3deg);animation:float2 6s ease-in-out infinite}
+@keyframes float1{50%{transform:rotate(-3deg) translateY(-4px)}}@keyframes float2{50%{transform:rotate(4deg) translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.art .slip{animation:none}}
+.props{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:14px}
+.props li{display:flex;gap:12px;align-items:flex-start;color:var(--tmute);font-size:14px}.props b{display:block;color:var(--tink);font-size:15px}
+.props .cat{width:36px;height:36px}
+.slip.form{margin-top:22px}
+.splash{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.splash .logo{width:64px;height:64px;animation:pulse 1.4s ease-in-out infinite}.splash h1{font:800 36px/1 "Sofia Sans Condensed";margin:0}
+@keyframes pulse{50%{transform:scale(1.06) rotate(-3deg)}}
+.skel{display:grid;gap:8px;width:220px;margin-top:18px}.skel i{display:block;height:10px;border-radius:9px;background:linear-gradient(90deg,#2b2926,#3a3733,#2b2926);background-size:200% 100%;animation:shim 1.2s linear infinite}.skel i:nth-child(2){width:80%}.skel i:nth-child(3){width:60%}
+@keyframes shim{to{background-position:-200% 0}}
+.plist{display:grid;gap:6px}.plist>div{display:flex;align-items:center;gap:10px;font-weight:600}.plist>div>span:not(.av){flex:1}.plist small{color:var(--mute);font-weight:500;font-size:12px}
+.sheet{box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.snack{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tabs{backdrop-filter:blur(12px);background:rgba(23,22,20,.92)}
 </style>
 </head>
 <body>
@@ -246,8 +363,8 @@ const ini=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 /* ---------- data: Supabase in the beta, an in-memory stand-in for tests ---------- */
 const CFG=window.EVENLY_CONFIG||{};
 const BASE=location.origin+location.pathname;
-let api=null,ME=null,MID={},MROW={};
-const emptyS=()=>({v:3,pools:{},res:{},debits:[],viewAs:null,people:[],groups:[],expenses:[],settles:[],auto:{},snooze:{},nudges:[],seen:{},captures:[],wa:[],tone:{}});
+let api=null,ME=null,MID={},MROW={},V2=null;
+const emptyS=()=>({recurring:[],v:3,pools:{},res:{},debits:[],viewAs:null,people:[],groups:[],expenses:[],settles:[],auto:{},snooze:{},nudges:[],seen:{},captures:[],wa:[],tone:{}});
 let S=emptyS();
 try{S.seen=JSON.parse(localStorage.getItem(KEY+'-seen'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY+'-seen',JSON.stringify(S.seen))}catch(e){}};
@@ -261,8 +378,9 @@ function build(d){
     const ex=ppl[p];if(!ex||(m.upi&&!ex.upi))ppl[p]={id:p,name:(ex&&ex.name)||m.name,upi:m.upi||(ex&&ex.upi)||'',joined:!!m.user_id};}
   N.people=Object.values(ppl);
   N.groups=d.groups.map(g=>({id:g.id,name:g.name,invite:g.invite,created:+new Date(g.created_at),members:[...new Set(d.members.filter(m=>m.group_id===g.id).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))).map(pidOf))]}));
-  const sh={};for(const x of d.shares){const r=MROW[x.member_id];if(r)(sh[x.expense_id]??={})[r.pid]=+x.amount}
-  N.expenses=d.expenses.filter(e=>MROW[e.paid_by]).map(e=>({id:e.id,gid:e.group_id,desc:e.descr,amount:+e.amount,paidBy:MROW[e.paid_by].pid,date:+new Date(e.created_at),mode:e.mode,how:e.how,src:e.src,mine:e.created_by===ME,shares:sh[e.id]||{}}));
+  const sh={},si={};for(const x of d.shares){const r=MROW[x.member_id];if(r){(sh[x.expense_id]??={})[r.pid]=+x.amount;if(x.items&&x.items.length)(si[x.expense_id]??={})[r.pid]=x.items.map(Number)}}
+  N.expenses=d.expenses.filter(e=>MROW[e.paid_by]).map(e=>({id:e.id,gid:e.group_id,desc:e.descr,amount:+e.amount,paidBy:MROW[e.paid_by].pid,date:+new Date(e.created_at),mode:e.mode,how:e.how,src:e.src,mine:e.created_by===ME,shares:sh[e.id]||{},items:si[e.id]||{},cat:CATS[e.category]&&e.category!=='other'?e.category:guessCat(e.descr),receipt:e.receipt||null,pins:Array.isArray(e.pins)?e.pins:[],edited:!!e.updated_at}));
+  N.recurring=(d.recurring||[]).filter(r=>r.active!==false);
   N.settles=d.settlements.filter(x=>MROW[x.from_member]&&MROW[x.to_member]).map(x=>({id:x.id,gid:x.group_id,from:MROW[x.from_member].pid,to:MROW[x.to_member].pid,amount:+x.amount,status:x.status==='rejected'?'disputed':x.status,method:x.method,at:+new Date(x.created_at),conf:x.confirmed_at?+new Date(x.confirmed_at):null}));
   for(const n of [...d.notes].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)))){
     const f=MROW[n.from_member],t=MROW[n.to_member];if(!f||!t)continue;const k=f.pid+'>'+t.pid,at=+new Date(n.created_at);
@@ -283,10 +401,23 @@ async function refresh(){if(!ready)return;try{await load();if(!sheet.classList.c
 function supaApi(sb){
   const ok=r=>{if(r.error)throw r.error;return r.data};
   return {
-    async loadAll(){const [g,m,e,s,st,n]=await Promise.all([sb.from('groups').select('id,name,invite,created_at'),sb.from('members').select('id,group_id,user_id,name,upi,created_at'),
-      sb.from('expenses').select('id,group_id,descr,amount,paid_by,mode,how,src,created_by,created_at').is('deleted_at',null),sb.from('shares').select('expense_id,member_id,amount'),
-      sb.from('settlements').select('id,group_id,from_member,to_member,amount,method,status,created_at,confirmed_at'),sb.from('notes').select('id,group_id,from_member,to_member,kind,plan_by,tone,created_at')]);
-      return {groups:ok(g),members:ok(m),expenses:ok(e),shares:ok(s),settlements:ok(st),notes:ok(n)}},
+    async loadAll(){
+      const q=v2=>Promise.all([sb.from('groups').select('id,name,invite,created_at'),sb.from('members').select('id,group_id,user_id,name,upi,created_at'),
+        sb.from('expenses').select('id,group_id,descr,amount,paid_by,mode,how,src,created_by,created_at'+(v2?',category,receipt,pins,updated_at':'')).is('deleted_at',null),sb.from('shares').select('expense_id,member_id,amount'+(v2?',items':'')),
+        sb.from('settlements').select('id,group_id,from_member,to_member,amount,method,status,created_at,confirmed_at'),sb.from('notes').select('id,group_id,from_member,to_member,kind,plan_by,tone,created_at'),
+        v2?sb.from('recurring').select('id,group_id,every,next_on,template,active'):Promise.resolve({data:[]})]);
+      let r=await q(V2!==false);
+      if(V2!==false){const bad=r.find(x=>x.error);if(bad&&/42703|42P01|PGRST20/.test(bad.error.code||'')||bad&&/column|does not exist|schema cache/i.test(bad.error.message||'')){V2=false;r=await q(false)}else if(!bad)V2=true}
+      const [g,m,e,s,st,n,rc]=r;
+      return {groups:ok(g),members:ok(m),expenses:ok(e),shares:ok(s),settlements:ok(st),notes:ok(n),recurring:ok(rc)}},
+    saveExpense:x=>V2?sb.rpc('save_expense',{p_id:x.id||null,p_group:x.gid,p_descr:x.desc,p_amount:x.amount,p_paid_by:x.paidBy,p_mode:x.mode,p_how:x.how,p_src:x.src,p_category:x.cat||'other',p_receipt:x.receipt||null,p_pins:x.pins||null,p_shares:x.shares}).then(ok)
+      :sb.rpc('add_expense',{p_group:x.gid,p_descr:x.desc,p_amount:x.amount,p_paid_by:x.paidBy,p_mode:x.mode,p_how:x.how,p_src:x.src,p_shares:x.shares.map(({member,amount})=>({member,amount}))}).then(ok),
+    uploadReceipt:async(gid,blob)=>{const path=gid+'/'+(crypto.randomUUID?crypto.randomUUID():uid()+uid())+'.jpg';const r=await sb.storage.from('receipts').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(r.error)throw r.error;return path},
+    receiptUrl:async path=>{const r=await sb.storage.from('receipts').createSignedUrl(path,3600);if(r.error)throw r.error;return r.data.signedUrl},
+    renameGroup:(gid,name)=>sb.from('groups').update({name}).eq('id',gid).then(ok),
+    addRecurring:row=>sb.from('recurring').insert(row).then(ok),
+    updRecurring:(id,p)=>sb.from('recurring').update(p).eq('id',id).then(ok),
+    delRecurring:id=>sb.from('recurring').delete().eq('id',id).then(ok),
     createGroup:(name,me,friends)=>sb.rpc('create_group',{p_name:name,p_me:me,p_friends:friends}).then(ok),
     preview:inv=>sb.rpc('invite_preview',{p_invite:inv}).then(ok),
     join:(inv,member,name)=>sb.rpc('join_group',{p_invite:inv,p_member:member,p_name:name}).then(ok),
@@ -308,7 +439,7 @@ const me=()=>ME;
 const nm=id=>id===me()?'You':P(id).name;
 let view={name:'home'};
 const AI_ON=!!(window.EVENLY_CONFIG&&window.EVENLY_CONFIG.ai);
-const SRC={wa:'WhatsApp',upi:'UPI prompt',ai:'AI fill',app:'In app'};
+const SRC={wa:'WhatsApp',upi:'UPI prompt',ai:'AI fill',app:'In app',repeat:'Repeating cost'};
 const badge=k=>'<span class="pill src s-'+k+'">'+SRC[k]+'</span>';
 function parseQuick(t){
   const s=String(t).replace(/₹|\brs\.?|\binr\b/gi,' ');
@@ -427,7 +558,7 @@ function shares(amt){const ids=ins();if(!ids.length)return {ok:false,s:{},msg:'T
   if(F.mode==='pct'){const v={};let t=0;ids.forEach(i=>{v[i]=parseFloat(F.val[i]||0)||0;t+=v[i]});t=Math.round(t*100)/100;
     if(Math.abs(t-100)>0.05)return {ok:false,s:Object.fromEntries(ids.map(i=>[i,Math.round(amt*v[i]/100)])),msg:t<100?fmtN(100-t)+'% left to assign':fmtN(t-100)+'% too much'};return {ok:true,s:roundSplit(amt,v,F.paidBy)}}
   if(F.mode==='shares'){const v={};ids.forEach(i=>v[i]=parseFloat(F.val[i]??1)||0);if(!ids.some(i=>v[i]>0))return {ok:false,s:{},msg:'Give someone at least one share.'};return {ok:true,s:roundSplit(amt,v,F.paidBy)}}
-  if(F.mode==='items'){if(!F.items.length)return {ok:false,s:{},msg:AI_ON?'Scan the bill or add its items.':'Add the bill’s items.'};const {raw,sub}=itemsRaw();if(amt<sub)return {ok:false,s:{},sub,msg:'The items add up to '+rs(sub)+', more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy),sub}}
+  if(F.mode==='items'){if(!F.items.length)return {ok:false,s:{},msg:F.photo||F.receiptUrl?'Tap an item on the bill to pin it.':AI_ON?'Scan the bill or add its items.':'Add the bill’s items.'};const {raw,sub}=itemsRaw();if(!sub)return {ok:false,s:{},sub,msg:'Add a price for each item.'};if(amt<sub)return {ok:false,s:{},sub,msg:'The items add up to '+rs(sub)+', more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy),sub}}
   const raw=F.mode==='except'?exceptRaw(amt):Object.fromEntries(ids.map(i=>[i,1]));
   if(!raw)return {ok:false,s:{},msg:'Those amounts are more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy)}}
 function adjLabel(m){const x=F.adj[m];if(!x||x.k==='eq')return '';return x.k==='only'?'only '+rs(x.v):x.k==='extra'?'+'+rs(x.v)+' extra':'double share'}
@@ -462,8 +593,9 @@ function splitUI(g,amt,sh){const ids=ins();
       (x.k==='only'||x.k==='extra'?'<div class="amtin" style="margin-top:8px"><span style="font-size:22px">₹</span><input id="fadj" inputmode="decimal" style="font-size:26px" placeholder="'+(x.k==='only'?'their whole share':'cost of their extra')+'" value="'+(x.v?x.v/100:'')+'" aria-label="Amount for '+esc(nm(F.adjSel))+'"></div>':'')+'</div>'}
     h+='<div class="say" aria-live="polite">'+(ids.some(i=>adjLabel(i))?esc(howText())+'. Everyone else splits the rest.':'Tap anyone above who was different: only had a coke, had extra drinks, or not in at all.')+'</div>'}
   if(F.mode==='items'){
-    h+='<div class="tools">'+(AI_ON?'<label class="btn s d">Scan bill photo<input type="file" accept="image/*" id="fbill" hidden></label>':'')+'<button class="btn s" data-a="samplebill">Try a sample bill</button></div><p class="note" id="billmsg">'+esc(F.billMsg||(AI_ON?'Evenly reads the items for you. Check them before saving.':'Add each item from the bill below, then tap who had it.'))+'</p>';
-    h+=F.items.map(it=>{const sm=itemSummary(it,ids),op=F.itOpen===it.id;return '<div class="itm'+(op?' open':'')+'"><button class="ln" data-a="itopen" data-id="'+it.id+'" aria-expanded="'+op+'"><span class="t"><div>'+esc(it.name)+(it.qty>1?' × '+it.qty:'')+'</div><small'+(sm?'':' class="un"')+'>'+(sm||'Shared by everyone · tap to claim')+'</small></span><span class="fig">'+rs(it.price)+'</span></button>'+(op?itemPicture(it,ids):'')+'</div>'}).join('');
+    h+=boardHTML(ids);
+    h+='<div class="tools">'+(AI_ON?'<label class="btn s d">Scan bill photo<input type="file" accept="image/*" id="fbill" hidden></label>':'')+''+(F.photo||F.receiptUrl?'':'<button class="btn s" data-a="samplebill">Try a sample bill</button>')+'</div><p class="note" id="billmsg">'+esc(F.billMsg||(AI_ON?'Evenly reads the items for you. Check them before saving.':'Add each item from the bill below, then tap who had it.'))+'</p>';
+    let pk=0;h+=F.items.map(it=>{const sm=itemSummary(it,ids),op=F.itOpen===it.id,pnum=it.pin?++pk:0;return '<div class="itm'+(op?' open':'')+'"><button class="ln" data-a="itopen" data-id="'+it.id+'" aria-expanded="'+op+'">'+(pnum?'<span class="pin st">'+pnum+'</span>':'')+'<span class="t"><div>'+esc(it.name)+(it.qty>1?' × '+it.qty:'')+'</div><small'+(sm?'':' class="un"')+'>'+(sm||'Shared by everyone · tap to claim')+'</small></span><span class="fig">'+rs(it.price)+'</span></button>'+(op?(it.pin||!it.price?'<div class="addit" style="margin-top:4px"><input data-a="itname" data-id="'+it.id+'" value="'+esc(it.name)+'" aria-label="Item name" maxlength="40"><input class="p" data-a="itprice" data-id="'+it.id+'" inputmode="decimal" value="'+(it.price?it.price/100:'')+'" placeholder="₹ price" aria-label="Item price"></div>':'')+itemPicture(it,ids):'')+'</div>'}).join('');
     h+='<div class="addit"><input id="fin" placeholder="Item, e.g. Pints x3" aria-label="Item name"><input class="p" id="fip" inputmode="decimal" placeholder="₹" aria-label="Item price"><button class="btn s" data-a="itadd">Add</button></div>';
     if(F.items.length){const sub=F.items.reduce((a,b)=>a+b.price,0);h+='<p class="note">Items '+rs(sub)+(amt>sub?' · GST, service and the rest '+rs(amt-sub)+', shared in proportion to what each person had':'')+'</p>'}}
   if(NUM.includes(F.mode)){
@@ -603,60 +735,7 @@ const ic=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function drawTabs(){
   if(view.name==='wa'){tabs.style.display='none';return}tabs.style.display='';
   const cur=view.name==='group'?'groups':view.name,t=(k,l)=>'<button data-a="tab" data-k="'+k+'" class="'+(cur===k?'on':'')+'"'+(cur===k?' aria-current="page"':'')+'>'+ic(k)+l+(k==='notes'&&unseen()?'<span class="dot"></span>':'')+'</button>';
-  tabs.innerHTML=t('home','Home')+t('groups','Groups')+(P(me()).joined?'<button class="add" data-a="add" aria-label="Add an expense"><span>+</span></button>':'<span></span>')+t('pool','You')+t('notes','Notes');
-}
-function topBar(){const p=P(me());return '<div class="top"><h1>evenly<span class="beta">BETA</span></h1><span class="sp"></span><button class="fbb" data-a="fb">Feedback</button><button class="as" data-a="tab" data-k="pool" title="Your profile"><b>'+esc(p.name)+'</b></button></div>'}
-function friendLn(x,gid){
-  const owe=x.net>0,sn=owe?S.snooze[me()+'>'+x.o]:S.snooze[x.o+'>'+me()];
-  let sub;
-  if(x.pend)sub=owe?'you marked '+rs(Math.abs(x.pend))+' paid · waiting':P(x.o).name+' says they paid '+rs(Math.abs(x.pend));
-  else sub=(gid?'':x.parts.map(p=>G(p.gid).name).join(', ')+' · ')+(owe?(sn&&sn>now()?'you plan '+dateStr(sn):'you owe'):(sn&&sn>now()?'plans to pay '+dateStr(sn):ageTxt(x.since)));
-  return '<button class="ln" data-a="pair" data-o="'+x.o+'"'+(gid?' data-g="'+gid+'"':'')+'><span class="t"><div>'+esc(P(x.o).name)+(P(x.o).joined?'':' <span class="pill">not joined yet</span>')+'</div><small>'+esc(sub)+'</small></span><span class="fig">'+sgn(x.net)+'</span></button>';
-}
-function home(){
-  const ps=people(),owe=ps.filter(x=>x.net>0).reduce((s,x)=>s+x.net,0),owed=Math.abs(ps.filter(x=>x.net<0).reduce((s,x)=>s+x.net,0)),net=owed-owe;
-  let h=topBar();
-  h+='<div class="slip">';
-  if(!ps.length)h+='<span class="stamp">SQUARE</span><div class="k">Your slip · only you see this</div><div class="big">₹0</div><div class="k">All square with everyone</div>';
-  else{
-    h+='<div class="k">Your slip · only you see this</div><div class="big">'+(net>=0?'+':'−')+rs(Math.abs(net))+'</div><div class="k">'+(net>=0?'coming back to you':'to pay, overall')+'</div>';
-    h+='<div class="lines">'+ps.map(x=>friendLn(x)).join('')+'</div>';
-    const top1=ps.filter(x=>x.net-x.pend>0).sort((a,b)=>b.net-a.net)[0];
-    if(top1)h+='<button class="btn p w" data-a="pair" data-o="'+top1.o+'" style="margin-top:8px">Pay '+esc(P(top1.o).name)+' '+rs(top1.net-top1.pend)+'</button>';
-  }
-  h+='</div>';
-  if(!P(me()).joined)h+='<div class="slip round"><b>No account needed.</b><p class="note">You opened a link a friend shared. You can see your own amounts, pay by UPI and mark it paid right here. Join to add expenses of your own.</p><button class="btn d s" data-a="join" style="margin-top:10px">Join Evenly</button></div>';
-  const q=quick().sort((a,b)=>b.t-a.t);
-  if(q.length){h+='<div class="qhead"><h2>'+q.length+' quick thing'+(q.length>1?'s':'')+'</h2><span>about '+Math.max(10,q.length*8)+' seconds</span></div><div class="qt" id="qt" tabindex="0" aria-label="Quick things">'+q.map(x=>'<div class="qc'+(q.length===1?' only':'')+'"><div class="h">'+x.h+'</div><div class="acts">'+x.a+'</div></div>').join('')+'</div>'+(q.length>1?'<div class="qnav"><button data-a="qprev" aria-label="Previous">‹</button><button data-a="qnext" aria-label="Next">›</button></div>':'');}
-  else h+='<h2>Quick things</h2><div class="calm">Nothing waiting on you. Enjoy your day.</div>';
-  for(const g of S.groups.filter(g=>g.members.includes(me())&&S.pools[g.id]&&!S.pools[g.id].ended)){const st=poolStats(g.id);h+='<button class="strip" data-a="tab" data-k="pool"><span class="t"><span class="fig">'+rs(st.lf)+'</span> left in the '+esc(g.name)+' pool<small>'+st.open.length+' of '+g.members.length+' reserved</small></span><i>›</i></button>'}
-  const rec=S.settles.filter(s=>s.status==='confirmed'&&(s.from===me()||s.to===me())&&s.conf>now()-7*DAY).sort((a,b)=>b.conf-a.conf).slice(0,2);
-  if(rec.length)h+='<h2>Recently settled</h2>'+rec.map(s=>'<div class="slip"><span class="stamp sm">SETTLED</span><div class="k">'+esc(G(s.gid).name)+(s.via==='reserve'?' · from reserve':'')+'</div><div class="ln" style="border:0"><span class="t"><div>'+(s.to===me()?esc(P(s.from).name)+' paid you':'You paid '+esc(P(s.to).name))+'</div><small>'+ago(s.conf)+'</small></span><span class="fig">'+rs(s.amount)+'</span></div></div>').join('');
-  app.innerHTML=h;
-}
-function groupsView(){
-  const gs=S.groups.filter(g=>g.members.includes(me()));
-  let h=topBar()+'<div class="title">Groups</div>';
-  h+='<div class="slip"><div class="k">Your groups · your position in each</div><div class="lines">'+gs.map(g=>{const n=lines(g.id).reduce((s,l)=>s+l.net,0);return '<button class="ln" data-a="group" data-g="'+g.id+'"><span class="av">'+ini(g.name)+'</span><span class="t"><div>'+esc(g.name)+'</div><small>'+g.members.length+' people · '+S.expenses.filter(e=>e.gid===g.id).length+' expenses'+(S.pools[g.id]&&!S.pools[g.id].ended?' · pool on':'')+'</small></span><span class="fig">'+(n?sgn(n):'square')+'</span></button>'}).join('')+'<button class="ln" data-a="newgroup"><span class="av ghost">+</span><span class="t"><div>New group</div><small>Works even if friends haven’t joined</small></span></button></div></div>';
-  app.innerHTML=h;
-}
-function group(gid){
-  const g=G(gid),ls=lines(gid),ex=S.expenses.filter(e=>e.gid===gid).sort((a,b)=>b.date-a.date);
-  let h='<div class="top"><button class="back" data-a="tab" data-k="groups">‹ Groups</button><span class="sp"></span><button class="fbb" data-a="fb">Feedback</button></div><div class="title">'+esc(g.name)+'</div><p class="sub">'+g.members.map(m=>esc(nm(m))+(P(m).joined?'':' (not joined yet)')).join(', ')+'</p>';
-  h+='<div class="slip"><div class="k">You and each person · private to the two of you</div><div class="lines">'+(ls.length?ls.map(l=>friendLn(l,gid)).join(''):'<p class="note">You’re square with everyone here.</p>')+'</div></div>';
-  h+='<div class="slip"><div class="k">Expenses</div><div class="lines">'+(ex.length?ex.map(e=>{const mine=e.shares[me()]||0,paid=e.paidBy===me();
-    const r=paid?rs(e.amount-mine)+'<small>you lent</small>':mine?rs(mine)+'<small>your share</small>':'<small>not involved</small>';
-    return '<button class="ln" data-a="exp" data-id="'+e.id+'"><span class="t"><div>'+esc(e.desc)+'</div><small>'+esc(nm(e.paidBy))+' paid'+(paid||mine?' '+rs(e.amount):'')+' · '+ago(e.date)+'</small>'+(e.src&&e.src!=='app'&&paid?'<small>'+badge(e.src)+'</small>':'')+'</span><span class="fig">'+r+'</span></button>'}).join(''):'<p class="note">No expenses yet.</p>')+'</div></div>';
-  const pend=g.members.filter(m=>!P(m).joined);h+='<div class="acts" style="margin-top:12px"><button class="btn s t" data-a="invite" data-g="'+gid+'">Invite to group</button></div>'+(pend.length?'<p class="tnote">'+esc(pend.map(m=>P(m).name).join(', '))+' can still see and pay their share once they open the invite link.</p>':'');
-  app.innerHTML=h;
-}
-function poolView(){ // the "You" tab in the beta
-  const p=P(me()),u=api&&api.user?api.user:{};
-  let h='<div class="top"><h1>evenly<span class="beta">BETA</span></h1><span class="sp"></span><button class="fbb" data-a="fb">Feedback</button></div><div class="title">You</div><p class="sub">How friends see you, and how they pay you.</p>';
-  h+='<div class="slip round"><label class="f" for="pn" style="margin-top:0">Your name</label><input class="i" id="pn" value="'+esc(p.name)+'" maxlength="24"><label class="f" for="pu">Your UPI ID</label><input class="i" id="pu" value="'+esc(p.upi||'')+'" placeholder="name@okhdfc" autocapitalize="off" maxlength="60"><p class="note">Friends who owe you get a UPI link with the amount filled in. Evenly never touches the money.</p><div class="err" id="perr"></div><button class="btn d w" data-a="saveme">Save</button></div>';
-  h+='<div class="slip round"><b>Keep your account</b><p class="note">You’re signed in on this phone only. Add your email so you can sign back in if you change phones or clear your browser.</p>'+(u.email?'<p class="note">Linked to '+esc(u.email)+'.</p>':'<div class="addit"><input id="pe" type="email" placeholder="you@email.com" aria-label="Email" style="flex:1"><button class="btn s" data-a="linkmail">Link</button></div>')+'</div>';
-  h+='<div class="slip round"><b>About this beta</b><p class="note">Evenly is a student capstone in testing with a few friend groups. What one person owes is visible only to them and the person they owe. Nobody sees a ranking, and reminders go privately, never in the group.</p><div class="acts" style="padding-top:8px"><button class="btn s" data-a="onb">How it works</button><button class="btn s" data-a="signout">Sign out</button></div></div>';
-  app.innerHTML=h;
+  tabs.innerHTML=t('home','Home')+t('groups','Groups')+(P(me()).joined?'<button class="add" data-a="add" aria-label="Add an expense"><span>+</span></button>':'<span></span>')+t('pool','You')+t('notes','Activity');
 }
 /* inbox: Evenly speaks, the payer doesn't have to */
 function inbox(who=me()){
@@ -674,18 +753,208 @@ function inbox(who=me()){
   return out.sort((a,b)=>b.t-a.t);
 }
 const unseen=()=>inbox().filter(n=>n.t>(S.seen[me()]||0)).length;
-function notesView(){
-  const n=inbox(),seen=S.seen[me()]||0;S.seen[me()]=now();
-  let h=topBar()+'<div class="title">Notes from Evenly</div><p class="sub">Private to you. Nobody else in your groups sees these.</p>';
-  h+='<div class="slip">'+(n.length?n.map(x=>'<div class="nrow'+(x.t>seen?' new':'')+'"><span class="av">'+ini(P(x.o).name)+'</span><div class="t">'+esc(x.txt)+'<small>'+ago(x.t)+'</small>'+(x.k==='due'||x.k==='nudge'?'<div class="acts"><button class="btn p s" data-a="pair" data-o="'+x.o+'">Settle up</button></div>':x.k==='deb'?'<div class="acts"><button class="btn p s" data-a="debok" data-id="'+x.id+'">Approve</button><button class="btn s" data-a="debno" data-id="'+x.id+'">Another way</button></div>':x.k==='claim'?'<div class="acts"><button class="btn d s" data-a="confirm" data-id="'+x.id+'">Got it</button><button class="btn s" data-a="dispute" data-id="'+x.id+'">Not yet</button></div>':'')+'</div></div>').join(''):'<p class="empty">Nothing here. You’re all caught up.</p>')+'</div>';
-  app.innerHTML=h;
-}
+let lastView='';
 function render(){
-  const v=view.name;
+  const v=view.name,key=v+(view.gid||'')+(v==='group'?Q.gtab:'');
+  if(key!==lastView){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');lastView=key}
   if(v==='wa')waView();else if(v==='group'&&G(view.gid))group(view.gid);else if(v==='groups')groupsView();else if(v==='pool')poolView();else if(v==='notes')notesView();else home();
   drawTabs();
 }
 
+let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+/* ---------- v2: categories, colours, finished-product views ---------- */
+const CATS={
+  food:{l:'Food',c:['#ffe3d6','#b3330f'],p:'<path d="M7 3v7a2 2 0 0 0 2 2V21M11 3v7a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 1-3 3.5-3 7h3"/>'},
+  drinks:{l:'Drinks',c:['#e6e4ff','#3b3fb3'],p:'<path d="M6 3h12l-1.6 7.5a4.5 4.5 0 0 1-8.8 0zM12 15v6M8.5 21h7M7 7h10"/>'},
+  groceries:{l:'Groceries',c:['#daf2e5','#0d6b3a'],p:'<path d="M3 4h2l2.3 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>'},
+  travel:{l:'Travel',c:['#dcedff','#1f5f99'],p:'<path d="M5 16l-1-4h3l2 2h4l-3-8h3l5 8h2.5a1.5 1.5 0 0 1 0 3H6z"/><path d="M4 20h16"/>'},
+  stay:{l:'Stay',c:['#efe3fb','#6b3fa0'],p:'<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="1.8"/>'},
+  rent:{l:'Rent',c:['#fff0c9','#8a6200'],p:'<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5M10 20v-5h4v5"/>'},
+  bills:{l:'Bills',c:['#fff5c2','#7a6400'],p:'<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>'},
+  fun:{l:'Fun',c:['#ffe0ea','#a33b5f'],p:'<path d="M4 8a2 2 0 0 0 0 4v4h16v-4a2 2 0 0 1 0-4V4H4z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2"/>'},
+  shopping:{l:'Shopping',c:['#e7f3d8','#4d6b1e'],p:'<path d="M5 8h14l-1 13H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>'},
+  other:{l:'Other',c:['#eeeae4','#5d5750'],p:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'}
+};
+const CAT_RX=[['drinks',/\b(beers?|pints?|bar|drinks?|pub|wine|whisky|whiskey|cocktails?|booze|brewery|toit)\b/i],['groceries',/(grocer|blinkit|zepto|instamart|bigbasket|dmart|vegetable|sabzi|milk|kirana|supermarket|fruits?)/i],
+  ['rent',/\b(rent|deposit|maintenance|society|brokerage)\b/i],['bills',/(electric|wi-?fi|internet|broadband|\bbill\b|\bgas\b|water|recharge|netflix|spotify|prime|subscription|\bmaid\b|\bcook\b|dth|hotstar)/i],
+  ['stay',/(hotel|airbnb|villa|hostel|resort|\bstay\b|oyo|homestay|zostel)/i],['travel',/(\bcab\b|uber|\bola\b|rapido|\bauto\b|taxi|flight|train|\bbus\b|fuel|petrol|diesel|toll|metro|parking|irctc|airport|trip|scooty|bike rent)/i],
+  ['fun',/(movie|pvr|inox|concert|ticket|game|bowling|party|club|event|\bshow\b|trek|museum)/i],['shopping',/(amazon|flipkart|myntra|gift|shopping|clothes|decor|ikea|meesho)/i],
+  ['food',/(dinner|lunch|breakfast|brunch|food|pizza|biryani|zomato|swiggy|restaurant|cafe|café|momo|burger|thali|dosa|snack|chai|coffee|\btea\b|dessert|ice ?cream|cake|kfc|domino|dhaba|maggi|rolls?)/i]];
+const guessCat=d=>{for(const [k,rx] of CAT_RX)if(rx.test(String(d||'')))return k;return 'other'};
+const catIc=(k,sz)=>{const c=CATS[k]||CATS.other;return '<span class="cat" style="background:'+c.c[0]+';color:'+c.c[1]+(sz?';width:'+sz+'px;height:'+sz+'px':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c.p+'</svg></span>'};
+const PAL=[['#ffe1d6','#b3330f'],['#e3e4ff','#3b3fb3'],['#d9f2e6','#0d6b3a'],['#fff0c7','#8a6200'],['#efe2fb','#6b3fa0'],['#d8f0f4','#1a6b7a'],['#ffe0ea','#a33b5f'],['#e8f2d9','#4d6b1e']];
+const hsh=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const avp=(pid,cls)=>{const n=P(pid).name||'?';if(pid===me())return '<span class="av me'+(cls?' '+cls:'')+'">'+esc(ini(n))+'</span>';const c=PAL[hsh(pid)%PAL.length];return '<span class="av'+(P(pid).joined?'':' ghost')+(cls?' '+cls:'')+'" style="background:'+c[0]+';color:'+c[1]+';border-color:'+c[0]+'">'+esc(ini(n))+'</span>'};
+const gtile=(g,sz)=>{const c=PAL[hsh(g.id)%PAL.length];return '<span class="gt" style="background:'+c[0]+';color:'+c[1]+(sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.38)+'px':'')+'">'+esc(ini(g.name))+'</span>'};
+const stack=ms=>'<span class="stack">'+ms.slice(0,5).map(m=>avp(m)).join('')+(ms.length>5?'<span class="av more">+'+(ms.length-5)+'</span>':'')+'</span>';
+const LOGO='<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="22" rx="2" fill="#f4f1ec" transform="rotate(-8 16 14)"/><path d="M6 8h20v18l-2.5-1.6L21 26l-2.5-1.6L16 26l-2.5-1.6L11 26l-2.5-1.6L6 26z" fill="#fff" stroke="#1b1a18" stroke-width="1.4"/><path d="M10 13h12M10 17h8" stroke="#1b1a18" stroke-width="1.6" stroke-linecap="round"/><circle cx="23" cy="9" r="5" fill="#ff4a1c"/><path d="M20.8 9l1.5 1.5 2.9-3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FBI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
+const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>';
+const REP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const dayLabel=t=>{const d=new Date(t),td=new Date();const k=dayKey(t);if(k===dayKey(td))return 'Today';if(k===dayKey(td-DAY))return 'Yesterday';return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',...(d.getFullYear()!==td.getFullYear()?{year:'numeric'}:{})})};
+const monthStart=(off=0)=>{const d=new Date();return +new Date(d.getFullYear(),d.getMonth()+off,1)};
+const ARCH='evenly-archived';
+const archived=()=>{try{return JSON.parse(localStorage.getItem(ARCH))||[]}catch(e){return []}};
+const greet=()=>{const h=new Date().getHours();return h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const Q={g:'',gcat:'all',a:'',af:'all',gtab:'bal',spend:0};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function nextOn(from,every){const d=new Date(from+'T12:00:00');if(every==='week')d.setDate(d.getDate()+7);else{const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return ymd(d)}
+
+function topBar(){const p=P(me());return '<div class="top"><span class="brand">'+LOGO+'<h1>evenly</h1></span><span class="sp"></span><button class="ib" data-a="fb" aria-label="Send feedback" title="Send feedback">'+FBI+'</button><button class="me-b" data-a="tab" data-k="pool" aria-label="Your profile">'+avp(me())+'</button></div>'}
+function friendLn(x,gid){
+  const owe=x.net>0,sn=owe?S.snooze[me()+'>'+x.o]:S.snooze[x.o+'>'+me()];
+  let sub;
+  if(x.pend)sub=owe?'you marked '+rs(Math.abs(x.pend))+' paid · waiting':P(x.o).name+' says they paid '+rs(Math.abs(x.pend));
+  else sub=(gid?'':x.parts.map(p=>G(p.gid).name).join(', ')+' · ')+(owe?(sn&&sn>now()?'you plan '+dateStr(sn):'you owe'):(sn&&sn>now()?'plans to pay '+dateStr(sn):ageTxt(x.since)));
+  return '<button class="ln" data-a="pair" data-o="'+x.o+'"'+(gid?' data-g="'+gid+'"':'')+'>'+avp(x.o)+'<span class="t"><div>'+esc(P(x.o).name)+(P(x.o).joined?'':' <span class="pill">not joined yet</span>')+'</div><small>'+esc(sub)+'</small></span><span class="fig '+(owe?'neg':'pos')+'">'+sgn(x.net)+'</span></button>';
+}
+function monthSpend(from,to,gid){const ex=S.expenses.filter(e=>e.date>=from&&e.date<to&&(!gid||e.gid===gid)&&S.groups.some(g=>g.id===e.gid));
+  const by={},mine={};let tot=0,my=0;for(const e of ex){by[e.cat]=(by[e.cat]||0)+e.amount;tot+=e.amount;const m=e.shares[me()]||0;if(m){mine[e.cat]=(mine[e.cat]||0)+m;my+=m}}return {ex,by,mine,tot,my}}
+function catBars(by,tot,max){const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]).slice(0,max||10);if(!ks.length)return '<p class="note">Nothing yet this month.</p>';
+  return '<div class="bars">'+ks.map(k=>'<div class="brow">'+catIc(k,30)+'<span class="t">'+CATS[k].l+'<i><b style="width:'+Math.max(3,Math.round(by[k]/tot*100))+'%;background:'+CATS[k].c[1]+'"></b></i></span><span class="fig">'+rs(by[k])+'</span></div>').join('')+'</div>'}
+function home(){
+  const ps=people(),owe=ps.filter(x=>x.net>0).reduce((s,x)=>s+x.net,0),owed=Math.abs(ps.filter(x=>x.net<0).reduce((s,x)=>s+x.net,0)),net=owed-owe;
+  let h=topBar()+'<div class="hello"><b>'+greet()+', '+esc(P(me()).name.split(' ')[0])+'</b><span>'+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+'</span></div>';
+  h+='<div class="slip hero">';
+  if(!ps.length)h+='<span class="stamp">SQUARE</span><div class="k">Your slip · only you see this</div><div class="big">₹0</div><div class="k">All square with everyone</div>';
+  else{
+    h+='<div class="k">Your slip · only you see this</div><div class="big">'+(net>=0?'+':'−')+rs(Math.abs(net))+'</div><div class="k">'+(net>=0?'coming back to you':'to pay, overall')+'</div>';
+    h+='<div class="split2"><div><small>You’re owed</small><b class="pos">'+rs(owed)+'</b></div><div><small>You owe</small><b class="neg">'+rs(owe)+'</b></div></div>';
+    h+='<div class="lines">'+ps.map(x=>friendLn(x)).join('')+'</div>';
+    const top1=ps.filter(x=>x.net-x.pend>0).sort((a,b)=>b.net-a.net)[0];
+    if(top1)h+='<button class="btn p w" data-a="pair" data-o="'+top1.o+'" style="margin-top:8px">Pay '+esc(P(top1.o).name)+' '+rs(top1.net-top1.pend)+'</button>';
+  }
+  h+='</div>';
+  if(!P(me()).joined)h+='<div class="card"><b>No account needed.</b><p class="note">You opened a link a friend shared. You can see your own amounts, pay by UPI and mark it paid right here.</p></div>';
+  const q=quick().sort((a,b)=>b.t-a.t);
+  if(q.length){h+='<div class="qhead"><h2>'+q.length+' quick thing'+(q.length>1?'s':'')+'</h2><span>about '+Math.max(10,q.length*8)+' seconds</span></div><div class="qt" id="qt" tabindex="0" aria-label="Quick things">'+q.map(x=>'<div class="qc'+(q.length===1?' only':'')+'"><div class="h">'+x.h+'</div><div class="acts">'+x.a+'</div></div>').join('')+'</div>'+(q.length>1?'<div class="qnav"><button data-a="qprev" aria-label="Previous">‹</button><button data-a="qnext" aria-label="Next">›</button></div>':'');}
+  else h+='<h2>Quick things</h2><div class="calm">'+LOGO+'<span>Nothing waiting on you. Enjoy your day.</span></div>';
+  const m=monthSpend(monthStart(0),Infinity);
+  if(m.my){h+='<h2>'+new Date().toLocaleDateString('en-IN',{month:'long'})+' so far</h2><button class="card insight" data-a="tab" data-k="groups"><div class="row"><div><small>Your share of shared costs</small><b class="fig">'+rs(m.my)+'</b></div><div><small>Expenses</small><b class="fig">'+m.ex.filter(e=>e.shares[me()]).length+'</b></div></div>'+catBars(m.mine,m.my,3)+'</button>'}
+  const rec=S.settles.filter(s=>s.status==='confirmed'&&(s.from===me()||s.to===me())&&s.conf>now()-7*DAY).sort((a,b)=>b.conf-a.conf).slice(0,2);
+  if(rec.length)h+='<h2>Recently settled</h2>'+rec.map(s=>'<div class="slip"><span class="stamp sm">SETTLED</span><div class="k">'+esc(G(s.gid).name)+'</div><div class="ln" style="border:0">'+avp(s.to===me()?s.from:s.to)+'<span class="t"><div>'+(s.to===me()?esc(P(s.from).name)+' paid you':'You paid '+esc(P(s.to).name))+'</div><small>'+ago(s.conf)+'</small></span><span class="fig">'+rs(s.amount)+'</span></div></div>').join('');
+  app.innerHTML=h;
+}
+function groupsView(){
+  const arch=archived(),all=S.groups.filter(g=>g.members.includes(me())),gs=all.filter(g=>!arch.includes(g.id)),ag=all.filter(g=>arch.includes(g.id));
+  const card=g=>{const n=lines(g.id).reduce((s,l)=>s+l.net,0),ex=S.expenses.filter(e=>e.gid===g.id),last=ex.reduce((a,e)=>Math.max(a,e.date),g.created||0);
+    return '<button class="gcard" data-a="group" data-g="'+g.id+'">'+gtile(g,48)+'<span class="t"><b>'+esc(g.name)+'</b><small>'+g.members.length+' people · '+ex.length+' expense'+(ex.length===1?'':'s')+' · '+ago(last)+'</small>'+stack(g.members)+'</span><span class="fig '+(n>0?'neg':n<0?'pos':'')+'">'+(n?sgn(n):'<em>square</em>')+'</span></button>'};
+  let h=topBar()+'<div class="title">Groups</div><p class="sub">Your position in each. Only you see it.</p>';
+  h+=gs.length?'<div class="glist">'+gs.map(card).join('')+'</div>':'<div class="empty-d">'+LOGO+'<b>'+(ag.length?'Everything is archived':'No groups yet')+'</b><span>Start one for your flat, a trip or Friday dinners.</span></div>';
+  h+='<button class="btn t w" data-a="newgroup" style="margin-top:12px">+ New group</button>';
+  if(ag.length)h+='<details class="arch"><summary>Archived ('+ag.length+')</summary><div class="glist">'+ag.map(card).join('')+'</div></details>';
+  app.innerHTML=h;
+}
+function expRow(e,showG){const mine=e.shares[me()]||0,paid=e.paidBy===me();
+  const r=paid?(e.amount-mine?'<span class="pos">'+rs(e.amount-mine)+'</span><small>you lent</small>':'<small>just you</small>'):mine?'<span class="neg">'+rs(mine)+'</span><small>your share</small>':'<small>not involved</small>';
+  return '<button class="ln ex" data-a="exp" data-id="'+e.id+'">'+catIc(e.cat)+'<span class="t"><div>'+esc(e.desc)+(e.receipt?' <span class="clip" title="Bill photo">'+CAM+'</span>':'')+(e.src==='repeat'?' <span class="clip" title="Repeats">'+REP+'</span>':'')+'</div><small>'+esc(nm(e.paidBy))+' paid '+rs(e.amount)+(showG?' · '+esc(G(e.gid).name):'')+'</small></span><span class="fig">'+r+'</span></button>'}
+function byDay(list,row){let h='',k='';for(const x of list){const dk=dayKey(x.t);if(dk!==k){h+='<div class="day">'+dayLabel(x.t)+'</div>';k=dk}h+=row(x)}return h}
+function groupExpList(gid){const q=Q.g.trim().toLowerCase();
+  const ex=S.expenses.filter(e=>e.gid===gid&&(Q.gcat==='all'||e.cat===Q.gcat)&&(!q||(e.desc+' '+nm(e.paidBy)+' '+CATS[e.cat].l+' '+(e.amount/100)).toLowerCase().includes(q))).sort((a,b)=>b.date-a.date);
+  return ex.length?byDay(ex.map(e=>({t:e.date,e})),x=>expRow(x.e)):'<div class="empty">'+(q||Q.gcat!=='all'?'Nothing matches that.':'No expenses yet. Tap + to add the first one.')+'</div>'}
+function group(gid){
+  const g=G(gid),ls=lines(gid),all=S.expenses.filter(e=>e.gid===gid);
+  const tot=all.reduce((a,e)=>a+e.amount,0),my=all.reduce((a,e)=>a+(e.shares[me()]||0),0),mon=all.filter(e=>e.date>=monthStart(0)).reduce((a,e)=>a+e.amount,0);
+  if(view.gid!==Q.gid){Q.gid=view.gid;Q.g='';Q.gcat='all'}
+  let h='<div class="top"><button class="back" data-a="tab" data-k="groups">‹ Groups</button><span class="sp"></span><button class="ib" data-a="fb" aria-label="Send feedback">'+FBI+'</button><button class="ib" data-a="gset" data-g="'+gid+'" aria-label="Group settings">'+GEAR+'</button></div>';
+  h+='<div class="ghero">'+gtile(g,56)+'<div class="t"><div class="title" style="margin:0">'+esc(g.name)+'</div>'+stack(g.members)+'</div><button class="btn s t" data-a="invite" data-g="'+gid+'">Invite</button></div>';
+  h+='<div class="stats"><div><small>Total spent</small><b>'+rs(tot)+'</b></div><div><small>Your share</small><b>'+rs(my)+'</b></div><div><small>This month</small><b>'+rs(mon)+'</b></div></div>';
+  h+='<div class="seg dark" role="tablist">'+[['bal','Balances'],['exp','Expenses'],['spend','Spend']].map(([k,l])=>'<button role="tab" data-a="gtab" data-k="'+k+'" class="'+(Q.gtab===k?'on':'')+'" aria-selected="'+(Q.gtab===k)+'">'+l+'</button>').join('')+'</div>';
+  if(Q.gtab==='bal'){
+    h+='<div class="slip"><div class="k">You and each person · private to the two of you</div><div class="lines">'+(ls.length?ls.map(l=>friendLn(l,gid)).join(''):'<div class="empty"><span class="stamp sm" style="position:static;display:inline-block">SQUARE</span><p class="note">You’re square with everyone here.</p></div>')+'</div></div>';
+    const pend=g.members.filter(m=>!P(m).joined);if(pend.length)h+='<p class="tnote">'+esc(pend.map(m=>P(m).name).join(', '))+' can still see and pay their share once they open the invite link.</p>';
+    const recent=all.sort((a,b)=>b.date-a.date).slice(0,3);if(recent.length)h+='<h2>Latest</h2><div class="card list">'+recent.map(e=>expRow(e)).join('')+'<button class="linkb" data-a="gtab" data-k="exp">See all '+all.length+' expenses</button></div>';
+  }else if(Q.gtab==='exp'){
+    const cats=[...new Set(all.map(e=>e.cat))];
+    h+='<div class="search">'+SRCH+'<input id="gq" type="search" placeholder="Search expenses, people, amounts" value="'+esc(Q.g)+'" aria-label="Search expenses"></div>';
+    if(cats.length>1)h+='<div class="chipz dark">'+['all',...cats].map(k=>'<button data-a="gcat" data-k="'+k+'" class="'+(Q.gcat===k?'on':'')+'">'+(k==='all'?'All':CATS[k].l)+'</button>').join('')+'</div>';
+    h+='<div class="card list" id="glist">'+groupExpList(gid)+'</div>';
+  }else{
+    const off=Q.spend,from=off===9?0:monthStart(-off),to=off===9?Infinity:monthStart(-off+1),m=monthSpend(from,to,gid);
+    h+='<div class="chipz dark">'+[[0,'This month'],[1,'Last month'],[9,'All time']].map(([k,l])=>'<button data-a="spend" data-k="'+k+'" class="'+(off===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+    h+='<div class="card"><div class="row"><div><small>Group spent</small><b class="fig">'+rs(m.tot)+'</b></div><div><small>Your share</small><b class="fig">'+rs(m.my)+'</b></div></div>'+(m.tot?'<h4>By category</h4>'+catBars(m.by,m.tot):'<p class="note">Nothing logged for this period.</p>')+(m.my?'<h4>Your share by category</h4>'+catBars(m.mine,m.my):'')+'</div><p class="tnote">Totals are what the group spent. Nobody sees what anyone else owes.</p>';
+  }
+  app.innerHTML=h;
+}
+function poolView(){ // the "You" tab
+  const p=P(me()),u=api&&api.user?api.user:{},standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  let h='<div class="top"><span class="brand">'+LOGO+'<h1>evenly</h1></span><span class="sp"></span><button class="ib" data-a="fb" aria-label="Send feedback">'+FBI+'</button></div>';
+  h+='<div class="prof">'+avp(me(),'xl')+'<div><div class="title" style="margin:0">'+esc(p.name)+'</div><p class="sub" style="margin:0">'+(p.upi?esc(p.upi):'Add your UPI ID so friends can pay you in two taps')+'</p></div></div>';
+  h+='<div class="card"><label class="f" for="pn" style="margin-top:0">Your name</label><input class="i" id="pn" value="'+esc(p.name)+'" maxlength="24"><label class="f" for="pu">Your UPI ID</label><input class="i" id="pu" value="'+esc(p.upi||'')+'" placeholder="name@okhdfc" autocapitalize="off" maxlength="60"><p class="note">Friends who owe you get a UPI link with the amount filled in. Evenly never touches the money.</p><div class="err" id="perr"></div><button class="btn d w" data-a="saveme">Save</button></div>';
+  if(!standalone)h+='<div class="card inst"><div class="row1">'+LOGO+'<div><b>Put Evenly on your home screen</b><p class="note">Opens full screen, like an app. Nothing to download from a store.</p></div></div>'+(deferredInstall?'<button class="btn p w" data-a="install">Add to home screen</button>':'<p class="note">'+(/iphone|ipad/i.test(navigator.userAgent)?'In Safari, tap Share, then “Add to Home Screen”.':'In Chrome, open the ⋮ menu, then “Add to Home screen” or “Install app”.')+'</p>')+'</div>';
+  h+='<div class="card"><b>Keep your account</b><p class="note">You’re signed in on this phone only. Add your email so you can sign back in if you change phones or clear your browser.</p>'+(u.email?'<p class="note">Linked to '+esc(u.email)+'.</p>':'<div class="addit"><input id="pe" type="email" placeholder="you@email.com" aria-label="Email" style="flex:1"><button class="btn s" data-a="linkmail">Link</button></div>')+'</div>';
+  h+='<div class="card list menu"><button class="ln" data-a="fb">'+FBI+'<span class="t"><div>Send feedback</div><small>Tell us what to fix or add</small></span><i>›</i></button><button class="ln" data-a="onb">'+catIc('other')+'<span class="t"><div>How Evenly works</div><small>Three quick screens</small></span><i>›</i></button></div>';
+  h+='<div class="card"><b>Our promise</b><ul class="l"><li>What you owe someone is visible only to the two of you.</li><li>No rankings, no group shaming. Reminders go privately, in Evenly’s voice.</li><li>Your money stays in your bank. Evenly never holds or moves it.</li></ul><button class="btn s" data-a="signout" style="margin-top:8px">Sign out</button></div>';
+  h+='<p class="fine">Evenly · made in India</p>';
+  app.innerHTML=h;
+}
+function histItems(){const out=[];
+  for(const e of S.expenses)if(S.groups.some(g=>g.id===e.gid))out.push({k:'exp',t:e.date,e,txt:(e.desc+' '+nm(e.paidBy)+' '+G(e.gid).name+' '+CATS[e.cat].l+' '+e.amount/100).toLowerCase()});
+  for(const s of S.settles)if(s.from===me()||s.to===me())out.push({k:'pay',t:s.conf||s.at,s,txt:(P(s.from).name+' '+P(s.to).name+' '+G(s.gid).name+' paid '+s.amount/100).toLowerCase()});
+  return out.sort((a,b)=>b.t-a.t)}
+function histList(){const q=Q.a.trim().toLowerCase(),it=histItems().filter(x=>(Q.af==='all'||Q.af===x.k)&&(!q||x.txt.includes(q))).slice(0,200);
+  if(!it.length)return '<div class="empty">'+(q?'Nothing matches “'+esc(Q.a)+'”.':'Nothing here yet.')+'</div>';
+  return byDay(it,x=>{if(x.k==='exp')return expRow(x.e,true);const s=x.s,mine=s.from===me(),st=s.status==='confirmed'?'confirmed':s.status==='claimed'?'waiting to confirm':'not received yet';
+    return '<div class="ln">'+avp(mine?s.to:s.from)+'<span class="t"><div>'+(mine?'You paid '+esc(P(s.to).name):esc(P(s.from).name)+' paid you')+'</div><small>'+esc(G(s.gid).name)+' · '+st+(s.method==='cash'?' · cash':'')+'</small></span><span class="fig">'+rs(s.amount)+'</span></div>'})}
+function notesView(){
+  const n=inbox(),seen=S.seen[me()]||0;S.seen[me()]=now();save();
+  let h=topBar()+'<div class="title">Activity</div><p class="sub">Notes from Evenly, and everything that happened in your groups.</p>';
+  if(n.length)h+='<h2>For you</h2><div class="slip">'+n.map(x=>'<div class="nrow'+(x.t>seen?' new':'')+'">'+avp(x.o)+'<div class="t">'+esc(x.txt)+'<small>'+ago(x.t)+'</small>'+(x.k==='due'||x.k==='nudge'?'<div class="acts"><button class="btn p s" data-a="pair" data-o="'+x.o+'">Settle up</button></div>':x.k==='claim'?'<div class="acts"><button class="btn d s" data-a="confirm" data-id="'+x.id+'">Got it</button><button class="btn s" data-a="dispute" data-id="'+x.id+'">Not yet</button></div>':'')+'</div></div>').join('')+'</div>';
+  h+='<h2>History</h2><div class="search">'+SRCH+'<input id="aq" type="search" placeholder="Search everything" value="'+esc(Q.a)+'" aria-label="Search history"></div>';
+  h+='<div class="chipz dark">'+[['all','All'],['exp','Expenses'],['pay','Payments']].map(([k,l])=>'<button data-a="af" data-k="'+k+'" class="'+(Q.af===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  h+='<div class="card list" id="alist">'+histList()+'</div>';
+  app.innerHTML=h;
+}
+/* expense detail, with the bill photo and pins */
+function expSheet(id){
+  const e=S.expenses.find(e=>e.id===id);if(!e){close();return}const paid=e.paidBy===me();
+  let h='<div class="eh">'+catIc(e.cat,44)+'<div><h3 style="margin:0 40px 0 0">'+esc(e.desc)+'</h3><p class="note" style="margin:2px 0 0">'+esc(G(e.gid).name)+' · '+new Date(e.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+(e.edited?' · edited':'')+'</p></div></div>';
+  h+='<div class="big" style="margin-top:12px">'+rs(e.amount)+'</div><p class="note">'+(e.how?esc(e.how):'Split '+e.mode)+' · paid by '+esc(nm(e.paidBy))+' · '+CATS[e.cat].l+'</p>';
+  const vis=paid?Object.keys(e.shares):[me()].filter(k=>e.shares[k]);
+  h+='<div class="kv">';for(const k of vis)h+='<span class="who2">'+avp(k)+(k===me()?'Your share':esc(nm(k)))+'</span><span>'+rs(e.shares[k])+'</span>';h+='</div>';
+  if(!paid)h+='<p class="note">Other people’s shares stay between them and '+esc(P(e.paidBy).name)+'.</p>';
+  if(e.receipt){const myIt=new Set(e.items[me()]||[]);
+    h+='<label class="f">The bill</label><div class="board view" id="rboard"><div class="ph"><span class="spin"></span> Opening photo…</div>'+e.pins.map((p,i)=>{const owners=Object.keys(e.items).filter(k=>(e.items[k]||[]).includes(i));return '<span class="pin'+(myIt.has(i)?' mine':'')+'" style="left:'+(p.x*100)+'%;top:'+(p.y*100)+'%" title="'+esc(p.name)+'">'+(i+1)+'</span>'}).join('')+'</div>';
+    if(e.pins.length)h+='<div class="pinl">'+e.pins.map((p,i)=>{const owners=Object.keys(e.items).filter(k=>(e.items[k]||[]).includes(i)),mine=owners.includes(me());return '<div class="'+(mine?'mine':'')+'"><span class="n">'+(i+1)+'</span><span class="t">'+esc(p.name)+(paid&&owners.length?'<small>'+owners.map(k=>esc(nm(k))).join(', ')+'</small>':mine?'<small>You had this</small>':'')+'</span><span class="fig">'+rs(p.price)+'</span></div>'}).join('')+'</div>';
+    setTimeout(async()=>{try{const u=await api.receiptUrl(e.receipt),b=document.getElementById('rboard');if(b){const ph=b.querySelector('.ph');const im=new Image();im.alt='Bill photo';im.onload=()=>{ph&&ph.remove();b.prepend(im)};im.src=u}}catch(err){const ph=document.querySelector('#rboard .ph');if(ph)ph.textContent='Couldn’t open the photo.'}},0)}
+  h+='<div class="acts" style="margin-top:14px">'+(paid&&V2?'<button class="btn d s" data-a="editexp" data-id="'+e.id+'">Edit</button>':'')+(paid||e.mine?'<button class="btn s" data-a="delexp" data-id="'+e.id+'">Delete</button>':'')+'</div>';
+  if(!paid)h+='<p class="note">Only '+esc(P(e.paidBy).name)+', who paid, can change this.</p>';
+  open(h);
+}
+/* group settings: rename, repeating costs, archive */
+function groupSettings(gid){const g=G(gid),arch=archived().includes(gid),rec=(S.recurring||[]).filter(r=>r.group_id===gid);
+  let h='<h3>Group settings</h3><label class="f" for="gname">Name</label><div class="addit" style="margin-top:0"><input id="gname" value="'+esc(g.name)+'" maxlength="40" style="flex:1"><button class="btn s d" data-a="grename" data-g="'+gid+'">Save</button></div>';
+  h+='<label class="f">People</label><div class="plist">'+g.members.map(m=>'<div>'+avp(m)+'<span>'+esc(nm(m))+'</span><small>'+(P(m).joined?'joined':'not joined yet')+'</small></div>').join('')+'</div><button class="btn s" data-a="invite" data-g="'+gid+'" style="margin-top:8px">Invite or add people</button>';
+  h+='<label class="f">Repeating costs you set up</label>'+(V2?(rec.length?rec.map(r=>'<div class="ln">'+catIc(r.template.category||'other')+'<span class="t"><div>'+esc(r.template.descr)+'</div><small>'+rs(r.template.amount)+' · every '+r.every+' · next '+new Date(r.next_on+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})+'</small></span><button class="btn s" data-a="recstop" data-id="'+r.id+'">Stop</button></div>').join(''):'<p class="note">None yet. When you add an expense, pick “Every month” for rent, WiFi or a cook’s salary, and Evenly logs it for you.</p>'):'<p class="note">Coming soon.</p>');
+  h+='<div class="tg"><span class="t"><b>Archive this group</b><small>Hides it from your Groups list. Balances still count, and you can bring it back any time. Only for you.</small></span><input type="checkbox" class="sw" data-a="garch" data-g="'+gid+'"'+(arch?' checked':'')+' aria-label="Archive this group"></div>';
+  open(h)}
+/* bill photo: snap it, then tap where each item is and who had it */
+async function takePhoto(file){if(!file)return;const sh=sheet.querySelector('#billst');if(sh)sh.innerHTML='<span class="spin"></span> Preparing photo…';
+  try{const b64=await shrink(file),bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const blob=new Blob([u8],{type:'image/jpeg'});syncForm();if(F.photo&&F.photo.url)URL.revokeObjectURL(F.photo.url);F.photo={blob,url:URL.createObjectURL(blob)};F.receipt=null;
+    F.mode='items';F.adjSel=null;F.billMsg='Tap each item on the bill to pin it, add its price, then tap who had it. Anything nobody claims is shared by everyone.';drawAdd();
+    setTimeout(()=>document.getElementById('board')?.scrollIntoView({behavior:'smooth',block:'center'}),80)}
+  catch(e){toast('Couldn’t open that photo. Try another one.')}}
+function boardHTML(ids){const src=F.photo?F.photo.url:F.receiptUrl;if(!src)return '';
+  let pn=0;return '<div class="board" id="board"><img src="'+esc(src)+'" alt="Your bill. Tap an item to pin it." data-a="pinat" draggable="false">'+F.items.map((it)=>{if(!it.pin)return '';const i=pn++;const own=new Set();const r=itemRaw(it,ids);if(r)Object.keys(r).forEach(k=>own.add(k));const one=own.size===1?[...own][0]:null;
+    return '<button class="pin'+(F.itOpen===it.id?' on':'')+'" data-a="itopen" data-id="'+it.id+'" style="left:'+(it.pin.x*100)+'%;top:'+(it.pin.y*100)+'%;'+(one?'background:'+pcol(one):'')+'" aria-label="Pin '+(i+1)+', '+esc(it.name)+'">'+(i+1)+'</button>'}).join('')+'<span class="scan" aria-hidden="true"></span></div>'}
+
+function editExpense(id){const e=S.expenses.find(x=>x.id===id);if(!e)return;const g=G(e.gid);
+  addSheet(e.gid);
+  Object.assign(F,{editId:e.id,src0:e.src,desc:e.desc,amount:String(e.amount/100),paidBy:e.paidBy,mode:'exact',sel:Object.fromEntries(g.members.map(m=>[m,!!e.shares[m]])),val:Object.fromEntries(Object.entries(e.shares).map(([k,v])=>[k,String(v/100)])),cat:e.cat,catSet:true,receipt:e.receipt,pins0:e.pins.length?e.pins:null,items0:e.items});
+  drawAdd(false);
+  if(e.receipt)api.receiptUrl(e.receipt).then(u=>{if(F&&F.editId===id&&sheet.classList.contains('on')){syncForm();F.receiptUrl=u;drawAdd()}}).catch(()=>{});}
+let recRan=false;
+async function runDue(){if(recRan||!V2||!api.saveExpense)return;recRan=true;const today=ymd(new Date());let n=0;
+  for(const r of (S.recurring||[])){let next=r.next_on,guard=0;
+    while(next&&next<=today&&guard++<6){const t=r.template||{};
+      try{await api.saveExpense({gid:r.group_id,desc:t.descr,amount:t.amount,paidBy:t.paid_by,mode:t.mode||'exact',how:t.how||'',src:'repeat',cat:t.category||'other',receipt:null,pins:null,shares:t.shares});n++;next=nextOn(next,r.every)}
+      catch(e){await api.updRecurring(r.id,{active:false}).catch(()=>{});next=null}}
+    if(next&&next!==r.next_on)await api.updRecurring(r.id,{next_on:next}).catch(()=>{})}
+  if(n){await load();render();toast('Logged '+n+' repeating cost'+(n>1?'s':'')+' for you.')}}
 /* ---------- sheets, snack, overlays ---------- */
 const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),ov=document.getElementById('ov');
 function open(html,keep){const st=sheet.scrollTop;sheet.innerHTML='<div class="grab"></div><button class="x" data-a="close" aria-label="Close">✕</button>'+html;sheet.classList.add('on');scrim.classList.add('on');sheet.scrollTop=keep?st:0}
@@ -739,47 +1008,42 @@ function pairSheet(o,gid){
   }
   open(h,pairSheet.keep);pairSheet.keep=false;
 }
-function expSheet(id){
-  const e=S.expenses.find(e=>e.id===id),paid=e.paidBy===me();
-  let h='<h3>'+esc(e.desc)+'</h3><p class="note">'+esc(G(e.gid).name)+' · '+new Date(e.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' · '+(e.how?esc(e.how):'split '+e.mode)+'</p><div class="kv"><span>Total</span><span>'+rs(e.amount)+'</span><span>Paid by</span><span>'+esc(nm(e.paidBy))+'</span>'+(e.src&&paid?'<span>Logged via</span><span>'+SRC[e.src]+'</span>':'');
-  const vis=paid?Object.keys(e.shares):[me()].filter(k=>e.shares[k]);
-  for(const k of vis)h+='<span>'+(k===me()?'Your share':esc(nm(k))+'’s share')+'</span><span>'+rs(e.shares[k])+'</span>';
-  h+='</div>'+(paid?'':'<p class="note">Other people’s shares stay between them and '+esc(P(e.paidBy).name)+'.</p>');
-  if(paid||e.mine)h+='<button class="btn s" data-a="delexp" data-id="'+e.id+'" style="margin-top:12px">Delete expense</button>';
-  open(h);
-}
 /* add expense: amount first, tap faces */
 let F;
 function addSheet(gid,c){
   const mine=S.groups.filter(g=>g.members.includes(me()));
   if(!gid){const last=S.expenses.filter(e=>mine.some(g=>g.id===e.gid)).sort((a,b)=>b.date-a.date)[0];gid=last?.gid||mine[0]?.id}
   if(!gid){newGroupSheet();return}
-  F={gid,desc:'',amount:'',paidBy:me(),mode:'equal',sel:Object.fromEntries(G(gid).members.map(m=>[m,true])),val:{},adj:{},adjSel:null,items:[],itOpen:null,brush:me(),billMsg:''};
+  F={gid,desc:'',amount:'',paidBy:me(),mode:'equal',sel:Object.fromEntries(G(gid).members.map(m=>[m,true])),val:{},adj:{},adjSel:null,items:[],itOpen:null,brush:me(),billMsg:'',cat:'other',catSet:false,rep:'',photo:null,receipt:null};
   if(c)Object.assign(F,{cap:c.id||null,src:c.src,raw:c.raw,desc:c.desc||'',amount:c.amount?String(c.amount):'',want:c.n||null});
   drawAdd(false);setTimeout(()=>document.getElementById('fa')?.focus(),250);
 }
 function drawAdd(keep=true){
   const g=G(F.gid),amt=Math.round(parseFloat(F.amount||0)*100)||0,sh=shares(amt),cnt=Object.values(F.sel).filter(Boolean).length;
-  let h='<h3>'+(F.src?'Sort this expense':'Add an expense')+'</h3>';
+  let h='<h3>'+(F.editId?'Edit expense':F.src?'Sort this expense':'Add an expense')+'</h3>';
   if(F.src)h+='<p class="note">'+badge(F.src)+'“'+esc(F.raw)+'”. Check it and tap who was in.</p>';
   h+='<div class="amtin"><span>₹</span><input id="fa" inputmode="decimal" placeholder="0" value="'+esc(F.amount)+'" aria-label="Amount in rupees"></div>';
   h+='<input class="i" id="fd" value="'+esc(F.desc)+'" placeholder="What was it? (optional)" style="margin-top:12px" aria-label="What was it">';
-  h+='<label class="f">Group</label><div class="chipz">'+S.groups.filter(x=>x.members.includes(me())).map(x=>'<button data-a="pickg" data-k="'+x.id+'" class="'+(x.id===F.gid?'on':'')+'">'+esc(x.name)+'</button>').join('')+'</div>';
+  h+='<div class="chipz cats" role="group" aria-label="Category">'+Object.keys(CATS).map(k=>'<button data-a="fcat" data-k="'+k+'" class="'+(F.cat===k?'on':'')+'" aria-pressed="'+(F.cat===k)+'">'+catIc(k,22)+CATS[k].l+'</button>').join('')+'</div>';
+  h+=(F.photo||F.receiptUrl)?'<div class="billrow has"><img src="'+esc(F.photo?F.photo.url:F.receiptUrl)+'" alt=""><span class="t"><b>Bill photo added</b><small>'+(F.mode==='items'?'Pin items on it below':'Saved with the expense')+'</small></span>'+(F.mode!=='items'?'<button class="btn s" data-a="smode" data-k="items">Pin items</button>':'')+'<button class="linkb" data-a="rmphoto">Remove</button></div>'
+    :'<label class="billrow">'+CAM+'<span class="t"><b>Add the bill photo</b><small>Snap it, then pin who had what</small></span><input type="file" accept="image/*" capture="environment" id="fphoto" hidden></label>';
+  if(!F.editId)h+='<label class="f">Group</label><div class="chipz">'+S.groups.filter(x=>x.members.includes(me())).map(x=>'<button data-a="pickg" data-k="'+x.id+'" class="'+(x.id===F.gid?'on':'')+'">'+esc(x.name)+'</button>').join('')+'</div>';
   h+='<label class="f">'+(F.mode==='except'?'Who was different? Tap them':'Who was in? Tap to change')+'</label><div class="faces">'+g.members.map(m=>'<button class="face'+(F.sel[m]?' on':'')+'" data-a="face" data-m="'+m+'" aria-pressed="'+!!F.sel[m]+'"><span class="av'+(P(m).joined?'':' ghost')+'">'+ini(P(m).name)+'</span><small>'+esc(nm(m))+'</small><em>'+(sh.ok&&sh.s[m]?rs(sh.s[m]):'')+'</em>'+(F.mode==='except'&&adjLabel(m)?'<i class="adj">'+esc(adjLabel(m))+'</i>':'')+'</button>').join('')+'</div>';
   if(F.want&&F.want!==cnt)h+='<div class="hint">You said split '+F.want+' ways, and '+cnt+' '+(cnt===1?'person is':'people are')+' picked.'+(F.want>cnt?' Add the other '+(F.want-cnt)+' to '+esc(g.name)+'? They don’t need an account.<input class="i" id="fx" placeholder="Names, separated by commas" style="margin-top:8px"><button class="btn s" data-a="addppl" style="margin-top:8px">Add to group</button>':' Untap anyone who wasn’t there.')+'</div>';
   h+='<label class="f" for="fp">Paid by</label><select class="i" id="fp">'+g.members.map(m=>'<option value="'+m+'"'+(m===F.paidBy?' selected':'')+'>'+esc(nm(m))+'</option>').join('')+'</select>';
   h+=splitUI(g,amt,sh);
   if(!F.src&&AI_ON)h+='<details class="ai"'+(F.aiOpen?' open':'')+' id="aid"><summary>Or type it like a text <span class="tag">AI</span></summary><textarea class="i" id="aiText" placeholder="Dinner 2400 at Toit, I paid, Rohan only had dessert for 300, rest split with Priya" style="margin-top:6px"></textarea><button class="btn s" style="margin-top:8px" data-a="ai">'+'Fill it in for me'+'</button><span class="note" id="aiMsg"></span></details>';
-  h+='<div class="err" id="ferr"></div><button class="btn p w" data-a="saveexp" style="margin-top:6px">Save'+(amt?' '+rs(amt):'')+'</button>';
+  if(V2&&!F.editId&&!F.src)h+='<label class="f">Repeats</label><div class="seg">'+[['','Never'],['week','Every week'],['month','Every month']].map(([k,l])=>'<button data-a="frep" data-k="'+k+'" class="'+(F.rep===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+(F.rep?'<p class="note">Evenly logs it again every '+F.rep+' with the same split, starting '+new Date(nextOn(ymd(new Date()),F.rep)+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})+'. Stop it any time in group settings.</p>':'');
+  h+='<div class="err" id="ferr"></div><button class="btn p w" data-a="saveexp" style="margin-top:6px">'+(F.editId?'Save changes':'Save'+(amt?' '+rs(amt):''))+'</button>';
   open(h,keep);
 }
-function syncForm(){const v=id=>document.getElementById(id);if(!v('fa'))return;F.desc=v('fd').value;F.amount=v('fa').value;F.paidBy=v('fp').value;
+function syncForm(){const v=id=>document.getElementById(id);if(!v('fa'))return;F.desc=v('fd').value;if(!F.catSet)F.cat=guessCat(F.desc);sheet.querySelectorAll('[data-a=itname]').forEach(i=>{const it=F.items.find(x=>x.id===i.dataset.id);if(it)it.name=i.value.slice(0,40)||it.name});sheet.querySelectorAll('[data-a=itprice]').forEach(i=>{const it=F.items.find(x=>x.id===i.dataset.id);if(it)it.price=Math.max(0,Math.round(parseFloat(i.value||0)*100)||0)});F.amount=v('fa').value;F.paidBy=v('fp').value;
   F.moreOpen=!!v('more')?.open;F.aiOpen=!!v('aid')?.open;sheet.querySelectorAll('input.n').forEach(i=>F.val[i.dataset.m]=i.value)}
 /* ---------- events ---------- */
 document.addEventListener('submit',e=>{if(e.target.id==='waf'){e.preventDefault();waSend(document.getElementById('wat').value);document.getElementById('wat')?.focus()}});
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
-  if(['auto','resauto'].includes(a))return;
+  if(['auto','resauto','garch'].includes(a))return;
   if(a==='upi'){setTimeout(()=>toast('Opened your UPI app. Come back and tap “I’ve paid”.'),300);return}
   if(b.tagName==='A'&&!a)return;
   ev.preventDefault();
@@ -819,7 +1083,22 @@ document.addEventListener('click',async ev=>{
     case 'ovdone':ov.classList.remove('on');try{localStorage.setItem('evenly-onb','1')}catch(e){}break;
     case 'onbnext':{const o=document.getElementById('onb'),i=Math.round(o.scrollLeft/o.clientWidth);if(i>=2){ov.classList.remove('on');try{localStorage.setItem('evenly-onb','1')}catch(e){}}else o.scrollTo({left:(i+1)*o.clientWidth,behavior:'smooth'});break}
     case 'onb':close();onboard();break;
-    case 'group':view={name:'group',gid:d.g};render();scrollTo(0,0);break;
+    case 'group':view={name:'group',gid:d.g};Q.gtab='bal';render();scrollTo(0,0);break;
+    case 'gtab':Q.gtab=d.k;render();break;
+    case 'gcat':Q.gcat=d.k;render();break;
+    case 'spend':Q.spend=+d.k;render();break;
+    case 'af':Q.af=d.k;render();break;
+    case 'gset':groupSettings(d.g);break;
+    case 'grename':{const n=document.getElementById('gname').value.trim().slice(0,40);if(!n)break;try{await api.renameGroup(d.g,n);await load();render();groupSettings(d.g);toast('Renamed')}catch(e){toast('Couldn’t rename: '+(e.message||'try again'))}break}
+    case 'recstop':{const r=(S.recurring||[]).find(x=>x.id===d.id);try{await api.updRecurring(d.id,{active:false});await load();render();if(r)groupSettings(r.group_id);toast('Stopped. Nothing more will be logged.')}catch(e){toast('Couldn’t stop it: '+(e.message||'try again'))}break}
+    case 'install':{if(!deferredInstall)break;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;render();break}
+    case 'editexp':editExpense(d.id);break;
+    case 'fcat':syncForm();F.cat=d.k;F.catSet=true;drawAdd();break;
+    case 'frep':syncForm();F.rep=d.k;drawAdd();break;
+    case 'rmphoto':syncForm();if(F.photo)URL.revokeObjectURL(F.photo.url);F.photo=null;F.receipt=null;F.receiptUrl=null;F.items.forEach(it=>delete it.pin);drawAdd();break;
+    case 'pinat':{const r=b.getBoundingClientRect(),x=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height));syncForm();
+      const n=F.items.filter(it=>it.pin).length;if(n>=60)break;const it=mkItem('Item '+(n+1),0,1);it.pin={x,y};F.items.push(it);F.itOpen=it.id;drawAdd();
+      setTimeout(()=>{const pi=sheet.querySelector('[data-a=itprice][data-id="'+it.id+'"]');if(pi){pi.focus();pi.scrollIntoView({block:'center',behavior:'smooth'})}},40);break}
     case 'pair':pairSheet(d.o,d.g);break;
     case 'exp':expSheet(d.id);break;
     case 'add':addSheet(view.name==='group'?view.gid:null);break;
@@ -841,7 +1120,7 @@ document.addEventListener('click',async ev=>{
     case 'face':syncForm();if(F.mode==='except'){F.sel[d.m]=true;F.adjSel=F.adjSel===d.m?null:d.m}else F.sel[d.m]=!F.sel[d.m];drawAdd();break;
     case 'smode':{syncForm();const amt=Math.round(parseFloat(F.amount||0)*100)||0;
       if(d.k==='num'){if(!NUM.includes(F.mode)){const cur=shares(amt);F.mode='exact';F.val={};ins().forEach(i=>F.val[i]=cur.ok?String((cur.s[i]||0)/100):'')}}
-      else{F.mode=d.k;if(d.k==='items'&&!F.itOpen&&F.items[0])F.itOpen=F.items[0].id}
+      else{F.mode=d.k;if(d.k==='items'&&!F.items.length&&F.pins0){F.items=F.pins0.map(p=>{const it=mkItem(p.name,p.price,1);it.pin={x:p.x,y:p.y};return it})}if(d.k==='items'&&!F.itOpen&&F.items[0])F.itOpen=F.items[0].id}
       F.adjSel=null;drawAdd();break}
     case 'nmode':{syncForm();const amt=Math.round(parseFloat(F.amount||0)*100)||0,cur=shares(amt),ids=ins();
       if(cur.ok&&amt){const mn=Math.min(...ids.map(i=>cur.s[i]||0).filter(x=>x>0))||1;F.val={};ids.forEach(i=>{const v=cur.s[i]||0;F.val[i]=d.k==='exact'?String(v/100):d.k==='pct'?fmtN(Math.round(v/amt*1000)/10):fmtN(Math.round(v/mn*2)/2)});if(d.k==='pct'){const big=ids.reduce((x,y)=>(cur.s[y]||0)>(cur.s[x]||0)?y:x,ids[0]),rest=ids.filter(i=>i!==big).reduce((t,i)=>t+parseFloat(F.val[i]),0);F.val[big]=fmtN(Math.round((100-rest)*10)/10)}}
@@ -865,12 +1144,20 @@ document.addEventListener('click',async ev=>{
     case 'saveexp':{syncForm();const amt=Math.round(parseFloat(F.amount||0)*100)||0,sh=shares(amt),err=document.getElementById('ferr');
       if(!amt){err.textContent='Enter an amount.';break}
       if(!sh.ok){err.textContent=sh.msg||'Tap who was in.';break}
-      const rows=Object.entries(sh.s).filter(([k,v])=>v>0).map(([k,v])=>({member:mid(F.gid,k),amount:v}));
+      const ids=ins(),pinned=F.items.filter(it=>it.pin&&F.mode==='items'),claims={};
+      pinned.forEach((it,i)=>{const r=itemRaw(it,ids);(r?Object.keys(r):ids).forEach(k=>(claims[k]??=[]).push(i))});if(!pinned.length&&F.mode!=='items'&&F.pins0&&F.items0)for(const k of ids)if(F.items0[k])claims[k]=F.items0[k];
+      const rows=Object.entries(sh.s).filter(([k,v])=>v>0).map(([k,v])=>({member:mid(F.gid,k),amount:v,...(claims[k]?{items:claims[k]}:{})}));
       if(rows.some(r=>!r.member)){err.textContent='Someone in this split isn’t in the group any more. Close and try again.';break}
       b.disabled=true;b.innerHTML='<span class="spin"></span> Saving';
-      try{const id=await api.addExpense({gid:F.gid,desc:(F.desc.trim()||'Shared expense').slice(0,60),amount:amt,paidBy:mid(F.gid,F.paidBy),mode:F.mode,how:howText().slice(0,300),src:F.src||(F.usedAi?'ai':'app'),shares:rows});
-        await load();view={name:'group',gid:F.gid};close();render();scrollTo(0,0);snack('Saved. Each person sees only their own share.',async()=>{await api.deleteExpense(id);await load();render()})}
-      catch(e){b.disabled=false;b.textContent='Save';err.textContent='Couldn’t save: '+(e.message||'network problem')+'. Try again.'}
+      try{let receipt=F.receipt||null;
+        if(F.photo&&V2){b.innerHTML='<span class="spin"></span> Uploading the bill';try{receipt=await api.uploadReceipt(F.gid,F.photo.blob)}catch(e){receipt=null;toast('Saved without the photo: '+(e.message||'upload failed'))}}
+        const pins=pinned.length?pinned.map(it=>({x:Math.round(it.pin.x*1e4)/1e4,y:Math.round(it.pin.y*1e4)/1e4,name:it.name,price:it.price})):(F.mode==='items'?null:F.pins0||null);
+        const x={id:F.editId||null,gid:F.gid,desc:(F.desc.trim()||'Shared expense').slice(0,60),amount:amt,paidBy:mid(F.gid,F.paidBy),mode:F.mode,how:howText().slice(0,300),src:F.editId?F.src0:(F.src||(F.usedAi?'ai':'app')),cat:F.cat,receipt,pins,shares:rows};
+        const id=await api.saveExpense(x);
+        if(F.rep&&V2&&!F.editId){try{await api.addRecurring({group_id:F.gid,every:F.rep,next_on:nextOn(ymd(new Date()),F.rep),template:{descr:x.desc,amount:amt,paid_by:x.paidBy,mode:x.mode,how:x.how,category:F.cat,shares:rows.map(({member,amount})=>({member,amount}))}})}catch(e){toast('Saved, but couldn’t set it to repeat: '+(e.message||'try again'))}}
+        const wasEdit=!!F.editId;await load();view={name:'group',gid:F.gid};close();render();scrollTo(0,0);
+        if(wasEdit)snack('Changes saved.');else snack(F.rep?'Saved. It will repeat every '+F.rep+'.':'Saved. Each person sees only their own share.',async()=>{await api.deleteExpense(id);await load();render()})}
+      catch(e){b.disabled=false;b.textContent=F.editId?'Save changes':'Save';err.textContent='Couldn’t save: '+(e.message||'network problem')+'. Try again.'}
       break}
     case 'mkgroup':{const n=document.getElementById('ng').value.trim(),fs=document.getElementById('nf').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),err=document.getElementById('ferr');
       if(!n){err.textContent='Give the group a name.';break}
@@ -886,24 +1173,33 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('change',ev=>{const b=ev.target.closest('[data-a]')||ev.target;const d=b.dataset||{};
   if(d.a==='resauto'){const r=resv(d.g,me());if(r){r.auto=b.checked;save();toast(b.checked?'Shares will come out automatically.':'You’ll approve each share.')}}
   if(d.a==='auto'){S.auto[me()+'>'+d.o]=b.checked;notePair(d.o,'auto',{tone:b.checked?'on':'off'}).then(()=>toast(b.checked?'Evenly will handle reminders.':'Reminders off for '+P(d.o).name)).catch(()=>toast('Couldn’t save that. Try again.'))}
-  if(ev.target.id==='fp'||ev.target.id==='fa'||d.a==='val'){syncForm();setTimeout(()=>{const f=document.activeElement,id=f&&f.id,dm=f&&f.dataset&&f.dataset.m,pos=f&&f.selectionStart;syncForm();drawAdd();const n=id?document.getElementById(id):dm?sheet.querySelector('input.n[data-m="'+dm+'"]'):null;if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},0)}
+  if(ev.target.id==='fp'||ev.target.id==='fa'||d.a==='val'){syncForm();setTimeout(()=>{if(!sheet.classList.contains('on')||!document.getElementById('fa'))return;const f=document.activeElement,id=f&&f.id,dm=f&&f.dataset&&f.dataset.m,pos=f&&f.selectionStart;syncForm();drawAdd();const n=id?document.getElementById(id):dm?sheet.querySelector('input.n[data-m="'+dm+'"]'):null;if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},0)}
   if(ev.target.id==='fadj'&&F.adjSel&&F.adj[F.adjSel]){F.adj[F.adjSel].v=Math.max(0,Math.round(parseFloat(ev.target.value||0)*100)||0);syncForm();drawAdd()}
   if(ev.target.id==='fbill'&&ev.target.files&&ev.target.files[0])scanBill(ev.target.files[0]);
+  if(ev.target.id==='fphoto'&&ev.target.files&&ev.target.files[0])takePhoto(ev.target.files[0]);
+  if(d.a==='itname')syncForm();
+  if(d.a==='itprice'){syncForm();const sub=F.items.reduce((a,x)=>a+x.price,0);if(Math.round((parseFloat(F.amount)||0)*100)<sub)F.amount=String(sub/100);
+    setTimeout(()=>{if(!sheet.classList.contains('on')||!document.getElementById('fa'))return;const f=document.activeElement,fa=f&&f.dataset&&f.dataset.a,fi=f&&f.dataset&&f.dataset.id,fid=f&&f.id;syncForm();drawAdd();
+      const n=fa&&fi?sheet.querySelector('[data-a="'+fa+'"][data-id="'+fi+'"]'):fid?document.getElementById(fid):null;if(n)n.focus()},0)}
+  if(d.a==='garch'){let a=archived().filter(x=>x!==d.g);if(b.checked)a.push(d.g);try{localStorage.setItem(ARCH,JSON.stringify(a))}catch(e){}render();toast(b.checked?'Archived. Find it at the bottom of Groups.':'Back in your Groups list.')}
 });
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.id==='gq'){Q.g=t.value;const l=document.getElementById('glist');if(l&&view.gid)l.innerHTML=groupExpList(view.gid)}
+  if(t.id==='aq'){Q.a=t.value;const l=document.getElementById('alist');if(l)l.innerHTML=histList()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();ov.classList.remove('on')}
   const wd=e.target.closest&&e.target.closest('.wedge');if(wd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wd.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
   if(document.activeElement?.id==='qt'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const q=document.getElementById('qt');q.scrollBy({left:(e.key==='ArrowRight'?1:-1)*q.clientWidth*.88,behavior:'smooth'})}});
 
 /* ---------- start: sign in quietly, join from an invite link, then load ---------- */
-function gate(h){tabs.style.display='none';app.innerHTML='<div class="gate">'+h+'</div>'}
+function gate(h){tabs.style.display='none';app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');app.innerHTML='<div class="gate">'+h+'</div>'}
 async function startSession(sb){let {data:{session}}=await sb.auth.getSession();if(session)return session;const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;return r.data.session}
 async function joinFlow(inv){
   let pv;try{pv=await api.preview(inv)}catch(e){pv=null}
   if(!pv){gate('<h1>evenly</h1><div class="slip round"><h3>That invite link doesn’t work</h3><p class="note">Ask your friend to send the link again from Evenly.</p><a class="btn d s" href="'+esc(BASE)+'">Open Evenly</a></div>');return false}
   if(pv.already){await api.join(inv,null,null);history.replaceState(null,'',BASE);return pv.id}
   return new Promise(res=>{let pick=null;
-    const draw=()=>gate('<h1>evenly</h1><div class="slip"><div class="k">You’re invited</div><h3>Join '+esc(pv.name)+'</h3><p class="note">Split costs and settle by UPI. Each person sees only their own amounts. Nothing to install.</p>'+
-      (pv.open.length?'<label class="f">Which one is you?</label><div class="pick">'+pv.open.map(o=>'<button data-a="jp" data-k="'+esc(o.id)+'" class="'+(pick===o.id?'on':'')+'"><span class="av">'+esc(ini(o.name))+'</span>'+esc(o.name)+'</button>').join('')+'<button data-a="jp" data-k="new" class="'+(pick==='new'?'on':'')+'"><span class="av ghost">+</span>I’m someone else</button></div>':'')+
+    const draw=()=>gate('<div class="brand big">'+LOGO+'<h1>evenly</h1></div><div class="slip"><div class="k">You’re invited</div><div class="ghero" style="margin:6px 0 0;padding:0">'+gtile({id:pv.id,name:pv.name},52)+'<h3 style="margin:0">Join '+esc(pv.name)+'</h3></div><p class="note">Split costs and settle by UPI. Each person sees only their own amounts. Nothing to install.</p>'+
+      (pv.open.length?'<label class="f">Which one is you?</label><div class="pick">'+pv.open.map(o=>'<button data-a="jp" data-k="'+esc(o.id)+'" class="'+(pick===o.id?'on':'')+'"><span class="av" style="background:'+PAL[hsh('m'+o.id)%8][0]+';color:'+PAL[hsh('m'+o.id)%8][1]+'">'+esc(ini(o.name))+'</span>'+esc(o.name)+'</button>').join('')+'<button data-a="jp" data-k="new" class="'+(pick==='new'?'on':'')+'"><span class="av ghost">+</span>I’m someone else</button></div>':'')+
       (!pv.open.length||pick==='new'?'<label class="f" for="jn">Your name</label><input class="i" id="jn" maxlength="24" autocomplete="given-name">':'')+
       '<div class="err" id="jerr"></div><button class="btn p w" data-a="jgo">Join '+esc(pv.name)+'</button></div>');
     draw();
@@ -916,16 +1212,20 @@ async function joinFlow(inv){
     document.addEventListener('click',h,true);});
 }
 function welcome(){return new Promise(res=>{
-  gate('<h1>evenly</h1><p class="tnote" style="margin:0 0 12px">Split costs with friends. Settle by UPI. Nobody has to chase.</p><div class="slip"><h3>Paid for everyone?</h3><p class="note">Log it in three taps, uneven splits included. Each friend opens one link to see and pay their share. Evenly does the reminding, privately.</p><label class="f" for="wn">Your name</label><input class="i" id="wn" maxlength="24" autocomplete="given-name"><label class="f" for="wg">Your first group</label><input class="i" id="wg" maxlength="40" placeholder="Thursday dinners"><label class="f" for="wf">Friends in it, separated by commas</label><input class="i" id="wf" placeholder="Priya, Rohan, Meera"><div class="err" id="werr"></div><button class="btn p w" data-a="wgo">Start</button><p class="note">Beta for a student project. No sign-up needed; you can add your email later to keep your account.</p></div>');
+  gate('<div class="land"><div class="brand big">'+LOGO+'<h1>evenly</h1></div>'+
+    '<h2 class="hero-t">Split the bill.<br><em>Not the friendship.</em></h2><p class="lead">Log shared costs in seconds, split them any way you like, and settle by UPI. Evenly does the reminding, privately.</p>'+
+    '<div class="art" aria-hidden="true"><div class="slip a1"><div class="k">Dinner at Thalassa</div><div class="ln" style="border:0;padding:4px 0"><span class="t"><div>4 people · pizza by slices</div><small>Rohan only had a coke</small></span><span class="fig">₹2,400</span></div></div><div class="slip a2"><span class="stamp">SQUARE</span><div class="k">You and Priya</div><div class="big" style="font-size:30px">₹0</div></div></div>'+
+    '<ul class="props"><li>'+catIc('food',36)+'<span><b>Uneven splits in a tap</b>“Equal, except…”, slices of pizza, or exact amounts.</span></li><li><span class="cat" style="background:#dcedff;color:#1f5f99;width:36px;height:36px">'+CAM+'</span><span><b>Snap the bill, pin who had what</b>Tap items on the photo. Tax splits itself.</span></li><li>'+catIc('bills',36)+'<span><b>Private by design</b>What you owe is visible only to you and the person you owe.</span></li><li>'+catIc('rent',36)+'<span><b>Your money stays in your bank</b>Friends pay you in their own UPI app.</span></li></ul>'+
+    '<div class="slip form"><h3>Start your first group</h3><label class="f" for="wn">Your name</label><input class="i" id="wn" maxlength="24" autocomplete="given-name" placeholder="Aarav"><label class="f" for="wg">Group name</label><input class="i" id="wg" maxlength="40" placeholder="Flat 4B, Goa trip, Thursday dinners"><label class="f" for="wf">Friends in it, separated by commas</label><input class="i" id="wf" placeholder="Priya, Rohan, Meera"><div class="err" id="werr"></div><button class="btn p w" data-a="wgo">Start splitting</button><p class="note" style="text-align:center">No sign-up, nothing to install. Add your email later to keep your account.</p></div><p class="fine">Evenly · made in India</p></div>');
   const h=async ev=>{const b=ev.target.closest('[data-a="wgo"]');if(!b)return;ev.stopPropagation();
     const n=document.getElementById('wn').value.trim(),g=document.getElementById('wg').value.trim(),fs=document.getElementById('wf').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),err=document.getElementById('werr');
     if(!n){err.textContent='Add your name.';return}if(!g){err.textContent='Name your first group.';return}
     b.disabled=true;try{const gid=await api.createGroup(g.slice(0,40),n.slice(0,24),fs.map(f=>f.slice(0,24)));document.removeEventListener('click',h,true);res(gid)}catch(e){b.disabled=false;err.textContent='Couldn’t start: '+(e.message||'network problem')}};
   document.addEventListener('click',h,true);})}
 async function boot(){
-  gate('<h1>evenly</h1><p class="tnote"><span class="spin"></span> Opening…</p>');
+  gate('<div class="splash">'+LOGO+'<h1>evenly</h1><div class="skel"><i></i><i></i><i></i></div></div>');
   try{
-    if(window.EVENLY_API){api=window.EVENLY_API}
+    if(window.EVENLY_API){api=window.EVENLY_API;V2=!!api.v2}
     else{if(!CFG.url||!CFG.anonKey||!window.supabase){gate('<h1>evenly</h1><div class="slip round"><h3>Not set up yet</h3><p class="note">Add the Supabase URL and anon key to config.js.</p></div>');return}
       const sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});api=supaApi(sb);
       const ses=await startSession(sb);api.user=ses.user;}
@@ -934,7 +1234,7 @@ async function boot(){
     if(inv){goto=await joinFlow(inv);if(goto===false)return}
     await load();
     let fresh=false;if(!goto&&!S.groups.length){goto=await welcome();fresh=true;await load()}
-    ready=true;view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);
+    ready=true;view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);runDue().catch(()=>{});
     try{if(fresh)localStorage.setItem('evenly-onb','1');else if(!localStorage.getItem('evenly-onb')&&!inv)onboard()}catch(e){}
   }catch(e){gate('<h1>evenly</h1><div class="slip round"><h3>Couldn’t connect</h3><p class="note">'+esc(e.message||'Check your internet and try again.')+'</p><button class="btn d s" onclick="location.reload()">Try again</button></div>')}
 }
@@ -943,6 +1243,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&api&&ME)refresh()},300
 addEventListener('offline',()=>{const o=document.createElement('div');o.className='offline';o.id='offl';o.textContent='You’re offline. Changes will need a connection.';document.body.append(o)});
 addEventListener('online',()=>{document.getElementById('offl')?.remove();refresh()});
 boot();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
