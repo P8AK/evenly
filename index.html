@@ -340,6 +340,82 @@ button.pin{cursor:pointer}
 .sheet{box-shadow:0 -10px 40px rgba(0,0,0,.35)}
 .snack{box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .tabs{backdrop-filter:blur(12px);background:rgba(23,22,20,.92)}
+/* ---------- v3: table, passport, wrapped ---------- */
+.tbl{position:relative;height:270px;margin:14px -6px 8px;border-radius:50%/30%;background:repeating-linear-gradient(176deg,rgba(255,255,255,.035) 0 3px,transparent 3px 11px),radial-gradient(ellipse at 50% 36%,#93623b,#5e3b22 74%);box-shadow:inset 0 -12px 0 #4a2e1a,inset 0 3px 0 rgba(255,255,255,.08),0 18px 34px rgba(0,0,0,.45);overflow:hidden}
+.tob{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));background:none;border:0;padding:0;display:grid;justify-items:center;gap:1px;animation:land .45s cubic-bezier(.2,1.4,.4,1) both;color:inherit;min-width:44px;min-height:44px}
+.tob svg{width:64px;height:64px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));transition:transform .15s}
+.tob:active svg,.tob:hover svg{transform:scale(1.08) translateY(-3px)}
+.tob b{font:600 11px/1 "IBM Plex Mono",monospace;background:#fffdf8;color:#1b1a18;padding:3px 6px;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.3);white-space:nowrap}
+.tob.pile span{display:grid;place-items:center;width:52px;height:40px;background:#fffdf8;color:#1b1a18;border-radius:6px;font:800 20px "Sofia Sans Condensed";box-shadow:4px -4px 0 #e9e3d8,8px -8px 0 #d6cfc3,0 6px 10px rgba(0,0,0,.4)}
+.tob.pile b{background:none;color:#f4f1ec;box-shadow:none}
+@keyframes land{from{opacity:0;transform:translate(-50%,-80%) rotate(var(--r)) scale(1.15)}to{opacity:1;transform:translate(-50%,-50%) rotate(var(--r))}}
+.tmsg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px 40px;gap:4px;color:#fff3e0}
+.tmsg b{font:800 26px/1 "Sofia Sans Condensed"}.tmsg span{font-size:14px;color:#f1dcc3;max-width:260px}
+.tbl.clear{background:repeating-linear-gradient(176deg,rgba(255,255,255,.04) 0 3px,transparent 3px 11px),radial-gradient(ellipse at 50% 36%,#a06e45,#6a4428 74%)}
+.stamp.tq{position:static;display:inline-block;font-size:40px;padding:6px 14px;border-width:4px;margin-bottom:8px;background:rgba(31,29,27,.55)}
+.stamp.tq.go{animation:thump .5s cubic-bezier(.2,1.6,.4,1) both}
+.tmeta{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.meter{flex:1;background:#2b2926;border-radius:14px;padding:9px 12px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px}
+.meter small{color:#b9b3aa;font-size:12px}.meter b{font:600 14px "IBM Plex Mono",monospace;color:#f4f1ec}
+.meter i{grid-column:1/-1;height:6px;border-radius:9px;background:#3a3733;display:block;overflow:hidden}.meter u{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .6s}
+.wbtn{background:#f4f1ec;color:#1b1a18;border:0;white-space:nowrap;min-height:44px}
+/* passport */
+.pp{background:#fffdf8;color:#1b1a18;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 1px 0 #0001}
+.pp.mini{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;font:inherit;cursor:pointer}
+.pp.mini .t{flex:1}.pp.mini small{display:block;color:#746e67;font-size:12px}.pp.mini .r{text-align:right}.pp.mini .r b{display:block;font:800 18px/1.1 "Sofia Sans Condensed"}
+.pph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px dashed #e4ddd2;padding-bottom:8px;margin-bottom:10px}
+.pph span{font:800 24px/1 "Sofia Sans Condensed";letter-spacing:.5px;text-transform:uppercase}.pph small{color:#746e67;font-size:12px;text-align:right}
+.ppw{display:flex;justify-content:space-between;align-items:center;gap:10px}.ppw small{color:#746e67;font-size:12px}
+.sk{text-align:center;background:#1f1d1b;color:#fffdf8;border-radius:14px;padding:6px 12px;min-width:74px}.sk b{font:800 30px/1 "Sofia Sans Condensed";display:block}.sk small{color:#b9b3aa!important;font-size:11px!important}
+.wk{display:flex;gap:6px;margin-top:4px}.wk span{display:grid;justify-items:center;gap:2px;font:600 10px "IBM Plex Mono",monospace;color:#8d867d}
+.wk i{width:18px;height:18px;border-radius:50%;border:2px dashed #cfc7bb;display:block}.wk .on i{background:var(--acc);border:2px solid var(--acc)}.wk .td{color:#1b1a18}.wk .td i{outline:2px solid #1b1a18;outline-offset:1px}
+.pp h4{margin:14px 0 8px;font-size:13px;color:#5d5750;text-transform:uppercase;letter-spacing:.6px}
+.bdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bdg .b{border:2px dashed #d6cfc3;border-radius:14px;padding:10px;display:grid;grid-template-columns:34px 1fr;column-gap:8px;align-items:center;color:#8d867d}
+.bdg .b svg{width:30px;height:30px;grid-row:span 2}.bdg .b b{font-size:13px;line-height:1.15}.bdg .b small{font-size:11px;line-height:1.25}
+.bdg .b.on{border:2px solid #1b1a18;color:#1b1a18;background:#fff4ee;transform:rotate(-1.5deg)}.bdg .b.on:nth-child(even){transform:rotate(1.2deg)}.bdg .b.on svg{color:var(--acc)}
+.sqs{display:flex;flex-wrap:wrap;gap:8px}.sq{display:grid;justify-items:center;gap:2px;border:2px solid var(--acc);color:var(--acc);border-radius:12px;padding:8px 10px;transform:rotate(-4deg);min-width:84px}
+.sq:nth-child(even){transform:rotate(3deg)}.sq b{font:800 15px/1 "Sofia Sans Condensed";color:#1b1a18}.sq small{font-size:10px;color:#746e67}
+.rem{display:flex;gap:10px;align-items:center;margin-top:14px;padding-top:12px;border-top:2px dashed #e4ddd2}.rem .t{flex:1}.rem b{display:block;font-size:14px}.rem small{color:#746e67;font-size:12px;line-height:1.35;display:block}
+.bpop{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:60;display:flex;gap:10px;align-items:center;background:#fffdf8;color:#1b1a18;border:2px solid #1b1a18;border-radius:16px;padding:8px 14px 8px 8px;box-shadow:0 12px 30px rgba(0,0,0,.4);font:inherit;text-align:left;transition:transform .45s cubic-bezier(.2,1.5,.4,1);max-width:calc(100vw - 24px)}
+.bpop.on{transform:translate(-50%,0)}.bpop .bi{width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}.bpop .bi svg{width:24px;height:24px}
+.bpop small{display:block;font-size:11px;color:#746e67;text-transform:uppercase;letter-spacing:.5px}.bpop b{font:800 20px/1.05 "Sofia Sans Condensed"}
+/* evening one-tap */
+.eve{background:linear-gradient(160deg,#2c2a4a,#1f1d1b 70%);border:1px solid #3d3a5e;border-radius:18px;padding:12px;margin:12px 0}
+.eh2{display:flex;gap:10px;align-items:center}.eh2 .t{flex:1}.eh2 b{display:block;font:800 20px/1.1 "Sofia Sans Condensed";color:#fffdf8}.eh2 small{color:#c5c0e0;font-size:12px}
+.moon{width:36px;height:36px;border-radius:50%;background:#ffe9a8;color:#2c2a4a;display:grid;place-items:center}.moon svg{width:20px;height:20px}
+.evc{display:grid;gap:6px;margin-top:10px}.evc button{display:flex;gap:10px;align-items:center;background:#fffdf8;color:#1b1a18;border:0;border-radius:12px;padding:8px 10px;text-align:left;font:inherit;min-height:48px;cursor:pointer}
+.evc button span b{display:block;font-size:14px}.evc button span small{color:#746e67;font-size:12px}.evc .else{background:transparent;color:#fffdf8;border:1.5px dashed #5d5a7e}.evc .else small{color:#c5c0e0}
+.evc .pl{width:26px;height:26px;border-radius:8px;display:grid!important;place-items:center;background:#3d3a5e;font-weight:700}
+/* printed receipt */
+.prt{position:fixed;inset:0;z-index:55;pointer-events:none;display:grid;justify-items:center;align-content:center;padding-bottom:80px;background:rgba(15,14,13,.35);transition:opacity .35s}
+.prt.out{opacity:0}.prt .slot{width:250px;height:14px;border-radius:8px;background:#0f0e0d;box-shadow:0 2px 0 #3a3733;position:relative;z-index:2}
+.prt .paper{width:220px;margin-top:-6px;background:#fffdf8;color:#1b1a18;padding:16px 16px 22px;font:500 12px/1.5 "IBM Plex Mono",monospace;position:relative;clip-path:inset(0 0 0 0);animation:print 1s steps(14) both;box-shadow:0 12px 24px rgba(0,0,0,.35)}
+.prt .paper .d{font:800 22px/1.1 "Sofia Sans Condensed";margin:6px 0 2px}.prt .k{color:#746e67;font-size:11px}
+.prt .row{display:flex;justify-content:space-between;border-top:1px dashed #cfc7bb;padding-top:4px;margin-top:6px}
+.prt .zz{position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(-45deg,transparent 6px,#fffdf8 0) 0 0/12px 8px,linear-gradient(45deg,transparent 6px,#fffdf8 0) 0 0/12px 8px}
+.stamp.lg{right:10px;top:auto;bottom:18px;font-size:26px;border-width:3px;animation:thump .4s cubic-bezier(.2,1.6,.4,1) 1s both}
+@keyframes print{from{transform:translateY(-100%);clip-path:inset(100% 0 0 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
+/* wrapped */
+.wrapd{position:fixed;inset:0;z-index:70;color:#fffdf8;display:none;transition:background .35s}.wrapd.on{display:block}
+.bars2{position:absolute;top:12px;left:12px;right:52px;display:flex;gap:4px;z-index:3}.bars2 i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3)}.bars2 .done,.bars2 .now{background:#fffdf8}
+.wx{position:absolute;top:4px;right:6px;z-index:4;width:44px;height:44px;border:0;background:none;color:#fffdf8;font-size:20px;cursor:pointer}
+.wcard{position:absolute;inset:60px 24px 70px;display:grid;align-content:center;justify-items:start;gap:6px;z-index:2;pointer-events:none;animation:rise .4s both}
+.wcard button{pointer-events:auto}
+.wk2{font:600 13px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:1px;opacity:.85}
+.wt{font:800 44px/1 "Sofia Sans Condensed";max-width:100%;overflow-wrap:anywhere}
+.wbig{font:800 120px/.9 "Sofia Sans Condensed";letter-spacing:-2px}.wbig.sm{font-size:64px;letter-spacing:0}
+.wl{font:700 20px/1.1 "Instrument Sans"}.wsub{font-size:16px;opacity:.9;max-width:300px}
+.wst .stack .av{width:40px;height:40px;font-size:14px}.wic .cat{border-radius:28px}.wic .cat svg{width:56px;height:56px}
+.wobj svg{width:150px;height:150px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
+.stamp.wsq{position:static;display:inline-block;font-size:56px;border-width:5px;padding:6px 16px;margin:16px 0 6px;color:#ff4a1c;border-color:#ff4a1c;animation:thump .5s cubic-bezier(.2,1.6,.4,1) .2s both}
+.wact{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.wact .wa{background:#25d366;color:#0b3d1e;border:0}.wfine{font-size:12px;opacity:.7;margin:8px 0 0}
+.wz{position:absolute;top:60px;bottom:0;z-index:1;border:0;background:none;cursor:pointer}.wz.l{left:0;width:35%}.wz.r{right:0;width:65%}
+.whint{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:12px;opacity:.7;z-index:1}
+.wpromo{display:flex;gap:12px;align-items:center;width:100%;border:0;border-radius:18px;padding:14px;margin:12px 0;background:linear-gradient(120deg,#ff4a1c,#a33b5f 60%,#3b3fb3);color:#fffdf8;text-align:left;font:inherit;cursor:pointer}
+.wpromo .wp1{width:44px;height:44px;border-radius:50%;background:#fffdf8;color:#ff4a1c;display:grid;place-items:center;font-size:18px;flex:none}
+.wpromo small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;opacity:.85}.wpromo b{display:block;font:800 24px/1.05 "Sofia Sans Condensed"}.wpromo span span{font-size:13px;opacity:.9}
+@media (prefers-reduced-motion:reduce){.tob,.stamp.tq.go,.prt .paper,.stamp.lg,.wcard,.stamp.wsq{animation:none}.bpop{transition:none}}
 </style>
 </head>
 <body>
@@ -759,6 +835,7 @@ function render(){
   if(key!==lastView){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');lastView=key}
   if(v==='wa')waView();else if(v==='group'&&G(view.gid))group(view.gid);else if(v==='groups')groupsView();else if(v==='pool')poolView();else if(v==='notes')notesView();else home();
   drawTabs();
+  setTimeout(checkBadges,700);
 }
 
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
@@ -829,9 +906,11 @@ function home(){
   }
   h+='</div>';
   if(!P(me()).joined)h+='<div class="card"><b>No account needed.</b><p class="note">You opened a link a friend shared. You can see your own amounts, pay by UPI and mark it paid right here.</p></div>';
+  h+=wrapPromo()+eveningHTML();
   const q=quick().sort((a,b)=>b.t-a.t);
   if(q.length){h+='<div class="qhead"><h2>'+q.length+' quick thing'+(q.length>1?'s':'')+'</h2><span>about '+Math.max(10,q.length*8)+' seconds</span></div><div class="qt" id="qt" tabindex="0" aria-label="Quick things">'+q.map(x=>'<div class="qc'+(q.length===1?' only':'')+'"><div class="h">'+x.h+'</div><div class="acts">'+x.a+'</div></div>').join('')+'</div>'+(q.length>1?'<div class="qnav"><button data-a="qprev" aria-label="Previous">‹</button><button data-a="qnext" aria-label="Next">›</button></div>':'');}
   else h+='<h2>Quick things</h2><div class="calm">'+LOGO+'<span>Nothing waiting on you. Enjoy your day.</span></div>';
+  if(S.expenses.length)h+=passportHTML(false);
   const m=monthSpend(monthStart(0),Infinity);
   if(m.my){h+='<h2>'+new Date().toLocaleDateString('en-IN',{month:'long'})+' so far</h2><button class="card insight" data-a="tab" data-k="groups"><div class="row"><div><small>Your share of shared costs</small><b class="fig">'+rs(m.my)+'</b></div><div><small>Expenses</small><b class="fig">'+m.ex.filter(e=>e.shares[me()]).length+'</b></div></div>'+catBars(m.mine,m.my,3)+'</button>'}
   const rec=S.settles.filter(s=>s.status==='confirmed'&&(s.from===me()||s.to===me())&&s.conf>now()-7*DAY).sort((a,b)=>b.conf-a.conf).slice(0,2);
@@ -861,6 +940,7 @@ function group(gid){
   if(view.gid!==Q.gid){Q.gid=view.gid;Q.g='';Q.gcat='all'}
   let h='<div class="top"><button class="back" data-a="tab" data-k="groups">‹ Groups</button><span class="sp"></span><button class="ib" data-a="fb" aria-label="Send feedback">'+FBI+'</button><button class="ib" data-a="gset" data-g="'+gid+'" aria-label="Group settings">'+GEAR+'</button></div>';
   h+='<div class="ghero">'+gtile(g,56)+'<div class="t"><div class="title" style="margin:0">'+esc(g.name)+'</div>'+stack(g.members)+'</div><button class="btn s t" data-a="invite" data-g="'+gid+'">Invite</button></div>';
+  h+=tableHTML(gid);
   h+='<div class="stats"><div><small>Total spent</small><b>'+rs(tot)+'</b></div><div><small>Your share</small><b>'+rs(my)+'</b></div><div><small>This month</small><b>'+rs(mon)+'</b></div></div>';
   h+='<div class="seg dark" role="tablist">'+[['bal','Balances'],['exp','Expenses'],['spend','Spend']].map(([k,l])=>'<button role="tab" data-a="gtab" data-k="'+k+'" class="'+(Q.gtab===k?'on':'')+'" aria-selected="'+(Q.gtab===k)+'">'+l+'</button>').join('')+'</div>';
   if(Q.gtab==='bal'){
@@ -883,6 +963,8 @@ function poolView(){ // the "You" tab
   const p=P(me()),u=api&&api.user?api.user:{},standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   let h='<div class="top"><span class="brand">'+LOGO+'<h1>evenly</h1></span><span class="sp"></span><button class="ib" data-a="fb" aria-label="Send feedback">'+FBI+'</button></div>';
   h+='<div class="prof">'+avp(me(),'xl')+'<div><div class="title" style="margin:0">'+esc(p.name)+'</div><p class="sub" style="margin:0">'+(p.upi?esc(p.upi):'Add your UPI ID so friends can pay you in two taps')+'</p></div></div>';
+  h+=passportHTML(true);
+  if(lastMonth().length)h+='<button class="btn t w" data-a="wrapm" style="margin-bottom:12px">▶ Play last month, wrapped</button>';
   h+='<div class="card"><label class="f" for="pn" style="margin-top:0">Your name</label><input class="i" id="pn" value="'+esc(p.name)+'" maxlength="24"><label class="f" for="pu">Your UPI ID</label><input class="i" id="pu" value="'+esc(p.upi||'')+'" placeholder="name@okhdfc" autocapitalize="off" maxlength="60"><p class="note">Friends who owe you get a UPI link with the amount filled in. Evenly never touches the money.</p><div class="err" id="perr"></div><button class="btn d w" data-a="saveme">Save</button></div>';
   if(!standalone)h+='<div class="card inst"><div class="row1">'+LOGO+'<div><b>Put Evenly on your home screen</b><p class="note">Opens full screen, like an app. Nothing to download from a store.</p></div></div>'+(deferredInstall?'<button class="btn p w" data-a="install">Add to home screen</button>':'<p class="note">'+(/iphone|ipad/i.test(navigator.userAgent)?'In Safari, tap Share, then “Add to Home Screen”.':'In Chrome, open the ⋮ menu, then “Add to Home screen” or “Install app”.')+'</p>')+'</div>';
   h+='<div class="card"><b>Keep your account</b><p class="note">You’re signed in on this phone only. Add your email so you can sign back in if you change phones or clear your browser.</p>'+(u.email?'<p class="note">Linked to '+esc(u.email)+'.</p>':'<div class="addit"><input id="pe" type="email" placeholder="you@email.com" aria-label="Email" style="flex:1"><button class="btn s" data-a="linkmail">Link</button></div>')+'</div>';
@@ -955,6 +1037,140 @@ async function runDue(){if(recRan||!V2||!api.saveExpense)return;recRan=true;cons
       catch(e){await api.updRecurring(r.id,{active:false}).catch(()=>{});next=null}}
     if(next&&next!==r.next_on)await api.updRecurring(r.id,{next_on:next}).catch(()=>{})}
   if(n){await load();render();toast('Logged '+n+' repeating cost'+(n>1?'s':'')+' for you.')}}
+/* ---------- v3: the Table, the passport, Wrapped (recall + play, all private) ---------- */
+const ob=(inner,lbl)=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+inner+'</svg>';
+const icoIn=(k,col)=>'<g transform="translate(20 20) scale(1)" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(CATS[k]||CATS.other).p+'</g>';
+function objKind(e){const d=String(e.desc||'').toLowerCase();
+  if(/pizza/.test(d))return 'pizza';if(/biryani|rice|bowl|thali|pulao|noodle|maggi/.test(d))return 'bowl';if(/chai|coffee|\btea\b|cafe|café/.test(d))return 'cup';
+  return {food:'plate',drinks:'pints',travel:'ticket',stay:'key',rent:'key',bills:'bill',groceries:'bag',shopping:'bag',fun:'stub'}[e.cat]||'receipt'}
+function objSVG(e){const k=objKind(e),h=hsh(e.id);
+  switch(k){
+    case 'pizza':{let s='<circle cx="32" cy="32" r="29" fill="#c98a3d"/><circle cx="32" cy="32" r="24.5" fill="#f2b84b"/>';for(let i=0;i<8;i++){const a=i*Math.PI/4;s+='<path d="M32 32L'+(32+25*Math.cos(a)).toFixed(1)+' '+(32+25*Math.sin(a)).toFixed(1)+'" stroke="#c98a3d" stroke-width="1.6"/>'}
+      [[22,24],[40,20],[44,38],[26,42],[34,30],[18,34],[38,48]].forEach(([x,y])=>s+='<circle cx="'+x+'" cy="'+y+'" r="3.2" fill="#b7351b"/>');return ob(s)}
+    case 'bowl':{let s='<circle cx="32" cy="32" r="29" fill="#fffdf8" stroke="#1b1a18" stroke-width="2.5"/><circle cx="32" cy="32" r="21" fill="#f0c86a"/>';for(let i=0;i<22;i++){const a=(i*137.5)*Math.PI/180,r=3+((i*7)%17);s+='<ellipse cx="'+(32+r*Math.cos(a)).toFixed(1)+'" cy="'+(32+r*Math.sin(a)).toFixed(1)+'" rx="2.2" ry="1" fill="#fff6dc" transform="rotate('+(i*40)+' '+(32+r*Math.cos(a)).toFixed(1)+' '+(32+r*Math.sin(a)).toFixed(1)+')"/>'}
+      return ob(s+'<circle cx="25" cy="27" r="2.6" fill="#7a3d12"/><circle cx="38" cy="36" r="2.6" fill="#2f7a3a"/>')}
+    case 'cup':return ob('<circle cx="30" cy="34" r="24" fill="#fffdf8" opacity=".9"/><circle cx="30" cy="34" r="15" fill="#fffdf8" stroke="#1b1a18" stroke-width="2.5"/><circle cx="30" cy="34" r="11" fill="#b9773d"/><path d="M45 30q9 4 0 9" fill="none" stroke="#1b1a18" stroke-width="2.5"/>');
+    case 'plate':{const f=['#e0662c','#7aa53a','#d8a23a','#b7351b'][h%4];return ob('<circle cx="32" cy="32" r="29" fill="#fffdf8" stroke="#d9d2c6" stroke-width="2"/><circle cx="32" cy="32" r="20" fill="none" stroke="#ece6dc" stroke-width="2"/><path d="M22 34c2-9 12-13 19-8s4 14-5 15-16 1-14-7z" fill="'+f+'"/><circle cx="28" cy="31" r="2.5" fill="#fff6dc"/><circle cx="36" cy="36" r="2" fill="#fff6dc"/>')}
+    case 'pints':{let s='';const n=Math.min(4,Math.max(2,Object.keys(e.shares).length));for(let i=0;i<n;i++){const x=6+i*(52/n);s+='<rect x="'+x+'" y="14" width="'+(52/n-4)+'" height="40" rx="3" fill="#ffcf5a" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><rect x="'+x+'" y="10" width="'+(52/n-4)+'" height="8" rx="3" fill="#fffaf0"/>'}return ob(s)}
+    case 'ticket':return ob('<path d="M6 16h52v10a6 6 0 0 0 0 12v10H6V38a6 6 0 0 0 0-12z" fill="#dcedff" stroke="#1f5f99" stroke-width="2"/><path d="M42 18v28" stroke="#1f5f99" stroke-dasharray="3 3"/>'+icoIn('travel','#1f5f99').replace('translate(20 20)','translate(10 20)'));
+    case 'key':return ob('<path d="M14 10h26l10 10v34H14z" fill="#ffd54a" stroke="#8a6200" stroke-width="2"/><circle cx="32" cy="20" r="4" fill="#5e3b22"/>'+icoIn(e.cat==='rent'?'rent':'stay','#8a6200').replace('translate(20 20)','translate(20 28)'));
+    case 'bill':return ob('<path d="M12 6h40v50l-5-3-5 3-5-3-5 3-5-3-5 3-5-3-5 3z" fill="#fff5c2" stroke="#7a6400" stroke-width="2"/>'+icoIn('bills','#7a6400').replace('translate(20 20)','translate(20 14)')+'<path d="M20 44h24" stroke="#7a6400" stroke-width="2"/>');
+    case 'bag':return ob('<path d="M12 22h40l-3 34H15z" fill="#c9a26b" stroke="#7a5a2e" stroke-width="2"/><path d="M24 26v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#7a5a2e" stroke-width="2.5"/><path d="M14 30h36" stroke="#a88352" stroke-width="2"/>');
+    case 'stub':return ob('<path d="M8 14h48v12a6 6 0 0 0 0 12v12H8V38a6 6 0 0 0 0-12z" fill="#ffe0ea" stroke="#a33b5f" stroke-width="2"/><path d="M22 16v32" stroke="#a33b5f" stroke-dasharray="3 3"/><text x="40" y="37" text-anchor="middle" font-family="Sofia Sans Condensed,sans-serif" font-weight="800" font-size="12" fill="#a33b5f">ADMIT</text>');
+    default:return ob('<path d="M14 6h36v52l-4-3-5 3-5-3-4 3-5-3-4 3-5-3-4 3z" fill="#fffdf8" stroke="#8d867d" stroke-width="1.6"/><path d="M20 16h24M20 23h18M20 30h22M20 37h14" stroke="#b9b3aa" stroke-width="2"/><path d="M20 46h24" stroke="#1b1a18" stroke-width="2.4"/>');
+  }}
+const SLOTS=[[22,28],[50,20],[78,29],[14,62],[39,56],[63,60],[86,64],[50,84]];
+const SQSEEN='evenly-sq-seen';
+function tableHTML(gid){const g=G(gid),all=S.expenses.filter(e=>e.gid===gid).sort((a,b)=>b.date-a.date),open=lines(gid).length;
+  let on=all.filter(e=>e.date>=monthStart(0));if(!on.length&&open)on=all.slice(0,7);
+  const n=on.length,fill=Math.min(100,Math.round(n/12*100)),seen=(()=>{try{return JSON.parse(localStorage.getItem(SQSEEN))||[]}catch(e){return []}})();
+  let h='<div class="tbl'+(all.length&&!open?' clear':'')+'" aria-label="The table for '+esc(g.name)+'">';
+  if(!all.length)h+='<div class="tmsg"><b>An empty table</b><span>Log the first shared thing and it lands here as the real thing: pizza, pints, the cab ticket.</span></div>';
+  else if(!open){const fresh=!seen.includes(gid);if(fresh)try{localStorage.setItem(SQSEEN,JSON.stringify([...seen,gid].slice(-50)))}catch(e){}
+    h+='<div class="tmsg"><span class="stamp tq'+(fresh?' go':'')+'">SQUARE</span><b>Table’s clear</b><span>You’re square with everyone here.</span></div>'}
+  else{if(seen.includes(gid))try{localStorage.setItem(SQSEEN,JSON.stringify(seen.filter(x=>x!==gid)))}catch(e){}
+    const show=on.slice(0,n>8?7:8);
+    h+=show.map((e,i)=>{const r=(hsh(e.id)%24)-12,[x,y]=SLOTS[i];return '<button class="tob" data-a="exp" data-id="'+e.id+'" style="left:'+x+'%;top:'+y+'%;--r:'+r+'deg;animation-delay:'+(i*45)+'ms" aria-label="'+esc(e.desc)+', '+rs(e.amount)+'">'+objSVG(e)+'<b>'+rs(e.amount)+'</b></button>'}).join('');
+    if(n>8)h+='<button class="tob pile" data-a="gtab" data-k="exp" style="left:50%;top:84%;--r:-4deg"><span>+'+(n-7)+'</span><b>more</b></button>'}
+  h+='</div>';
+  h+='<div class="tmeta"><div class="meter"><small>'+(open?'On the table this month':'Table this month')+'</small><b>'+n+' thing'+(n===1?'':'s')+'</b><i><u style="width:'+(open?fill:0)+'%"></u></i></div>'+(all.length>=3?'<button class="btn s wbtn" data-a="wrapg" data-g="'+gid+'">▶ Wrapped</button>':'')+'</div>';
+  return h}
+
+/* passport: private stamps, badges and a weekly streak. Never compared with anyone. */
+const wkStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
+function actDays(){const s=new Set();for(const e of S.expenses)if(e.mine)s.add(dayKey(e.date));for(const x of S.settles){if(x.from===me())s.add(dayKey(x.at));if(x.to===me()&&x.conf)s.add(dayKey(x.conf))}return s}
+function actTimes(){const t=[];for(const e of S.expenses)if(e.mine)t.push(e.date);for(const x of S.settles){if(x.from===me())t.push(x.at);if(x.to===me()&&x.conf)t.push(x.conf)}return t}
+function streak(){const w=new Set(actTimes().map(wkStart));let k=wkStart(now());if(!w.has(k))k=wkStart(k-DAY);let n=0;while(w.has(k)){n++;k=wkStart(k-DAY)}return n}
+const IK=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const BADGES=[
+  ['first','First split','Logged your first shared cost',IK('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),()=>S.expenses.some(e=>e.mine)],
+  ['pizza','Pizza diplomat','Split something by who had what',IK('<path d="M12 21L3 6a14 14 0 0 1 18 0z"/><circle cx="10" cy="9" r="1.2"/><circle cx="14" cy="12" r="1.2"/>'),()=>S.expenses.some(e=>e.mine&&(e.mode==='items'||Object.keys(e.items).length||/pizza/i.test(e.desc)))],
+  ['pin','Bill pinner','Added a bill photo',IK('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),()=>S.expenses.some(e=>e.mine&&e.receipt)],
+  ['fast','Same-day settler','Paid someone back within a day',IK('<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>'),()=>S.settles.some(s=>s.from===me()&&s.status==='confirmed'&&S.expenses.some(e=>e.gid===s.gid&&e.paidBy===s.to&&e.shares[me()]&&s.at>=e.date&&s.at-e.date<DAY))],
+  ['week','7-day logger','Logged or settled on 7 different days',IK('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2.5 2.5L16 13"/>'),()=>actDays().size>=7],
+  ['streak','4-week streak','Something logged 4 weeks running',IK('<path d="M12 22c4.5 0 7-3 7-7 0-5-4-6-5-11-2 2-3 4-3 6-1-1-2-2-2-4-2 2-4 5-4 9 0 4 2.5 7 7 7z"/>'),()=>streak()>=4],
+  ['clear','Table cleared','A group with 5+ costs, all square',IK('<path d="M4 7h16v10H4z" transform="rotate(-10 12 12)"/><path d="M8 12h8"/>'),()=>S.groups.some(g=>g.members.includes(me())&&S.expenses.filter(e=>e.gid===g.id).length>=5&&!lines(g.id).length)]];
+const earned=()=>BADGES.filter(b=>{try{return b[4]()}catch(e){return false}});
+function weekDots(){const ad=actDays(),ws=wkStart(now()),td=dayKey(now());return '<div class="wk">'+['M','T','W','T','F','S','S'].map((l,i)=>{const t=ws+i*DAY+3600e3*12,k=dayKey(t);return '<span class="'+(ad.has(k)?'on':'')+(k===td?' td':'')+'"><i></i>'+l+'</span>'}).join('')+'</div>'}
+function passportHTML(full){const st=streak(),eb=earned(),ids=new Set(eb.map(b=>b[0]));
+  if(!full)return '<button class="pp mini" data-a="tab" data-k="pool"><span class="t"><small>Your week</small>'+weekDots()+'</span><span class="r"><b>'+(st?st+'-week streak':'Start a streak')+'</b><small>'+eb.length+' of '+BADGES.length+' stamps</small></span></button>';
+  const sq={};for(const s of S.settles)if(s.status==='confirmed'&&(s.from===me()||s.to===me())){const o=s.from===me()?s.to:s.from;if(!sq[o]||s.conf<sq[o])sq[o]=s.conf}
+  let h='<div class="pp"><div class="pph"><span>Passport</span><small>Only you see this. No rankings, ever.</small></div>';
+  h+='<div class="ppw"><div><small>This week</small>'+weekDots()+'</div><div class="sk"><b>'+st+'</b><small>week'+(st===1?'':'s')+' in a row</small></div></div>';
+  h+='<h4>Stamps</h4><div class="bdg">'+BADGES.map(b=>'<div class="b'+(ids.has(b[0])?' on':'')+'" title="'+esc(b[2])+'">'+b[3]+'<b>'+b[1]+'</b><small>'+(ids.has(b[0])?'earned':esc(b[2]))+'</small></div>').join('')+'</div>';
+  const fr=Object.keys(sq);
+  h+='<h4>Squared up with</h4>'+(fr.length?'<div class="sqs">'+fr.map(o=>'<span class="sq">'+avp(o)+'<b>'+esc(P(o).name)+'</b><small>since '+new Date(sq[o]).toLocaleDateString('en-IN',{day:'numeric',month:'short'})+'</small></span>').join('')+'</div>':'<p class="note">Settle up with a friend and their stamp lands here.</p>');
+  h+='<div class="rem"><span class="t"><b>A 9 pm nudge</b><small>Adds a daily reminder to your phone’s calendar: “Anything shared today?” It opens Evenly. Delete it there any time.</small></span><button class="btn s" data-a="ics">Add</button></div></div>';
+  return h}
+let badgeTimer=null;
+function checkBadges(){if(!ready||!ME||document.getElementById('prt'))return;const k='evenly-badges-'+ME;let seen;try{seen=JSON.parse(localStorage.getItem(k))}catch(e){seen=null}
+  const now_=earned().map(b=>b[0]);if(!seen){try{localStorage.setItem(k,JSON.stringify(now_))}catch(e){}if(!now_.length)return;seen=[]}
+  const nw=now_.filter(x=>!seen.includes(x));if(!nw.length)return;try{localStorage.setItem(k,JSON.stringify(now_))}catch(e){}
+  const b=BADGES.find(x=>x[0]===nw[0]);let el=document.getElementById('bpop');if(!el){el=document.createElement('button');el.id='bpop';el.className='bpop';el.dataset.a='tab';el.dataset.k='pool';document.body.append(el)}
+  el.innerHTML='<span class="bi">'+b[3]+'</span><span class="t"><small>'+(nw.length>1?nw.length+' new stamps':'New stamp')+'</small><b>'+b[1]+(nw.length>1?' and more':'')+'</b></span>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  clearTimeout(badgeTimer);badgeTimer=setTimeout(()=>el.classList.remove('on'),3600)}
+function icsFile(){const d=new Date(),p=n=>String(n).padStart(2,'0'),dt=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Evenly//Reminder//EN','BEGIN:VEVENT','UID:evenly-9pm-'+dt+'@evenly','DTSTAMP:'+stamp,'DTSTART:'+dt+'T210000','DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Anything shared today? Log it on Evenly','DESCRIPTION:One tap: '+BASE,'URL:'+BASE,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Anything shared today?','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='evenly-9pm.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  toast('Open the downloaded file to add it to your calendar.')}
+
+/* evening one-tap: after 6 pm, if you haven't logged anything today */
+const EVE='evenly-eve-skip';
+function eveningHTML(){if(new Date(now()).getHours()<18)return '';const td=dayKey(now());try{if(localStorage.getItem(EVE)===td)return ''}catch(e){}
+  if(S.expenses.some(e=>e.mine&&dayKey(e.date)===td))return '';const gs=S.groups.filter(g=>g.members.includes(me())&&!archived().includes(g.id));if(!gs.length)return '';
+  const cnt={};for(const e of S.expenses.filter(e=>e.mine&&e.paidBy===me()&&gs.some(g=>g.id===e.gid)).sort((a,b)=>b.date-a.date).slice(0,40)){const k=e.desc.trim().toLowerCase();(cnt[k]??={e,n:0}).n++}
+  const top=Object.values(cnt).sort((a,b)=>b.n-a.n||b.e.date-a.e.date).slice(0,3);
+  return '<div class="eve"><div class="eh2"><span class="moon">'+IK('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')+'</span><span class="t"><b>Anything shared today?</b><small>One tap and it’s logged. Skip if not.</small></span><button class="linkb" data-a="eveskip">Not today</button></div><div class="evc">'+
+    top.map(x=>'<button data-a="eveadd" data-id="'+x.e.id+'">'+catIc(x.e.cat,26)+'<span><b>'+esc(x.e.desc)+'</b><small>'+rs(x.e.amount)+' · '+esc(G(x.e.gid).name)+'</small></span></button>').join('')+'<button data-a="add" class="else"><span class="pl">+</span><span><b>Something else</b><small>Amount, who was in, done</small></span></button></div></div>'}
+
+/* receipt that prints when you save */
+function printSlip(x,my){document.getElementById('prt')?.remove();const el=document.createElement('div');el.id='prt';el.className='prt';el.setAttribute('aria-hidden','true');
+  el.innerHTML='<div class="slot"></div><div class="paper"><div class="k">EVENLY · '+new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div><div class="d">'+esc(x.desc)+'</div><div class="k">'+esc(G(x.gid)?.name||'')+'</div><div class="row"><span>Total</span><b>'+rs(x.amount)+'</b></div><div class="row"><span>Your share</span><b>'+rs(my||0)+'</b></div><div class="zz"></div><span class="stamp lg">LOGGED</span></div>';
+  document.body.append(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();checkBadges()},400)},matchMedia('(prefers-reduced-motion: reduce)').matches?900:1900)}
+
+/* Wrapped: story cards for a group or last month. Totals only; nobody's debt. */
+function wrapData(list,title,kicker,sq){const ids=new Set();let tot=0;const by={},days={};
+  for(const e of list){tot+=e.amount;by[e.cat]=(by[e.cat]||0)+e.amount;const k=dayKey(e.date);(days[k]??={t:e.date,n:0,a:0});days[k].n++;days[k].a+=e.amount;ids.add(e.paidBy);Object.keys(e.shares).forEach(p=>ids.add(p))}
+  ids.delete(me());const top=Object.keys(by).sort((a,b)=>by[b]-by[a])[0],big=[...list].sort((a,b)=>b.amount-a.amount)[0],busy=Object.values(days).sort((a,b)=>b.n-a.n||b.a-a.a)[0];
+  return {title,kicker,n:list.length,days:Object.keys(days).length,ppl:[...ids],tot,top,topPct:tot?Math.round(by[top]/tot*100):0,topAmt:by[top]||0,big,busy,sq}}
+let W=null;
+function wrapOpen(d,back){W={d,i:0,back};drawWrap()}
+function wrapCards(d){const pl=d.ppl.length;return [
+  {bg:'#ff4a1c',h:'<div class="wk2">'+esc(d.kicker)+'</div><div class="wt">'+esc(d.title)+'</div><div class="wbig">'+d.n+'</div><div class="wl">things shared</div><div class="wsub">over '+d.days+' day'+(d.days===1?'':'s')+(pl?' with '+pl+' '+(pl===1?'person':'people'):'')+'</div>'+(pl?'<div class="wst">'+stack(d.ppl)+'</div>':'')},
+  {bg:'#3b3fb3',h:'<div class="wk2">What it was mostly</div><div class="wic">'+catIc(d.top,96)+'</div><div class="wt">'+CATS[d.top].l+'</div><div class="wsub">'+d.topPct+'% of everything · '+rs(d.topAmt)+'</div>'},
+  {bg:'#0d6b3a',h:'<div class="wk2">The big one</div><div class="wobj">'+objSVG(d.big)+'</div><div class="wt">'+esc(d.big.desc)+'</div><div class="wbig sm">'+rs(d.big.amount)+'</div><div class="wsub">'+new Date(d.big.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+' · '+esc(nm(d.big.paidBy))+' paid</div>'},
+  {bg:'#a33b5f',h:'<div class="wk2">Busiest day</div><div class="wt">'+new Date(d.busy.t).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="wbig">'+d.busy.n+'</div><div class="wl">thing'+(d.busy.n===1?'':'s')+' logged</div><div class="wsub">'+rs(d.busy.a)+' in one day</div>'},
+  {bg:'#1f1d1b',h:'<div class="wk2">All together</div><div class="wbig sm">'+rs(d.tot)+'</div><div class="wl">shared, and split fairly</div>'+(d.sq?'<span class="stamp wsq">SQUARE</span><div class="wsub">Everyone’s square. Table’s clear.</div>':'<div class="wsub">A few things are still open. Settle up and the table clears.</div>')+'<div class="wact"><button class="btn p s" data-a="wshare">Share as image</button><button class="btn s wa" data-a="wwa">WhatsApp</button></div><p class="wfine">Shared images show totals only. Nobody’s debts, ever.</p>'}]}
+function drawWrap(){let el=document.getElementById('wrap');if(!el){el=document.createElement('div');el.id='wrap';el.className='wrapd';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.append(el)}
+  const cs=wrapCards(W.d),c=cs[W.i];
+  el.style.background=c.bg;el.innerHTML='<div class="bars2">'+cs.map((_,i)=>'<i class="'+(i<W.i?'done':i===W.i?'now':'')+'"></i>').join('')+'</div><button class="wx" data-a="wclose" aria-label="Close">✕</button><div class="wcard" key="'+W.i+'">'+c.h+'</div><button class="wz l" data-a="wprev" aria-label="Previous"></button><button class="wz r" data-a="wnext" aria-label="Next"></button>'+(W.i<cs.length-1?'<div class="whint">Tap to continue</div>':'');
+  el.classList.add('on');document.body.style.overflow='hidden'}
+function wrapClose(){document.getElementById('wrap')?.remove();document.body.style.overflow='';W=null}
+function wrapText(d){return 'Our '+d.title+' on Evenly: '+d.n+' things shared over '+d.days+' days. Mostly '+CATS[d.top].l.toLowerCase()+'. Biggest: '+d.big.desc+'.'+(d.sq?' Everyone’s square.':'')+' '+BASE}
+async function wrapImage(d){await (document.fonts&&document.fonts.ready);const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+  x.fillStyle='#1f1d1b';x.fillRect(0,0,1080,1920);x.fillStyle='#ff4a1c';x.fillRect(0,0,1080,14);
+  const T=(t,f,col,y,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,al==='center'?540:90,y)};
+  const fit=(t,max,size,fam)=>{let s=size;x.font='800 '+s+'px '+fam;while(x.measureText(t).width>max&&s>40){s-=4;x.font='800 '+s+'px '+fam}return s};
+  T('evenly','800 64px "Sofia Sans Condensed", sans-serif','#f4f1ec',170);T(d.kicker.toUpperCase(),'600 34px "IBM Plex Mono", monospace','#b9b3aa',250);
+  const ts=fit(d.title,900,130,'"Sofia Sans Condensed", sans-serif');T(d.title,'800 '+ts+'px "Sofia Sans Condensed", sans-serif','#fffdf8',390);
+  const card=(y,h,bg)=>{x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(90,y,900,h,36):x.rect(90,y,900,h);x.fill()};
+  card(470,300,'#fffdf8');[[d.n,'things'],[d.days,'days'],[d.ppl.length+1,'people']].forEach(([v,l],i)=>{const cx=240+i*300;x.textAlign='center';x.fillStyle='#1b1a18';x.font='800 130px "Sofia Sans Condensed", sans-serif';x.fillText(String(v),cx,660);x.fillStyle='#746e67';x.font='600 34px "Instrument Sans", sans-serif';x.fillText(l,cx,720)});
+  const cc=CATS[d.top].c;card(820,260,cc[0]);x.textAlign='left';x.fillStyle=cc[1];x.font='600 34px "Instrument Sans", sans-serif';x.fillText('Mostly',140,900);x.font='800 110px "Sofia Sans Condensed", sans-serif';x.fillText(CATS[d.top].l,140,1010);x.font='600 40px "IBM Plex Mono", monospace';x.textAlign='right';x.fillText(d.topPct+'%',940,1010);
+  card(1130,260,'#2b2926');x.textAlign='left';x.fillStyle='#b9b3aa';x.font='600 34px "Instrument Sans", sans-serif';x.fillText('The big one',140,1210);x.fillStyle='#fffdf8';const bs=fit(d.big.desc,800,84,'"Sofia Sans Condensed", sans-serif');x.font='800 '+bs+'px "Sofia Sans Condensed", sans-serif';x.fillText(d.big.desc,140,1310);
+  if(d.sq){x.save();x.translate(540,1560);x.rotate(-12*Math.PI/180);x.strokeStyle='#ff4a1c';x.lineWidth=12;x.strokeRect(-260,-90,520,180);x.fillStyle='#ff4a1c';x.font='800 140px "Sofia Sans Condensed", sans-serif';x.textAlign='center';x.fillText('SQUARE',0,50);x.restore()}
+  else T('Split fair. Settled in UPI.','800 72px "Sofia Sans Condensed", sans-serif','#fffdf8',1580,'center');
+  T('Split the bill. Not the friendship.','600 36px "Instrument Sans", sans-serif','#b9b3aa',1800,'center');
+  return await new Promise(r=>c.toBlob(r,'image/png'))}
+async function wrapShare(){const d=W.d;try{const blob=await wrapImage(d),f=new File([blob],'evenly-wrapped.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:wrapText(d)});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='evenly-wrapped.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Image saved. Share it anywhere.')}
+  catch(e){if(e&&e.name==='AbortError')return;toast('Couldn’t make the image here.')}}
+function groupWrap(gid){const g=G(gid),list=S.expenses.filter(e=>e.gid===gid);if(list.length<1)return;wrapOpen(wrapData(list,g.name,'Wrapped · '+new Date(Math.min(...list.map(e=>e.date))).toLocaleDateString('en-IN',{month:'short',year:'numeric'})+' to now',!lines(gid).length))}
+function lastMonth(){return S.expenses.filter(e=>e.date>=monthStart(-1)&&e.date<monthStart(0)&&(e.paidBy===me()||e.shares[me()])&&S.groups.some(g=>g.id===e.gid))}
+function monthWrap(){const l=lastMonth();if(!l.length)return;const m=new Date(monthStart(-1)).toLocaleDateString('en-IN',{month:'long'});wrapOpen(wrapData(l,'My '+m,'Your month, wrapped',!people().length))}
+function wrapPromo(){if(new Date(now()).getDate()>7)return '';const l=lastMonth();if(l.length<3)return '';const m=new Date(monthStart(-1)).toLocaleDateString('en-IN',{month:'long'});
+  return '<button class="wpromo" data-a="wrapm"><span class="wp1">▶</span><span class="t"><small>Just for you</small><b>Your '+m+', wrapped</b><span>'+l.length+' shared things. Tap to play.</span></span></button>'}
+
 /* ---------- sheets, snack, overlays ---------- */
 const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),ov=document.getElementById('ov');
 function open(html,keep){const st=sheet.scrollTop;sheet.innerHTML='<div class="grab"></div><button class="x" data-a="close" aria-label="Close">✕</button>'+html;sheet.classList.add('on');scrim.classList.add('on');sheet.scrollTop=keep?st:0}
@@ -1100,6 +1316,17 @@ document.addEventListener('click',async ev=>{
       const n=F.items.filter(it=>it.pin).length;if(n>=60)break;const it=mkItem('Item '+(n+1),0,1);it.pin={x,y};F.items.push(it);F.itOpen=it.id;drawAdd();
       setTimeout(()=>{const pi=sheet.querySelector('[data-a=itprice][data-id="'+it.id+'"]');if(pi){pi.focus();pi.scrollIntoView({block:'center',behavior:'smooth'})}},40);break}
     case 'pair':pairSheet(d.o,d.g);break;
+    case 'wrapg':groupWrap(d.g);break;
+    case 'wrapm':monthWrap();break;
+    case 'wclose':wrapClose();break;
+    case 'wnext':if(W){if(W.i<wrapCards(W.d).length-1){W.i++;drawWrap()}else wrapClose()}break;
+    case 'wprev':if(W&&W.i>0){W.i--;drawWrap()}break;
+    case 'wshare':wrapShare();break;
+    case 'wwa':if(W)window.open('https://wa.me/?text='+encodeURIComponent(wrapText(W.d)),'_blank','noopener');break;
+    case 'ics':icsFile();break;
+    case 'eveskip':try{localStorage.setItem(EVE,dayKey(now()))}catch(e){}render();break;
+    case 'eveadd':{const e=S.expenses.find(x=>x.id===d.id);if(!e)break;addSheet(e.gid);Object.assign(F,{desc:e.desc,amount:String(e.amount/100),cat:e.cat,catSet:true});
+      const prev=Object.keys(e.shares).filter(k=>G(e.gid).members.includes(k));if(prev.length)F.sel=Object.fromEntries(G(e.gid).members.map(m=>[m,prev.includes(m)]));drawAdd(false);break}
     case 'exp':expSheet(d.id);break;
     case 'add':addSheet(view.name==='group'?view.gid:null);break;
     
@@ -1156,6 +1383,7 @@ document.addEventListener('click',async ev=>{
         const id=await api.saveExpense(x);
         if(F.rep&&V2&&!F.editId){try{await api.addRecurring({group_id:F.gid,every:F.rep,next_on:nextOn(ymd(new Date()),F.rep),template:{descr:x.desc,amount:amt,paid_by:x.paidBy,mode:x.mode,how:x.how,category:F.cat,shares:rows.map(({member,amount})=>({member,amount}))}})}catch(e){toast('Saved, but couldn’t set it to repeat: '+(e.message||'try again'))}}
         const wasEdit=!!F.editId;await load();view={name:'group',gid:F.gid};close();render();scrollTo(0,0);
+        if(!wasEdit)printSlip(x,sh.s[me()]||0);
         if(wasEdit)snack('Changes saved.');else snack(F.rep?'Saved. It will repeat every '+F.rep+'.':'Saved. Each person sees only their own share.',async()=>{await api.deleteExpense(id);await load();render()})}
       catch(e){b.disabled=false;b.textContent=F.editId?'Save changes':'Save';err.textContent='Couldn’t save: '+(e.message||'network problem')+'. Try again.'}
       break}
@@ -1186,7 +1414,8 @@ document.addEventListener('change',ev=>{const b=ev.target.closest('[data-a]')||e
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='gq'){Q.g=t.value;const l=document.getElementById('glist');if(l&&view.gid)l.innerHTML=groupExpList(view.gid)}
   if(t.id==='aq'){Q.a=t.value;const l=document.getElementById('alist');if(l)l.innerHTML=histList()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();ov.classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();ov.classList.remove('on');wrapClose()}
+  if(W&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=wrapCards(W.d).length;W.i=Math.max(0,Math.min(n-1,W.i+(e.key==='ArrowRight'?1:-1)));drawWrap()}
   const wd=e.target.closest&&e.target.closest('.wedge');if(wd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();wd.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
   if(document.activeElement?.id==='qt'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const q=document.getElementById('qt');q.scrollBy({left:(e.key==='ArrowRight'?1:-1)*q.clientWidth*.88,behavior:'smooth'})}});
 

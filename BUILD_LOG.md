@@ -36,3 +36,13 @@ Testers asked for more features and a more finished feel. v picked the full upgr
 - **Install as app:** service worker, PNG icons, install button on Android; instructions on iPhone.
 - Bugs fixed: closing the add sheet right after typing an amount reopened it; items with no price produced an empty split.
 - Checked: upgrade_v2.sql on local Postgres (only payer edits, receipt must be in the group's folder, storage limited to members, recurring visible only to its owner). Browser tests on a 390px phone screen: tests/e2e_mock.py and tests/e2e_v2.py.
+
+## 2026-12-15 · v3: recall and play (the Table, passport, Wrapped)
+Why: testers said v2 still didn't feel more "mine" than Splitwise. v picked concepts A + D + C from the concepts canvas.
+- **The Table** (every group screen): this month's expenses sit on a wooden table as the real thing (pizza, biryani bowl, pints, cab ticket, villa key tag, bill slip, grocery bag, ticket stub, receipt). Tap one to open it. More than 8 makes a "+N" pile. When you're square with everyone in the group, the table clears and a SQUARE stamp thumps down once.
+- **Passport** (You tab, plus a strip on Home): this week's days, a weekly streak, 7 stamps (First split, Pizza diplomat, Bill pinner, Same-day settler, 7-day logger, 4-week streak, Table cleared) and a "Squared up with" stamp per friend. A small pop-up shows when you earn a new stamp. Private: no rankings, no comparison with anyone.
+- **Evening one-tap**: after 6 pm, if you've logged nothing today, Home asks "Anything shared today?" with your usual expenses as one-tap chips (opens the add sheet prefilled).
+- **Printed receipt**: saving an expense prints a little slip with a LOGGED stamp.
+- **9 pm nudge**: downloads a daily calendar reminder (.ics). Real push notifications need a server; this needs none.
+- **Wrapped**: 5 story cards per group (things, top category, the big one, busiest day, all together + SQUARE) and per month (Home promo in the first week of a month, or You tab). Share as a 1080×1920 image or WhatsApp text. Totals only; nobody's debts.
+- Tests: tests/e2e_v3.py (plus e2e_v2.py and e2e_mock.py) all pass with no page errors.

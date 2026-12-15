@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     def as_user(u):
         pg.evaluate(f"localStorage.setItem('evenly-mock-user','{u}');localStorage.setItem('evenly-onb','1')")
-        pg.wait_for_timeout(700)  # let localStorage commit before the next page reads it
+        pg.wait_for_timeout(1500)  # let localStorage commit before the next page reads it
     pg.goto(BASE); pg.evaluate("localStorage.clear()"); as_user("u-aarav"); pg.goto(BASE); pg.wait_for_timeout(500)
     pg.fill('#wn','Aarav'); pg.fill('#wg','Goa trip'); pg.fill('#wf','Priya, Rohan, Meera'); pg.click('[data-a="wgo"]'); pg.wait_for_timeout(500)
     link=re.search(r'\?j=([\w-]+)',pg.inner_text('.sheet')).group(1); print('invite',link)
