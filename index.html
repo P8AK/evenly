@@ -381,6 +381,7 @@ button.pin{cursor:pointer}
 .bpop.on{transform:translate(-50%,0)}.bpop .bi{width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}.bpop .bi svg{width:24px;height:24px}
 .bpop small{display:block;font-size:11px;color:#746e67;text-transform:uppercase;letter-spacing:.5px}.bpop b{font:800 20px/1.05 "Sofia Sans Condensed"}
 /* evening one-tap */
+.tpc{display:flex;align-items:center;gap:12px;border:1.5px dashed #e9b44c}.tpc .t{flex:1}.tpc .t b{display:block;font-size:16px;margin:2px 0}.tpc .t small{display:block;color:var(--mute);line-height:1.35}.tpk{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.08em;color:#c2410c!important}.tpg{font-weight:700;font-size:14px;color:#c2410c;white-space:nowrap}.tpl{margin:8px 0 8px 18px;line-height:1.45}.tpl li{margin-bottom:6px}.ckc .chipz button{white-space:nowrap}
 .eve{background:linear-gradient(160deg,#2c2a4a,#1f1d1b 70%);border:1px solid #3d3a5e;border-radius:18px;padding:12px;margin:12px 0}
 .eh2{display:flex;gap:10px;align-items:center}.eh2 .t{flex:1}.eh2 b{display:block;font:800 20px/1.1 "Sofia Sans Condensed";color:#fffdf8}.eh2 small{color:#c5c0e0;font-size:12px}
 .moon{width:36px;height:36px;border-radius:50%;background:#ffe9a8;color:#2c2a4a;display:grid;place-items:center}.moon svg{width:20px;height:20px}
@@ -439,6 +440,7 @@ const ini=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 /* ---------- data: Supabase in the beta, an in-memory stand-in for tests ---------- */
 const CFG=window.EVENLY_CONFIG||{};
 const BASE=location.origin+location.pathname;
+const Q0=new URLSearchParams(location.search),LINK_M=Q0.get('m'),LINK_TO=Q0.get('to');
 let api=null,ME=null,MID={},MROW={},V2=null;
 const emptyS=()=>({recurring:[],v:3,pools:{},res:{},debits:[],viewAs:null,people:[],groups:[],expenses:[],settles:[],auto:{},snooze:{},nudges:[],seen:{},captures:[],wa:[],tone:{}});
 let S=emptyS();
@@ -555,6 +557,16 @@ function people(who=me()){ // cross-group, per friend
 }
 const clock=since=>{const d=daysOpen(since);return '<div class="clock" aria-label="day '+d+' of 7">'+[...Array(7)].map((_,i)=>'<i class="'+(i<d?(d>7?'late':'on'):'')+'"></i>').join('')+'</div>'};
 const autoOn=(payer,ower)=>S.auto[payer+'>'+ower]!==false;
+/* personal pay link: opens straight to that friend's own line with the payer, no name picking */
+function payLink(o,gid){gid=gid||people().find(p=>p.o===o)?.parts[0]?.gid||S.groups.find(g=>g.members.includes(o)&&g.members.includes(me()))?.id;const g=G(gid);if(!g||!g.invite)return BASE;
+  let u=BASE+'?j='+g.invite+'&to='+mid(gid,me());if(!P(o).joined&&mid(gid,o))u+='&m='+mid(gid,o);return u}
+function goUrl(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()} // the app's own open() shadows window.open
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const remKey=x=>'evenly-rem-'+ME+'-'+x.o+'-'+(x.since||0)+'-'+(daysOpen(x.since)>=5?5:2);
+function dueReminders(){ // Evenly drafts day-2 and day-5 notes; the payer sends them privately in one tap
+  return people().filter(x=>x.net<0&&Math.abs(x.net)-Math.abs(x.pend)>0&&autoOn(me(),x.o)&&daysOpen(x.since)>=2&&!(S.snooze[x.o+'>'+me()]>now())&&!lsGet(remKey(x)))}
+function remText(x){const rem=Math.abs(x.net)-Math.abs(x.pend),gid=x.parts[0].gid;return toneTxt(S.tone[me()]||'casual',P(x.o).name,rs(rem),P(me()).name,x.parts.map(p=>G(p.gid).name),'\nYour share and a pay button: '+payLink(x.o,gid))}
+function feedbackQuiet(row){try{return api.feedback({rating:null,note:null,name:(P(me()).name||'').slice(0,60),...row}).catch(()=>{})}catch(e){return Promise.resolve()}}
 
 /* ---------- trip reserve & pool: money stays in each person's bank (UPI block, then debit) ---------- */
 const RK=(g,w)=>g+'>'+w;
@@ -723,7 +735,8 @@ function score(){
   return {on,rep,rate:owed?Math.round(fast/owed*100):0};
 }
 function newGroupSheet(){open('<h3>New group</h3><label class="f" for="ng">Group name</label><input class="i" id="ng" placeholder="Saturday football"><label class="f" for="nf">Friends, separated by commas</label><input class="i" id="nf" placeholder="Ishaan, Tara"><p class="note" style="padding:6px 0 0">They don’t need to install anything. You get one link to send the group.</p><div class="err" id="ferr"></div><button class="btn p w" data-a="mkgroup">Create group</button>')}
-function inviteSheet(gid){const g=G(gid),t='Join "'+g.name+'" on Evenly so we can split and settle without anyone keeping score. No app to install: '+BASE+'?j='+g.invite;open('<h3>Invite to '+esc(g.name)+'</h3><div class="msg">'+esc(t)+'</div><div class="acts" style="padding:0"><a class="btn p s" href="https://wa.me/?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn s" data-a="copy" data-t="'+esc(t)+'">Copy link</button></div><p class="note" style="padding:8px 0 0">Anyone with this link can join '+esc(g.name)+'. Send it in your group chat.</p>')}
+function inviteSheet(gid){const g=G(gid),t='Join "'+g.name+'" on Evenly so we can split and settle without anyone keeping score. No app to install: '+BASE+'?j='+g.invite;open('<h3>Invite to '+esc(g.name)+'</h3><div class="msg">'+esc(t)+'</div><div class="acts" style="padding:0"><a class="btn p s" href="https://wa.me/?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn s" data-a="copy" data-t="'+esc(t)+'">Copy link</button></div><p class="note" style="padding:8px 0 0">Anyone with this link can join '+esc(g.name)+'. Send it in your group chat.</p>'+(()=>{const pend=g.members.filter(m=>m!==me()&&!P(m).joined);if(!pend.length)return '';
+  return '<label class="f">Or send each friend their own link</label><p class="note" style="padding:0 0 6px">It opens straight to their share. No name to pick, nothing to install.</p><div class="lines">'+pend.map(m=>'<div class="ln" style="border:0;padding:6px 0">'+avp(m)+'<span class="t"><div>'+esc(P(m).name)+'</div></span><button class="btn s" data-a="plink" data-o="'+m+'" data-g="'+gid+'">Send</button></div>').join('')+'</div>'})())}
 
 function markPaid(o,gid,status){ // one settlement per group line, written to the server
   const parts=gid?[{gid,...pair(gid,me(),o)}]:people().find(p=>p.o===o).parts,rows=[];
@@ -798,6 +811,8 @@ function poolStrip(gid){
 /* quick things: one queue of everything waiting on you */
 function quick(){
   const q=[];
+  for(const x of dueReminders()){const d=daysOpen(x.since)>=5?5:2,rem=Math.abs(x.net)-Math.abs(x.pend);
+    q.push({t:(x.since||0)+d*DAY,h:'<span class="av'+(P(x.o).joined?'':' ghost')+'">'+ini(P(x.o).name)+'</span><span class="t"><b>Evenly wrote '+esc(P(x.o).name)+'’s day-'+d+' reminder</b><small>'+rs(rem)+' · goes only to them, with their own pay link</small></span>',a:'<button class="btn p s" data-a="remsend" data-o="'+x.o+'">Send on WhatsApp</button><button class="btn s" data-a="remskip" data-o="'+x.o+'">Skip</button>'});}
   for(const s of S.settles.filter(s=>s.to===me()&&s.status==='claimed'))q.push({t:s.at,h:'<span class="av">'+ini(P(s.from).name)+'</span><span class="t"><b>'+esc(P(s.from).name)+' says they paid '+rs(s.amount)+'</b><small>'+esc(G(s.gid).name)+' · check your bank</small></span>',a:'<button class="btn d s" data-a="confirm" data-id="'+s.id+'">Got it</button><button class="btn s" data-a="dispute" data-id="'+s.id+'">Not yet</button>'});
   for(const db of S.debits.filter(d=>d.from===me()&&d.status==='pending'))q.push({t:db.at,h:'<span class="av">'+ini(P(db.to).name)+'</span><span class="t"><b>'+rs(db.amount)+' for '+esc(db.desc)+'</b><small>'+esc(P(db.to).name)+' paid · from your '+esc(G(db.gid).name)+' reserve</small></span>',a:'<button class="btn p s" data-a="debok" data-id="'+db.id+'">Approve</button><button class="btn s" data-a="debno" data-id="'+db.id+'">Another way</button>'});
   for(const c of S.captures.filter(c=>c.owner===me()))q.push({t:c.at,h:'<span class="av">'+(c.src==='wa'?'W':'₹')+'</span><span class="t"><b>“'+esc(c.raw)+'”</b><small>'+badge(c.src)+(c.amount?rs(Math.round(c.amount*100)):'')+(c.n?' split '+c.n+' ways':' · who was in?')+'</small></span>',a:'<button class="btn d s" data-a="sort" data-id="'+c.id+'">Sort it</button><button class="btn s" data-a="solo" data-id="'+c.id+'">Only me</button>'});
@@ -910,6 +925,7 @@ function home(){
   const q=quick().sort((a,b)=>b.t-a.t);
   if(q.length){h+='<div class="qhead"><h2>'+q.length+' quick thing'+(q.length>1?'s':'')+'</h2><span>about '+Math.max(10,q.length*8)+' seconds</span></div><div class="qt" id="qt" tabindex="0" aria-label="Quick things">'+q.map(x=>'<div class="qc'+(q.length===1?' only':'')+'"><div class="h">'+x.h+'</div><div class="acts">'+x.a+'</div></div>').join('')+'</div>'+(q.length>1?'<div class="qnav"><button data-a="qprev" aria-label="Previous">‹</button><button data-a="qnext" aria-label="Next">›</button></div>':'');}
   else h+='<h2>Quick things</h2><div class="calm">'+LOGO+'<span>Nothing waiting on you. Enjoy your day.</span></div>';
+  h+=checkinHTML();
   if(S.expenses.length)h+=passportHTML(false);
   const m=monthSpend(monthStart(0),Infinity);
   if(m.my){h+='<h2>'+new Date().toLocaleDateString('en-IN',{month:'long'})+' so far</h2><button class="card insight" data-a="tab" data-k="groups"><div class="row"><div><small>Your share of shared costs</small><b class="fig">'+rs(m.my)+'</b></div><div><small>Expenses</small><b class="fig">'+m.ex.filter(e=>e.shares[me()]).length+'</b></div></div>'+catBars(m.mine,m.my,3)+'</button>'}
@@ -942,6 +958,7 @@ function group(gid){
   h+='<div class="ghero">'+gtile(g,56)+'<div class="t"><div class="title" style="margin:0">'+esc(g.name)+'</div>'+stack(g.members)+'</div><button class="btn s t" data-a="invite" data-g="'+gid+'">Invite</button></div>';
   h+=tableHTML(gid);
   h+='<div class="stats"><div><small>Total spent</small><b>'+rs(tot)+'</b></div><div><small>Your share</small><b>'+rs(my)+'</b></div><div><small>This month</small><b>'+rs(mon)+'</b></div></div>';
+  if(g.members.length>=3&&all.length>=2&&!lsGet('evenly-tp-'+ME+'-'+gid))h+='<button class="card tpc" data-a="tpass" data-g="'+gid+'"><span class="t"><small class="tpk">EVENLY TRIP PASS · ₹99</small><b>Make the next trip effortless</b><small>Every bill read for you, a trip budget, the HD Wrapped. One person pays for the whole group.</small></span><span class="tpg">See it</span></button>';
   h+='<div class="seg dark" role="tablist">'+[['bal','Balances'],['exp','Expenses'],['spend','Spend']].map(([k,l])=>'<button role="tab" data-a="gtab" data-k="'+k+'" class="'+(Q.gtab===k?'on':'')+'" aria-selected="'+(Q.gtab===k)+'">'+l+'</button>').join('')+'</div>';
   if(Q.gtab==='bal'){
     h+='<div class="slip"><div class="k">You and each person · private to the two of you</div><div class="lines">'+(ls.length?ls.map(l=>friendLn(l,gid)).join(''):'<div class="empty"><span class="stamp sm" style="position:static;display:inline-block">SQUARE</span><p class="note">You’re square with everyone here.</p></div>')+'</div></div>';
@@ -1114,6 +1131,19 @@ function icsFile(){const d=new Date(),p=n=>String(n).padStart(2,'0'),dt=d.getFul
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='evenly-9pm.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   toast('Open the downloaded file to add it to your calendar.')}
 
+/* day-3 check-in: the brief's feedback question, asked in the app */
+let CK=[];const CKO=['Someone paid without being asked','Easier to bring up money','We settled faster','Nothing changed yet','A reminder felt awkward'];
+function checkinHTML(){if(!ME||!S.expenses.length||lsGet('evenly-ck-'+ME))return '';const sn=+lsGet('evenly-ck-later-'+ME)||0;if(sn>now())return '';
+  const gs=S.groups.filter(g=>g.members.includes(me()));const first=Math.min(...gs.map(g=>g.created||now()));if(now()-first<3*DAY)return '';
+  return '<div class="card ckc"><small class="tpk">QUICK CHECK-IN · 20 SECONDS</small><b style="display:block;font-size:17px;margin:4px 0 2px">Since your group started on Evenly, what changed in how you handle money?</b><small class="note" style="display:block">Tap any that fit. Only the Evenly team sees this.</small><div class="chipz wrap" style="flex-wrap:wrap;margin-top:10px">'+CKO.map((o,i)=>'<button data-a="ck" data-k="'+i+'" class="'+(CK.includes(i)?'on':'')+'">'+o+'</button>').join('')+'</div><textarea class="i" id="ckn" maxlength="500" rows="2" placeholder="Anything else? e.g. who brought up money first this week" style="margin-top:8px"></textarea><div class="acts" style="padding:8px 0 0"><button class="btn p s" data-a="cksend">Send</button><button class="btn s" data-a="cklater">Later</button></div></div>'}
+/* trip pass: a fake door to measure who would pay (nothing is charged) */
+function tripPass(gid){const g=G(gid);feedbackQuiet({screen:'trippass:view',note:'group '+gid+' · '+g.members.length+' people · '+S.expenses.filter(e=>e.gid===gid).length+' expenses'});
+  open('<div class="k">Evenly Trip Pass</div><h3>₹99 for the whole trip</h3><p class="note">One person pays once and everyone in '+esc(g.name)+' gets:</p><ul class="tpl"><li><b>Every bill read for you.</b> Snap it, and Evenly lists the items and who had what.</li><li><b>A trip budget.</b> See what the trip has cost so far, by category.</li><li><b>The HD Wrapped</b> and an export of every expense.</li></ul><p class="note">Settling up stays free for everyone, always. Nobody who owes money ever pays for Evenly.</p><div class="acts" style="padding:6px 0 0"><button class="btn p s" data-a="tpyes" data-g="'+gid+'">I’d pay ₹99 for our next trip</button><button class="btn s" data-a="tpno" data-g="'+gid+'">Not for me</button></div><p class="note">It isn’t live yet. Tapping won’t charge you; it tells us whether to build it.</p>')}
+function planIcs(o,amt,t){const d=new Date(+t),p=n=>String(n).padStart(2,'0'),dt=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Evenly//Plan//EN','BEGIN:VEVENT','UID:evenly-plan-'+o+'-'+dt+'@evenly','DTSTAMP:'+stamp,'DTSTART:'+dt+'T100000','DURATION:PT5M','SUMMARY:Pay '+P(o).name+' '+rs(+amt).replace('₹','Rs ')+' on Evenly','DESCRIPTION:Two taps: '+BASE,'URL:'+BASE,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Pay '+P(o).name+' on Evenly','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='evenly-pay-'+P(o).name.toLowerCase().replace(/\W+/g,'-')+'.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  toast('Open the downloaded file to add it to your calendar. Only you get this reminder.')}
+
 /* evening one-tap: after 6 pm, if you haven't logged anything today */
 const EVE='evenly-eve-skip';
 function eveningHTML(){if(new Date(now()).getHours()<18)return '';const td=dayKey(now());try{if(localStorage.getItem(EVE)===td)return ''}catch(e){}
@@ -1211,15 +1241,16 @@ function pairSheet(o,gid){
       h+=upi?'<a class="btn p w" style="margin-top:14px" href="'+esc(upi)+'" data-a="upi">Pay '+rs(rem)+' in your UPI app</a><p class="note">To <span class="mono">'+esc(f.upi)+'</span> <button class="btn s" data-a="copy" data-t="'+esc(f.upi)+'">Copy UPI ID</button></p>':'<p class="msg">'+esc(f.name)+' hasn’t added a UPI ID yet. Pay them directly, then mark it paid here.</p>';
       h+='<button class="btn d w" style="margin-top:10px" data-a="markpaid" data-o="'+o+'"'+(gid?' data-g="'+gid+'"':'')+'>I’ve paid '+rs(rem)+'</button>';
       h+='<label class="f">Not today? Pick a day</label><div class="seg">'+[['Fri','Friday'],['1st','Payday (1st)'],['3','In 3 days']].map(([k,l])=>'<button data-a="snooze" data-o="'+o+'" data-k="'+k+'">'+l+'</button>').join('')+'</div><p class="note">'+esc(f.name)+' sees only the day you pick, so they don’t need to ask. Evenly reminds you, not them.</p>';
+      const mp=S.snooze[me()+'>'+o];if(mp&&mp>now())h+='<div class="msg">You plan to pay by '+dateStr(mp)+'. <button class="btn s" data-a="planics" data-o="'+o+'" data-amt="'+rem+'" data-t="'+mp+'">Remind me on my phone</button></div>';
     }
   }else{
     if(x.pend)h+='<div class="msg">'+esc(f.name)+' says they paid '+rs(-x.pend)+'. Confirm it from your quick things once it shows in your bank.</div>';
     const sn=S.snooze[o+'>'+me()];
     if(sn&&sn>now())h+='<div class="msg">'+esc(f.name)+' plans to pay by '+new Date(sn).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+'.</div>';
     h+='<div class="tg"><span class="t"><b>Let Evenly ask for me</b><small>A private note to '+esc(f.name)+' only, on day 2 and day 5. Never in the group, never your words.</small></span><input type="checkbox" class="sw" data-a="auto" data-o="'+o+'"'+(autoOn(me(),o)?' checked':'')+' aria-label="Let Evenly ask for me"></div>';
-    const tone=S.tone[me()]||'casual',link=f.joined?'':'\nNo app needed: '+BASE+'?j='+G(gid||x.parts[0].gid).invite,txt=toneTxt(tone,f.name,rs(rem),P(me()).name,gn,link);
+    const tone=S.tone[me()]||'casual',link='\nYour share and a pay button: '+payLink(o,gid||x.parts[0].gid),txt=toneTxt(tone,f.name,rs(rem),P(me()).name,gn,link);
     h+='<label class="f">How Evenly sounds</label><div class="seg">'+Object.entries(TONES).map(([k,l])=>'<button data-a="tone" data-k="'+k+'" data-o="'+o+'"'+(gid?' data-g="'+gid+'"':'')+' class="'+(tone===k?'on':'')+'">'+l+'</button>').join('')+'</div><div class="msg">'+esc(txt)+'</div>';
-    h+='<div class="acts"><button class="btn d s" data-a="nudge" data-o="'+o+'" data-g="'+(gid||x.parts[0].gid)+'" data-amt="'+rem+'">Send one now via Evenly</button><a class="btn s" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Share on WhatsApp</a></div>';
+    h+='<div class="acts"><button class="btn d s" data-a="nudge" data-o="'+o+'" data-g="'+(gid||x.parts[0].gid)+'" data-amt="'+rem+'">Send one now via Evenly</button><a class="btn s" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Send privately on WhatsApp</a></div><p class="note">The WhatsApp note carries '+esc(f.name)+'’s own link: it opens straight to their share and a pay button, nothing to install. <button class="btn s" data-a="copy" data-t="'+esc(payLink(o,gid||x.parts[0].gid))+'">Copy their link</button></p>';
     h+='<details><summary>They paid me in cash</summary><p class="note">Records it as received and settled.</p><button class="btn s" data-a="cash" data-o="'+o+'"'+(gid?' data-g="'+gid+'"':'')+' style="margin-top:8px">Record '+rs(rem)+' received</button></details>';
   }
   open(h,pairSheet.keep);pairSheet.keep=false;
@@ -1322,8 +1353,19 @@ document.addEventListener('click',async ev=>{
     case 'wnext':if(W){if(W.i<wrapCards(W.d).length-1){W.i++;drawWrap()}else wrapClose()}break;
     case 'wprev':if(W&&W.i>0){W.i--;drawWrap()}break;
     case 'wshare':wrapShare();break;
-    case 'wwa':if(W)window.open('https://wa.me/?text='+encodeURIComponent(wrapText(W.d)),'_blank','noopener');break;
+    case 'wwa':if(W)goUrl('https://wa.me/?text='+encodeURIComponent(wrapText(W.d)));break;
     case 'ics':icsFile();break;
+    case 'remsend':{const x=people().find(p=>p.o===d.o);if(!x)break;goUrl('https://wa.me/?text='+encodeURIComponent(remText(x)));lsSet(remKey(x),'1');
+      const amt=Math.abs(x.net)-Math.abs(x.pend);notePair(d.o,'nudge',{tone:S.tone[me()]||'casual'},x.parts[0].gid).catch(()=>{});setTimeout(()=>{render();snack('Sent privately. '+P(d.o).name+' also sees it in Evenly.')},400);break}
+    case 'remskip':{const x=people().find(p=>p.o===d.o);if(x)lsSet(remKey(x),'skip');render();snack('Skipped. Evenly will draft the next one on day 5.');break}
+    case 'plink':{const t='Hi '+P(d.o).name+'! Here’s your own link for '+G(d.g).name+' on Evenly. It shows exactly what you owe and lets you pay by UPI. Nothing to install: '+payLink(d.o,d.g);goUrl('https://wa.me/?text='+encodeURIComponent(t));break}
+    case 'planics':planIcs(d.o,d.amt,d.t);break;
+    case 'tpass':tripPass(d.g);break;
+    case 'tpyes':case 'tpno':{lsSet('evenly-tp-'+ME+'-'+d.g,a);feedbackQuiet({screen:a==='tpyes'?'trippass:yes':'trippass:no',rating:a==='tpyes'?5:1,note:'group '+d.g+' · '+G(d.g).members.length+' people'});close();render();snack(a==='tpyes'?'Thanks! You’re on the list. Nothing was charged.':'Got it. Thanks for telling us.');break}
+    case 'ck':{const i=+d.k;CK=CK.includes(i)?CK.filter(x=>x!==i):[...CK,i];b.classList.toggle('on');break}
+    case 'cksend':{const nt=(document.getElementById('ckn')?.value||'').trim();if(!CK.length&&!nt){toast('Tap one, or write a line.');break}
+      try{await api.feedback({rating:null,screen:'checkin:day3',note:(CK.map(i=>CKO[i]).join('; ')+(nt?' | '+nt:'')).slice(0,2000),name:(P(me()).name||'').slice(0,60)});lsSet('evenly-ck-'+ME,'1');CK=[];render();snack('Thanks! That really helps.')}catch(e){toast('Couldn’t send that: '+(e.message||'network problem')+'. Try again.')}break}
+    case 'cklater':lsSet('evenly-ck-later-'+ME,String(now()+DAY));render();break;
     case 'eveskip':try{localStorage.setItem(EVE,dayKey(now()))}catch(e){}render();break;
     case 'eveadd':{const e=S.expenses.find(x=>x.id===d.id);if(!e)break;addSheet(e.gid);Object.assign(F,{desc:e.desc,amount:String(e.amount/100),cat:e.cat,catSet:true});
       const prev=Object.keys(e.shares).filter(k=>G(e.gid).members.includes(k));if(prev.length)F.sel=Object.fromEntries(G(e.gid).members.map(m=>[m,prev.includes(m)]));drawAdd(false);break}
@@ -1426,8 +1468,8 @@ async function joinFlow(inv){
   let pv;try{pv=await api.preview(inv)}catch(e){pv=null}
   if(!pv){gate('<h1>evenly</h1><div class="slip round"><h3>That invite link doesn’t work</h3><p class="note">Ask your friend to send the link again from Evenly.</p><a class="btn d s" href="'+esc(BASE)+'">Open Evenly</a></div>');return false}
   if(pv.already){await api.join(inv,null,null);history.replaceState(null,'',BASE);return pv.id}
-  return new Promise(res=>{let pick=null;
-    const draw=()=>gate('<div class="brand big">'+LOGO+'<h1>evenly</h1></div><div class="slip"><div class="k">You’re invited</div><div class="ghero" style="margin:6px 0 0;padding:0">'+gtile({id:pv.id,name:pv.name},52)+'<h3 style="margin:0">Join '+esc(pv.name)+'</h3></div><p class="note">Split costs and settle by UPI. Each person sees only their own amounts. Nothing to install.</p>'+
+  return new Promise(res=>{let pick=LINK_M&&pv.open.some(o=>o.id===LINK_M)?LINK_M:null;const made=pick?pv.open.find(o=>o.id===pick).name:null;
+    const draw=()=>gate('<div class="brand big">'+LOGO+'<h1>evenly</h1></div><div class="slip"><div class="k">You’re invited</div><div class="ghero" style="margin:6px 0 0;padding:0">'+gtile({id:pv.id,name:pv.name},52)+'<h3 style="margin:0">Join '+esc(pv.name)+'</h3></div><p class="note">'+(made?'This link was made for <b>'+esc(made)+'</b>. Tap Join to see your share and pay in two taps.':'Split costs and settle by UPI. Each person sees only their own amounts. Nothing to install.')+'</p>'+
       (pv.open.length?'<label class="f">Which one is you?</label><div class="pick">'+pv.open.map(o=>'<button data-a="jp" data-k="'+esc(o.id)+'" class="'+(pick===o.id?'on':'')+'"><span class="av" style="background:'+PAL[hsh('m'+o.id)%8][0]+';color:'+PAL[hsh('m'+o.id)%8][1]+'">'+esc(ini(o.name))+'</span>'+esc(o.name)+'</button>').join('')+'<button data-a="jp" data-k="new" class="'+(pick==='new'?'on':'')+'"><span class="av ghost">+</span>I’m someone else</button></div>':'')+
       (!pv.open.length||pick==='new'?'<label class="f" for="jn">Your name</label><input class="i" id="jn" maxlength="24" autocomplete="given-name">':'')+
       '<div class="err" id="jerr"></div><button class="btn p w" data-a="jgo">Join '+esc(pv.name)+'</button></div>');
@@ -1463,7 +1505,8 @@ async function boot(){
     if(inv){goto=await joinFlow(inv);if(goto===false)return}
     await load();
     let fresh=false;if(!goto&&!S.groups.length){goto=await welcome();fresh=true;await load()}
-    ready=true;view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);runDue().catch(()=>{});
+    ready=true;view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);
+    if(inv&&LINK_TO&&MROW[LINK_TO]&&MROW[LINK_TO].pid!==me()&&pair(MROW[LINK_TO].gid,me(),MROW[LINK_TO].pid).net)pairSheet(MROW[LINK_TO].pid,MROW[LINK_TO].gid);runDue().catch(()=>{});
     try{if(fresh)localStorage.setItem('evenly-onb','1');else if(!localStorage.getItem('evenly-onb')&&!inv)onboard()}catch(e){}
   }catch(e){gate('<h1>evenly</h1><div class="slip round"><h3>Couldn’t connect</h3><p class="note">'+esc(e.message||'Check your internet and try again.')+'</p><button class="btn d s" onclick="location.reload()">Try again</button></div>')}
 }
