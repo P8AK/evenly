@@ -46,3 +46,18 @@ Why: testers said v2 still didn't feel more "mine" than Splitwise. v picked conc
 - **9 pm nudge**: downloads a daily calendar reminder (.ics). Real push notifications need a server; this needs none.
 - **Wrapped**: 5 story cards per group (things, top category, the big one, busiest day, all together + SQUARE) and per month (Home promo in the first week of a month, or You tab). Share as a 1080×1920 image or WhatsApp text. Totals only; nobody's debts.
 - Tests: tests/e2e_v3.py (plus e2e_v2.py and e2e_mock.py) all pass with no page errors.
+
+## 2026-12-16 · v4: closing the gaps against the brief
+Why: checking the submission against the brief showed that "Let Evenly ask for me" notes only appeared inside the app, so a friend who never opened Evenly never saw them, and the payer was back to chasing. v picked four gap-closers.
+- **Reminders that reach friends outside the app:** on day 2 and day 5, Evenly drafts a private note in the payer's chosen tone. It waits as a quick thing on Home: one tap sends it on WhatsApp, only to that friend, with their own pay link. Sent or skipped once per stage, and also recorded in the app. Nothing goes to the group.
+- **Personal pay links:** every friend gets their own link (`?j=<invite>&to=<payer>&m=<friend>`). It knows who they are ("This link was made for Priya"), joins in one tap and opens straight to "You owe Aarav ₹1,200" with the pay button. The invite sheet can send each friend who hasn't joined their own link. A friend who picks a "plan to pay by" day can put it in their own phone calendar, so only they get reminded.
+- **Trip pass fake door (willingness-to-pay test):** groups with 3+ people and 2+ expenses see "Evenly Trip Pass · ₹99". Views and answers are logged to `feedback` (`trippass:view`, `trippass:yes`, `trippass:no`). The sheet says plainly that it isn't live and nothing is charged.
+- **Day-3 check-in:** 3 days after a person's first group, Home asks the brief's question, "what changed in how you handle money?", with tap answers and a note. Saved to `feedback` as `checkin:day3`.
+- **Bug found and fixed:** the app's own `open()` (the bottom sheet) shadowed `window.open`, so "Share on WhatsApp" in Wrapped silently opened an empty sheet. Links now open through a small helper.
+- Tests: `tests/e2e_v4.py` (17 checks, all pass). `e2e_mock.py` and `e2e_v3.py` pass. `e2e_v2.py` times out waiting for the bill image in this environment, both before and after this change.
+
+Reading the results (Supabase SQL editor):
+```sql
+select screen, count(*), count(distinct user_id) people from feedback where screen like 'trippass:%' group by screen;
+select created_at at time zone 'Asia/Kolkata' at, name, note from feedback where screen = 'checkin:day3' order by created_at desc;
+```
