@@ -17,6 +17,7 @@ with sync_playwright() as p:
     # bill photo flow
     pg.click('.tabs .add'); pg.wait_for_timeout(300); pg.fill('#fa','3200'); pg.press('#fa','Tab'); pg.fill('#fd','Toit Brewpub')
     pg.set_input_files('#fphoto','tests/sample-bill.jpg'); pg.wait_for_timeout(900)
+    pg.click('.billrow [data-a=smode][data-k=items]'); pg.wait_for_timeout(300)  # v5: with AI off a photo starts as an even split
     T('mode items?', pg.locator('[data-a=smode][data-k=items].on').count(), 'board', pg.locator('#board img').count(), 'cat on:', pg.inner_text('.chipz.cats button.on'))
     box=pg.locator('#board img').bounding_box()
     for i,(y,price,name) in enumerate([(0.215,'840','Pepperoni pizza'),(0.293,'960','Chicken biryani'),(0.37,'880','Pints')]):

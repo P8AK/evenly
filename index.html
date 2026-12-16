@@ -182,6 +182,7 @@ ul.l{padding-left:18px;margin:6px 0;font-size:14px}ul.l li{margin:4px 0}
 @media(min-width:420px){.seg.wrap{flex-wrap:nowrap}.seg.wrap button{min-width:0}}
 .pad{border:1.5px solid var(--ink);border-radius:14px;padding:10px;margin-top:10px}
 .pad b{display:block;font-size:14px;margin-bottom:8px}
+.rev{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:3px 3px 0 var(--ink)}.rev b{display:block;font-size:15px}.rev .big{font-size:20px;font-weight:700;margin:6px 0 4px}.rev small{display:block;color:var(--mute);font-size:13px;line-height:1.4}.rev .linkb{display:inline;padding:0;margin:0;font-size:13px}
 .say{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
 .say b{font-weight:600}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -646,7 +647,7 @@ function shares(amt){const ids=ins();if(!ids.length)return {ok:false,s:{},msg:'T
   if(F.mode==='pct'){const v={};let t=0;ids.forEach(i=>{v[i]=parseFloat(F.val[i]||0)||0;t+=v[i]});t=Math.round(t*100)/100;
     if(Math.abs(t-100)>0.05)return {ok:false,s:Object.fromEntries(ids.map(i=>[i,Math.round(amt*v[i]/100)])),msg:t<100?fmtN(100-t)+'% left to assign':fmtN(t-100)+'% too much'};return {ok:true,s:roundSplit(amt,v,F.paidBy)}}
   if(F.mode==='shares'){const v={};ids.forEach(i=>v[i]=parseFloat(F.val[i]??1)||0);if(!ids.some(i=>v[i]>0))return {ok:false,s:{},msg:'Give someone at least one share.'};return {ok:true,s:roundSplit(amt,v,F.paidBy)}}
-  if(F.mode==='items'){if(!F.items.length)return {ok:false,s:{},msg:F.photo||F.receiptUrl?'Tap an item on the bill to pin it.':AI_ON?'Scan the bill or add its items.':'Add the bill’s items.'};const {raw,sub}=itemsRaw();if(!sub)return {ok:false,s:{},sub,msg:'Add a price for each item.'};if(amt<sub)return {ok:false,s:{},sub,msg:'The items add up to '+rs(sub)+', more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy),sub}}
+  if(F.mode==='items'){if(F.scanning)return {ok:false,s:{},msg:'Reading the bill…'};if(!F.items.length)return {ok:false,s:{},msg:F.photo||F.receiptUrl?'Tap an item on the bill to pin it.':AI_ON?'Scan the bill or add its items.':'Add the bill’s items.'};const {raw,sub}=itemsRaw();if(!sub)return {ok:false,s:{},sub,msg:'Add a price for each item.'};if(amt<sub&&!F.aiItems)return {ok:false,s:{},sub,msg:'The items add up to '+rs(sub)+', more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy),sub}}
   const raw=F.mode==='except'?exceptRaw(amt):Object.fromEntries(ids.map(i=>[i,1]));
   if(!raw)return {ok:false,s:{},msg:'Those amounts are more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy)}}
 function adjLabel(m){const x=F.adj[m];if(!x||x.k==='eq')return '';return x.k==='only'?'only '+rs(x.v):x.k==='extra'?'+'+rs(x.v)+' extra':'double share'}
@@ -674,6 +675,15 @@ function itemPicture(it,ids){let h='';
       ids.map(i=>'<div class="scp">'+cav(i)+'<span class="t">'+esc(nm(i))+'<small>'+SCOOP[Math.min(5,it.w[i]||0)]+'</small></span><button data-a="its" data-id="'+it.id+'" data-m="'+i+'" data-d="-1" aria-label="One scoop less for '+esc(nm(i))+'">−</button><span class="n">'+(it.w[i]||0)+'</span><button data-a="its" data-id="'+it.id+'" data-m="'+i+'" data-d="1" aria-label="One scoop more for '+esc(nm(i))+'">+</button></div>').join('')}
   else h+='<div class="lvls">'+ids.map(i=>{const l=it.w[i]||0;return '<button class="l'+l+'" data-a="itw" data-id="'+it.id+'" data-m="'+i+'" aria-label="'+esc(nm(i))+' had '+LV[l]+'">'+cav(i)+esc(nm(i))+'<span>'+LV[l]+'</span></button>'}).join('')+'</div><p class="note">Tap to cycle: none, a bite, half, most. A bite costs a quarter of “most”.</p>';
   return h+'<button class="linkb" data-a="itdel" data-id="'+it.id+'">Remove this item</button>'}
+function reviewHTML(ids,amt,sh){
+  if(F.scanning)return '<div class="rev" id="rev" aria-live="polite"><b><span class="spin"></span> Reading your bill…</b><small>Evenly lists the items and splits it evenly. You check it, then change anything that wasn’t even.</small></div>';
+  if(!F.aiItems||!F.items.length)return '';
+  const claimed=F.items.filter(it=>itemRaw(it,ids)).length,n=ids.length,each=sh.ok&&n?ids.map(i=>sh.s[i]||0):[],lo=each.length?Math.min(...each):0,hi=each.length?Math.max(...each):0;
+  let h='<div class="rev" id="rev" aria-live="polite"><b>Read '+F.items.length+' item'+(F.items.length>1?'s':'')+(F.place?' from '+esc(F.place):'')+' · '+rs(amt)+'</b>';
+  if(!sh.ok)h+='<small class="bad">'+esc(sh.msg||'Check the total above.')+'</small>';
+  else if(!claimed)h+='<p class="big">Split evenly: '+rs(lo)+' each for '+n+'</p><small>'+(lo===hi?'':'Rounded to whole rupees; the payer covers the odd paise. ')+'Looks right? Save it. If someone didn’t have something, tap that item below and pick who had it. Tax and service follow what each person had.</small>';
+  else h+='<p class="big">Split by who had what</p><small>'+claimed+' item'+(claimed>1?'s':'')+' set to only some people. Everything else is shared by everyone. <button class="linkb" data-a="reveven">Back to even</button></small>';
+  return h+'</div>'}
 function splitUI(g,amt,sh){const ids=ins();
   let h='<label class="f">How to split</label><div class="seg wrap" role="group" aria-label="How to split">'+[['equal','Equally'],['except','Equal, except'],['items','By items'],['num','Numbers']].map(([k,l])=>{const on=k==='num'?NUM.includes(F.mode):F.mode===k;return '<button data-a="smode" data-k="'+k+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'">'+l+'</button>'}).join('')+'</div>';
   if(F.mode==='except'){
@@ -681,11 +691,12 @@ function splitUI(g,amt,sh){const ids=ins();
       (x.k==='only'||x.k==='extra'?'<div class="amtin" style="margin-top:8px"><span style="font-size:22px">₹</span><input id="fadj" inputmode="decimal" style="font-size:26px" placeholder="'+(x.k==='only'?'their whole share':'cost of their extra')+'" value="'+(x.v?x.v/100:'')+'" aria-label="Amount for '+esc(nm(F.adjSel))+'"></div>':'')+'</div>'}
     h+='<div class="say" aria-live="polite">'+(ids.some(i=>adjLabel(i))?esc(howText())+'. Everyone else splits the rest.':'Tap anyone above who was different: only had a coke, had extra drinks, or not in at all.')+'</div>'}
   if(F.mode==='items'){
-    h+=boardHTML(ids);
-    h+='<div class="tools">'+(AI_ON?'<label class="btn s d">Scan bill photo<input type="file" accept="image/*" id="fbill" hidden></label>':'')+''+(F.photo||F.receiptUrl?'':'<button class="btn s" data-a="samplebill">Try a sample bill</button>')+'</div><p class="note" id="billmsg">'+esc(F.billMsg||(AI_ON?'Evenly reads the items for you. Check them before saving.':'Add each item from the bill below, then tap who had it.'))+'</p>';
-    let pk=0;h+=F.items.map(it=>{const sm=itemSummary(it,ids),op=F.itOpen===it.id,pnum=it.pin?++pk:0;return '<div class="itm'+(op?' open':'')+'"><button class="ln" data-a="itopen" data-id="'+it.id+'" aria-expanded="'+op+'">'+(pnum?'<span class="pin st">'+pnum+'</span>':'')+'<span class="t"><div>'+esc(it.name)+(it.qty>1?' × '+it.qty:'')+'</div><small'+(sm?'':' class="un"')+'>'+(sm||'Shared by everyone · tap to claim')+'</small></span><span class="fig">'+rs(it.price)+'</span></button>'+(op?(it.pin||!it.price?'<div class="addit" style="margin-top:4px"><input data-a="itname" data-id="'+it.id+'" value="'+esc(it.name)+'" aria-label="Item name" maxlength="40"><input class="p" data-a="itprice" data-id="'+it.id+'" inputmode="decimal" value="'+(it.price?it.price/100:'')+'" placeholder="₹ price" aria-label="Item price"></div>':'')+itemPicture(it,ids):'')+'</div>'}).join('');
+    h+=reviewHTML(ids,amt,sh)+boardHTML(ids);
+    if(F.scanning)return h;
+    h+=(F.aiItems?'':'<div class="tools">'+(AI_ON&&!F.photo?'<label class="btn s d">Scan bill photo<input type="file" accept="image/*" id="fbill" hidden></label>':'')+''+(F.photo||F.receiptUrl?'':'<button class="btn s" data-a="samplebill">Try a sample bill</button>')+'</div>')+'<p class="note" id="billmsg">'+esc(F.billMsg||(F.aiItems?'':AI_ON?'Evenly reads the items for you. Check them before saving.':'Add each item from the bill below, then tap who had it.'))+'</p>';
+    let pk=0;h+=F.items.map(it=>{const sm=itemSummary(it,ids),op=F.itOpen===it.id,pnum=it.pin?++pk:0;return '<div class="itm'+(op?' open':'')+'"><button class="ln" data-a="itopen" data-id="'+it.id+'" aria-expanded="'+op+'">'+(pnum?'<span class="pin st">'+pnum+'</span>':'')+'<span class="t"><div>'+esc(it.name)+(it.qty>1?' × '+it.qty:'')+'</div><small'+(sm?'':' class="un"')+'>'+(sm||'Everyone · tap if only some had it')+'</small></span><span class="fig">'+rs(it.price)+'</span></button>'+(op?(it.pin||!it.price?'<div class="addit" style="margin-top:4px"><input data-a="itname" data-id="'+it.id+'" value="'+esc(it.name)+'" aria-label="Item name" maxlength="40"><input class="p" data-a="itprice" data-id="'+it.id+'" inputmode="decimal" value="'+(it.price?it.price/100:'')+'" placeholder="₹ price" aria-label="Item price"></div>':'')+itemPicture(it,ids):'')+'</div>'}).join('');
     h+='<div class="addit"><input id="fin" placeholder="Item, e.g. Pints x3" aria-label="Item name"><input class="p" id="fip" inputmode="decimal" placeholder="₹" aria-label="Item price"><button class="btn s" data-a="itadd">Add</button></div>';
-    if(F.items.length){const sub=F.items.reduce((a,b)=>a+b.price,0);h+='<p class="note">Items '+rs(sub)+(amt>sub?' · GST, service and the rest '+rs(amt-sub)+', shared in proportion to what each person had':'')+'</p>'}}
+    if(F.items.length){const sub=F.items.reduce((a,b)=>a+b.price,0);h+='<p class="note">Items '+rs(sub)+(amt>sub?' · GST, service and the rest '+rs(amt-sub)+', shared in proportion to what each person had':amt<sub?' · discount '+rs(sub-amt)+', shared in proportion to what each person had':'')+'</p>'}}
   if(NUM.includes(F.mode)){
     h+='<div class="seg" style="margin-top:10px" role="group" aria-label="Numbers">'+[['exact','Exact ₹'],['pct','Percent'],['shares','Shares']].map(([k,l])=>'<button data-a="nmode" data-k="'+k+'" class="'+(F.mode===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
       ids.map(m=>'<div class="who"><span class="t">'+esc(nm(m))+'</span><input class="n" data-a="val" data-m="'+m+'" inputmode="decimal" value="'+esc(F.val[m]??'')+'" placeholder="'+(F.mode==='exact'?'₹':F.mode==='pct'?'%':'1')+'" aria-label="'+esc(nm(m))+' '+F.mode+'"><span class="sh">'+(sh.ok&&sh.s[m]?rs(sh.s[m]):F.mode==='pct'?'%':'')+'</span></div>').join('')}
@@ -694,14 +705,20 @@ function splitUI(g,amt,sh){const ids=ins();
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
   const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',.82).split(',')[1]}finally{URL.revokeObjectURL(url)}}
-async function scanBill(file){const msg=t=>{F.billMsg=t;const el=document.getElementById('billmsg');if(el)el.textContent=t};
-  msg('Reading the bill…');
-  try{const image=await shrink(file);const r=await api.ai({kind:'bill',image,mediaType:'image/jpeg'});
+async function scanBill(file){try{return await scanB64(await shrink(file))}catch(e){F.billMsg='Couldn’t open that photo. Try another one.';drawAdd()}}
+/* v5: snap the bill, Evenly reads the items and starts with an even split for review */
+async function scanB64(image){const tok=F.scanTok=uid();const msg=t=>{F.billMsg=t;const el=document.getElementById('billmsg');if(el)el.textContent=t};
+  const fail=t=>{if(F.scanTok!==tok)return;F.scanning=false;syncForm();if(!F.items.length){F.mode='equal';F.aiItems=false}F.billMsg=t;drawAdd();
+    setTimeout(()=>{const a=document.getElementById('fa');if(a&&!a.value)a.focus()},120)};
+  F.scanning=true;msg('Reading the bill…');
+  try{const r=await api.ai({kind:'bill',image,mediaType:'image/jpeg'});if(F.scanTok!==tok)return;
     if(!r||r.error)throw new Error(r&&r.error||'no');
     const its=(Array.isArray(r.items)?r.items:[]).filter(x=>x&&x.price>0).slice(0,30).map(x=>mkItem(x.name,x.price*100,x.qty));
-    if(!its.length){msg('Couldn’t find items on that photo. Try a sharper photo, or add them by hand.');return}
-    syncForm();F.items=its;F.itOpen=null;if(r.total>0)F.amount=String(r.total);if(!F.desc&&r.place)F.desc=String(r.place).slice(0,60);F.billMsg='Read '+its.length+' items. Check them, then tap an item to claim it.';drawAdd()}
-  catch(e){msg('Couldn’t read that photo right now. Add the items by hand, or try again.')}}
+    if(!its.length){fail('Couldn’t find items on that photo. Type the total above and it’s split evenly, or try a sharper photo.');return}
+    syncForm();F.scanning=false;F.items=its;F.itOpen=null;F.mode='items';F.aiItems=true;F.place=r.place?String(r.place).slice(0,60):'';
+    const sub=its.reduce((a,b)=>a+b.price,0)/100;F.amount=String(r.total>0?Math.round(r.total*100)/100:sub);if(!F.desc&&F.place){F.desc=F.place;if(!F.catSet)F.cat=guessCat(F.desc)}
+    F.billMsg='';drawAdd();setTimeout(()=>document.getElementById('rev')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+  catch(e){fail('Couldn’t read the bill right now. Type the total above and it’s split evenly. You can still add items by hand.')}}
 /* AI parse with offline fallback */
 let sample=null;
 async function aiFill(){
@@ -1034,10 +1051,11 @@ function groupSettings(gid){const g=G(gid),arch=archived().includes(gid),rec=(S.
 async function takePhoto(file){if(!file)return;const sh=sheet.querySelector('#billst');if(sh)sh.innerHTML='<span class="spin"></span> Preparing photo…';
   try{const b64=await shrink(file),bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     const blob=new Blob([u8],{type:'image/jpeg'});syncForm();if(F.photo&&F.photo.url)URL.revokeObjectURL(F.photo.url);F.photo={blob,url:URL.createObjectURL(blob)};F.receipt=null;
-    F.mode='items';F.adjSel=null;F.billMsg='Tap each item on the bill to pin it, add its price, then tap who had it. Anything nobody claims is shared by everyone.';drawAdd();
-    setTimeout(()=>document.getElementById('board')?.scrollIntoView({behavior:'smooth',block:'center'}),80)}
+    F.adjSel=null;F.itOpen=null;
+    if(AI_ON){F.mode='items';F.aiItems=false;F.scanning=true;F.billMsg='';drawAdd();setTimeout(()=>document.getElementById('rev')?.scrollIntoView({behavior:'smooth',block:'center'}),80);scanB64(b64)}
+    else{if(!F.items.length)F.mode='equal';F.billMsg='';drawAdd();setTimeout(()=>{const a=document.getElementById('fa');if(a&&!a.value)a.focus()},120)}}
   catch(e){toast('Couldn’t open that photo. Try another one.')}}
-function boardHTML(ids){const src=F.photo?F.photo.url:F.receiptUrl;if(!src)return '';
+function boardHTML(ids){const src=F.photo?F.photo.url:F.receiptUrl;if(!src||F.aiItems||F.scanning)return '';
   let pn=0;return '<div class="board" id="board"><img src="'+esc(src)+'" alt="Your bill. Tap an item to pin it." data-a="pinat" draggable="false">'+F.items.map((it)=>{if(!it.pin)return '';const i=pn++;const own=new Set();const r=itemRaw(it,ids);if(r)Object.keys(r).forEach(k=>own.add(k));const one=own.size===1?[...own][0]:null;
     return '<button class="pin'+(F.itOpen===it.id?' on':'')+'" data-a="itopen" data-id="'+it.id+'" style="left:'+(it.pin.x*100)+'%;top:'+(it.pin.y*100)+'%;'+(one?'background:'+pcol(one):'')+'" aria-label="Pin '+(i+1)+', '+esc(it.name)+'">'+(i+1)+'</button>'}).join('')+'<span class="scan" aria-hidden="true"></span></div>'}
 
@@ -1272,8 +1290,8 @@ function drawAdd(keep=true){
   h+='<div class="amtin"><span>₹</span><input id="fa" inputmode="decimal" placeholder="0" value="'+esc(F.amount)+'" aria-label="Amount in rupees"></div>';
   h+='<input class="i" id="fd" value="'+esc(F.desc)+'" placeholder="What was it? (optional)" style="margin-top:12px" aria-label="What was it">';
   h+='<div class="chipz cats" role="group" aria-label="Category">'+Object.keys(CATS).map(k=>'<button data-a="fcat" data-k="'+k+'" class="'+(F.cat===k?'on':'')+'" aria-pressed="'+(F.cat===k)+'">'+catIc(k,22)+CATS[k].l+'</button>').join('')+'</div>';
-  h+=(F.photo||F.receiptUrl)?'<div class="billrow has"><img src="'+esc(F.photo?F.photo.url:F.receiptUrl)+'" alt=""><span class="t"><b>Bill photo added</b><small>'+(F.mode==='items'?'Pin items on it below':'Saved with the expense')+'</small></span>'+(F.mode!=='items'?'<button class="btn s" data-a="smode" data-k="items">Pin items</button>':'')+'<button class="linkb" data-a="rmphoto">Remove</button></div>'
-    :'<label class="billrow">'+CAM+'<span class="t"><b>Add the bill photo</b><small>Snap it, then pin who had what</small></span><input type="file" accept="image/*" capture="environment" id="fphoto" hidden></label>';
+  h+=(F.photo||F.receiptUrl)?'<div class="billrow has"><img src="'+esc(F.photo?F.photo.url:F.receiptUrl)+'" alt=""><span class="t"><b>Bill photo added</b><small>'+(F.scanning?'Reading the items…':F.aiItems?'Items read for you. Check them below':F.mode==='items'?'Pin items on it below':'Saved with the expense')+'</small></span>'+(F.mode!=='items'&&!F.scanning?'<button class="btn s" data-a="smode" data-k="items">Split by items</button>':'')+'<button class="linkb" data-a="rmphoto">Remove</button></div>'+(F.billMsg&&F.mode!=='items'?'<div class="hint" id="billmsg">'+esc(F.billMsg)+'</div>':'')
+    :'<label class="billrow">'+CAM+'<span class="t"><b>Add the bill photo</b><small>'+(AI_ON?'Evenly reads the items and splits it evenly. Change anything after':'Saved with the expense')+'</small></span><input type="file" accept="image/*" capture="environment" id="fphoto" hidden></label>';
   if(!F.editId)h+='<label class="f">Group</label><div class="chipz">'+S.groups.filter(x=>x.members.includes(me())).map(x=>'<button data-a="pickg" data-k="'+x.id+'" class="'+(x.id===F.gid?'on':'')+'">'+esc(x.name)+'</button>').join('')+'</div>';
   h+='<label class="f">'+(F.mode==='except'?'Who was different? Tap them':'Who was in? Tap to change')+'</label><div class="faces">'+g.members.map(m=>'<button class="face'+(F.sel[m]?' on':'')+'" data-a="face" data-m="'+m+'" aria-pressed="'+!!F.sel[m]+'"><span class="av'+(P(m).joined?'':' ghost')+'">'+ini(P(m).name)+'</span><small>'+esc(nm(m))+'</small><em>'+(sh.ok&&sh.s[m]?rs(sh.s[m]):'')+'</em>'+(F.mode==='except'&&adjLabel(m)?'<i class="adj">'+esc(adjLabel(m))+'</i>':'')+'</button>').join('')+'</div>';
   if(F.want&&F.want!==cnt)h+='<div class="hint">You said split '+F.want+' ways, and '+cnt+' '+(cnt===1?'person is':'people are')+' picked.'+(F.want>cnt?' Add the other '+(F.want-cnt)+' to '+esc(g.name)+'? They don’t need an account.<input class="i" id="fx" placeholder="Names, separated by commas" style="margin-top:8px"><button class="btn s" data-a="addppl" style="margin-top:8px">Add to group</button>':' Untap anyone who wasn’t there.')+'</div>';
@@ -1342,7 +1360,7 @@ document.addEventListener('click',async ev=>{
     case 'editexp':editExpense(d.id);break;
     case 'fcat':syncForm();F.cat=d.k;F.catSet=true;drawAdd();break;
     case 'frep':syncForm();F.rep=d.k;drawAdd();break;
-    case 'rmphoto':syncForm();if(F.photo)URL.revokeObjectURL(F.photo.url);F.photo=null;F.receipt=null;F.receiptUrl=null;F.items.forEach(it=>delete it.pin);drawAdd();break;
+    case 'rmphoto':syncForm();F.billMsg='';if(F.photo)URL.revokeObjectURL(F.photo.url);F.photo=null;F.scanning=false;F.scanTok=null;F.aiItems=false;F.receipt=null;F.receiptUrl=null;F.items.forEach(it=>delete it.pin);drawAdd();break;
     case 'pinat':{const r=b.getBoundingClientRect(),x=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height));syncForm();
       const n=F.items.filter(it=>it.pin).length;if(n>=60)break;const it=mkItem('Item '+(n+1),0,1);it.pin={x,y};F.items.push(it);F.itOpen=it.id;drawAdd();
       setTimeout(()=>{const pi=sheet.querySelector('[data-a=itprice][data-id="'+it.id+'"]');if(pi){pi.focus();pi.scrollIntoView({block:'center',behavior:'smooth'})}},40);break}
@@ -1398,6 +1416,7 @@ document.addEventListener('click',async ev=>{
       const x=F.adj[m]||(F.adj[m]={k:'eq',v:0});if(x.k!==d.k)x.v=0;x.k=d.k;drawAdd();setTimeout(()=>document.getElementById('fadj')?.focus(),30);break}
     case 'samplebill':{syncForm();F.items=[mkItem('Pepperoni pizza',84000,1),mkItem('Chicken biryani, 1 kg',96000,1),mkItem('Pints',88000,4),mkItem('Chilli chicken',36000,1),mkItem('Veg momos',24000,1)];
       F.amount='3600';if(!F.desc)F.desc='Toit, Indiranagar';F.itOpen=F.items[0].id;F.billMsg='Sample bill: ₹3,280 of items plus ₹320 GST and service. Tap an item to claim it.';drawAdd();break}
+    case 'reveven':syncForm();F.items.forEach(it=>setKind(it,it.kind));F.itOpen=null;drawAdd();break;
     case 'itopen':syncForm();F.itOpen=F.itOpen===d.id?null:d.id;drawAdd();break;
     case 'itkind':{syncForm();const it=F.items.find(x=>x.id===d.id);if(it&&it.kind!==d.k)setKind(it,d.k);drawAdd();break}
     case 'brush':F.brush=d.m;syncForm();drawAdd();break;
