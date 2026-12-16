@@ -182,7 +182,7 @@ ul.l{padding-left:18px;margin:6px 0;font-size:14px}ul.l li{margin:4px 0}
 @media(min-width:420px){.seg.wrap{flex-wrap:nowrap}.seg.wrap button{min-width:0}}
 .pad{border:1.5px solid var(--ink);border-radius:14px;padding:10px;margin-top:10px}
 .pad b{display:block;font-size:14px;margin-bottom:8px}
-.rev{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:3px 3px 0 var(--ink)}.rev b{display:block;font-size:15px}.rev .big{font-size:20px;font-weight:700;margin:6px 0 4px}.rev small{display:block;color:var(--mute);font-size:13px;line-height:1.4}.rev .linkb{display:inline;padding:0;margin:0;font-size:13px}
+.rev{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:3px 3px 0 var(--ink)}.rev b{display:block;font-size:15px}.rev .rvh{font-size:20px;font-weight:700;line-height:1.25;margin:6px 0 4px;white-space:normal;letter-spacing:normal;color:var(--ink)}.rev small{display:block;color:var(--mute);font-size:13px;line-height:1.4}.rev .linkb{display:inline;padding:0;margin:0;font-size:13px;min-height:0;line-height:inherit;vertical-align:baseline}
 .say{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
 .say b{font-weight:600}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -681,8 +681,8 @@ function reviewHTML(ids,amt,sh){
   const claimed=F.items.filter(it=>itemRaw(it,ids)).length,n=ids.length,each=sh.ok&&n?ids.map(i=>sh.s[i]||0):[],lo=each.length?Math.min(...each):0,hi=each.length?Math.max(...each):0;
   let h='<div class="rev" id="rev" aria-live="polite"><b>Read '+F.items.length+' item'+(F.items.length>1?'s':'')+(F.place?' from '+esc(F.place):'')+' · '+rs(amt)+'</b>';
   if(!sh.ok)h+='<small class="bad">'+esc(sh.msg||'Check the total above.')+'</small>';
-  else if(!claimed)h+='<p class="big">Split evenly: '+rs(lo)+' each for '+n+'</p><small>'+(lo===hi?'':'Rounded to whole rupees; the payer covers the odd paise. ')+'Looks right? Save it. If someone didn’t have something, tap that item below and pick who had it. Tax and service follow what each person had.</small>';
-  else h+='<p class="big">Split by who had what</p><small>'+claimed+' item'+(claimed>1?'s':'')+' set to only some people. Everything else is shared by everyone. <button class="linkb" data-a="reveven">Back to even</button></small>';
+  else if(!claimed)h+='<p class="rvh">Split evenly between '+n+': '+(lo===hi?rs(lo):'about '+rs(Math.round(amt/n/100)*100))+' each</p><small>Looks right? Save it. If someone didn’t have something, tap that item below and pick who had it. Tax and service follow what each person had.</small>';
+  else h+='<p class="rvh">Split by who had what</p><small>'+claimed+' item'+(claimed>1?'s':'')+' set to only some people. Everything else is shared by everyone. <button class="linkb" data-a="reveven">Back to even</button></small>';
   return h+'</div>'}
 function splitUI(g,amt,sh){const ids=ins();
   let h='<label class="f">How to split</label><div class="seg wrap" role="group" aria-label="How to split">'+[['equal','Equally'],['except','Equal, except'],['items','By items'],['num','Numbers']].map(([k,l])=>{const on=k==='num'?NUM.includes(F.mode):F.mode===k;return '<button data-a="smode" data-k="'+k+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'">'+l+'</button>'}).join('')+'</div>';

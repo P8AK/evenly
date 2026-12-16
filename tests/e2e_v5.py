@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     ok('Read 7 items from Punjabi Flavours' in s,'review lists 7 items from the bill')
     ok(pg.input_value('#fa')=='1417.5','total filled from the bill (₹1,417.50 with GST)')
     ok(pg.input_value('#fd')=='Punjabi Flavours','description filled with the restaurant')
-    ok('Split evenly' in s and 'each for 3' in s,'starts as an even split for 3')
+    ok('Split evenly' in s and 'Split evenly between 3' in s,'starts as an even split for 3')
     ok(pg.locator('.itm').count()==7 and 'Everyone · tap if only some had it' in s,'items listed, each shared by everyone')
     faces=pg.inner_text('.faces'); T('  faces:',faces.replace('\n',' '))
     amts=sorted(int(x.replace(',','')) for x in re.findall(r'₹([\d,]+)',faces)); ok(sum(amts)>=1417 and max(amts)-min(amts)<=1,'each face shows an even share '+str(amts))
