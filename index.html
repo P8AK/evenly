@@ -507,7 +507,7 @@ function supaApi(sb){
     answer:(id,yes)=>sb.rpc('answer_settlement',{p_id:id,p_ok:yes}).then(ok),
     note:row=>sb.from('notes').insert(row).then(ok),
     updateMe:async(name,upi)=>{const r=await sb.from('members').update({name,upi:upi||null}).eq('user_id',ME);ok(r);await sb.auth.updateUser({data:{name}})},
-    ai:async body=>{const r=await sb.functions.invoke('ai',{body});if(r.error)throw r.error;return r.data},
+    ai:async body=>{const r=await sb.functions.invoke((window.EVENLY_CONFIG&&window.EVENLY_CONFIG.aiFunction)||'ai',{body});if(r.error)throw r.error;return r.data},
     linkEmail:email=>sb.auth.updateUser({email}).then(ok),
     feedback:row=>sb.from('feedback').insert(row).then(ok),
     signOut:()=>sb.auth.signOut()

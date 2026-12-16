@@ -3,5 +3,6 @@
 window.EVENLY_CONFIG = {
   url: "https://xedoyqfemaavrajyjnku.supabase.co",
   anonKey: "sb_publishable_OhXtOR-GzLRmgexr8miYxw_F_DsH6nU",
-  ai: false // set to true once the `ai` edge function is deployed
+  ai: false, // set to true once the AI edge function answers
+  aiFunction: "swift-function" // the edge function's URL name in Supabase (deployed from supabase/functions/ai/index.ts)
 };
