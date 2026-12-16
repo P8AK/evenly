@@ -61,3 +61,21 @@ Reading the results (Supabase SQL editor):
 select screen, count(*), count(distinct user_id) people from feedback where screen like 'trippass:%' group by screen;
 select created_at at time zone 'Asia/Kolkata' at, name, note from feedback where screen = 'checkin:day3' order by created_at desc;
 ```
+
+## v5 (2026-12-16): the bill photo reads itself
+v tried "Add the bill photo" on a real Punjabi Flavours bill and found pinning each item by hand too fiddly.
+Now, with the `ai` function on, snapping the bill:
+1. shows "Reading your bill…" (the AI reads items, qty, line totals, tax and the restaurant name);
+2. fills the total and description, lists the items, and starts as an **even split** in a review card
+   ("Read 7 items from Punjabi Flavours · ₹1,417.50 — Split evenly: ₹472 each for 3");
+3. to make it uneven, tap only the items some people didn't share and pick who had them. Tax and service
+   follow what each person had. "Back to even" undoes it. No pins on the photo.
+Fallbacks: if the AI call fails, or AI is off, the photo is attached and the expense stays **Equally** on the
+typed total; "Split by items" (manual items or pins) is one tap away.
+Why AI here: reading a crumpled Indian restaurant bill (GST lines, Hinglish item names, qty × price) is exactly
+the part people skip; without it, uneven splits mean typing every line.
+Test: `python3 tests/e2e_v5.py` (mocked AI result, AI failure, AI off).
+AI provider: v set up Groq, so the `ai` edge function calls Groq's OpenAI-compatible chat API with
+`qwen/qwen3.8-27b` (vision + JSON mode) and checks/cleans the JSON before returning it. Secret: `GROQ_API_KEY`
+(a `gsk_` key saved as `ANTHROPIC_API_KEY` also works). The function's URL name in Supabase is `swift-function`
+(config.js `aiFunction`).

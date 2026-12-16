@@ -6,7 +6,7 @@ Split shared costs with friends, settle by UPI, and nobody has to chase. A capst
 - `config.js`: your Supabase project URL and anon key. The anon key is meant to be public; `supabase/schema.sql` decides what each person can read.
 - `supabase/schema.sql`: tables, row-level security and functions. Paste it into the Supabase SQL Editor and run it.
 - `supabase/scoreboard.sql`: the three capstone numbers (users onboarded, repeat transaction groups, 7-day settlement rate).
-- `supabase/functions/ai/index.ts`: the AI helper (Claude) that reads bill photos and turns "2400 dinner, Rohan only 300" into a draft.
+- `supabase/functions/ai/index.ts`: the AI helper (Groq, Qwen vision model) that reads bill photos and turns "2400 dinner, Rohan only 300" into a draft.
 - `tests/mock-api.js`: an in-memory stand-in for Supabase, used by the browser tests.
 
 ## Set up (about 15 minutes)
@@ -14,7 +14,7 @@ Split shared costs with friends, settle by UPI, and nobody has to chase. A capst
 1. **Supabase project.** Create one at supabase.com (free). Open SQL Editor, paste `supabase/schema.sql`, and run it.
 2. **Anonymous sign-ins.** In Authentication, open Sign In / Providers and turn on "Allow anonymous sign-ins". Friends then join from a link with no sign-up. They can add an email later in the You tab to keep their account.
 3. **Config.** Project Settings, then API: copy the Project URL and the anon public key into `config.js`.
-4. **AI helper (optional, off by default; set `ai: true` in config.js after deploying).** Edge Functions, then Deploy a new function, then Via Editor. Name it `ai` and paste `supabase/functions/ai/index.ts`. In Edge Functions, then Secrets, add `ANTHROPIC_API_KEY`. Without it, the app falls back to an offline guess for typed expenses and to typing bill items by hand.
+4. **AI helper (optional, off by default; set `ai: true` in config.js after deploying).** Edge Functions, then Deploy a new function, then Via Editor. Name it `ai` and paste `supabase/functions/ai/index.ts`. Add the secret `GROQ_API_KEY` (from console.groq.com). If the function's URL name isn't `ai`, put it in `aiFunction` in config.js. In Edge Functions, then Secrets, add `ANTHROPIC_API_KEY`. Without it, the app falls back to an offline guess for typed expenses and to typing bill items by hand.
 4a. **v2 features (edit, categories, bill photos, repeating costs).** In the SQL editor, run `supabase/upgrade_v2.sql` once. It adds the columns, the `save_expense` function, the `recurring` table, a private `receipts` storage bucket and the feedback table. Until it runs, the app works and simply hides these features.
 4b. **Tester feedback.** In the SQL editor, run `supabase/feedback.sql`. The app's Feedback button then saves a rating, a note and the screen the tester was on. Testers can only add notes; read them in Table Editor, then `feedback`.
 5. **Host.** Push to GitHub and turn on Pages (Settings, then Pages, then "Deploy from a branch", `main`, `/ (root)`). The link is `https://<user>.github.io/evenly/`.
