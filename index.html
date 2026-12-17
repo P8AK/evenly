@@ -419,6 +419,23 @@ button.pin{cursor:pointer}
 .wpromo .wp1{width:44px;height:44px;border-radius:50%;background:#fffdf8;color:#ff4a1c;display:grid;place-items:center;font-size:18px;flex:none}
 .wpromo small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;opacity:.85}.wpromo b{display:block;font:800 24px/1.05 "Sofia Sans Condensed"}.wpromo span span{font-size:13px;opacity:.9}
 @media (prefers-reduced-motion:reduce){.tob,.stamp.tq.go,.prt .paper,.stamp.lg,.wcard,.stamp.wsq{animation:none}.bpop{transition:none}}
+.av.o{padding:0}.av.o svg{width:66%;height:66%}.av.o.mine{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink)}
+.seats{display:flex;gap:4px;overflow-x:auto;margin:-2px -4px 12px;padding:2px 4px 4px;scrollbar-width:none}.seats::-webkit-scrollbar{display:none}
+.seat{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer}
+.seat .av{width:46px;height:46px;font-size:15px}.seat b{font-size:12px;font-weight:600;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat i{font-style:normal;font-size:10.5px;line-height:1.15;color:var(--ink);background:var(--tink);border-radius:8px;padding:1px 6px;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsub{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.nk{font-size:11px;font-weight:600;background:#fff0c7;color:#8a5a00;border-radius:8px;padding:1px 6px;vertical-align:1px}
+.ordg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
+.ordt{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:1.5px solid transparent;border-radius:14px;padding:8px 2px 6px;font:inherit;color:inherit;cursor:pointer}
+.ordt .av{width:46px;height:46px}.ordt small{font-size:11px;line-height:1.2;text-align:center;color:var(--mute)}
+.ordt.on{border-color:var(--ink);background:var(--paper)}.ordt.on small{color:var(--ink);font-weight:700}
+.ordrow{display:flex;gap:2px;overflow-x:auto;margin:4px -6px 6px;padding:0 4px;scrollbar-width:none}.ordrow::-webkit-scrollbar{display:none}.ordrow .ordt{flex:none;width:70px}
+.opt{font-weight:500;color:var(--mute);font-size:11px}
+.whoh{display:flex;gap:14px;align-items:center;margin:4px 0 10px}
+.nkbig{font-family:inherit;font-size:24px;font-weight:800;letter-spacing:-.3px;margin:2px 0 2px}
+.ordn .ordpv{display:flex;margin-bottom:8px}.ordn .ordpv .av{width:34px;height:34px;margin-right:-6px;border:2px solid var(--paper)!important}.ordn .acts{display:flex;gap:8px;margin-top:8px}
+.qc .h .av.o{flex:none}
 </style>
 </head>
 <body>
@@ -443,8 +460,8 @@ const ini=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const CFG=window.EVENLY_CONFIG||{};
 const BASE=location.origin+location.pathname;
 const Q0=new URLSearchParams(location.search),LINK_M=Q0.get('m'),LINK_TO=Q0.get('to');
-let api=null,ME=null,MID={},MROW={},V2=null;
-const emptyS=()=>({recurring:[],v:3,pools:{},res:{},debits:[],viewAs:null,people:[],groups:[],expenses:[],settles:[],auto:{},snooze:{},nudges:[],seen:{},captures:[],wa:[],tone:{}});
+let api=null,ME=null,MID={},MROW={},V2=null,FX=null,PEND_FACE=null;
+const emptyS=()=>({nick:{},recurring:[],v:3,pools:{},res:{},debits:[],viewAs:null,people:[],groups:[],expenses:[],settles:[],auto:{},snooze:{},nudges:[],seen:{},captures:[],wa:[],tone:{}});
 let S=emptyS();
 try{S.seen=JSON.parse(localStorage.getItem(KEY+'-seen'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY+'-seen',JSON.stringify(S.seen))}catch(e){}};
@@ -455,7 +472,9 @@ function build(d){
   const ppl={};
   for(const m of [...d.members].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)))){
     const p=pidOf(m);MROW[m.id]={gid:m.group_id,pid:p};(MID[m.group_id]??={})[p]=m.id;
-    const ex=ppl[p];if(!ex||(m.upi&&!ex.upi))ppl[p]={id:p,name:(ex&&ex.name)||m.name,upi:m.upi||(ex&&ex.upi)||'',joined:!!m.user_id};}
+    const ex=ppl[p];if(!ex||(m.upi&&!ex.upi))ppl[p]={id:p,name:(ex&&ex.name)||m.name,upi:m.upi||(ex&&ex.upi)||'',joined:!!m.user_id,face:(ex&&ex.face)||(ORDERS[m.face]?m.face:null)};}
+  if(FX===false&&ppl[ME]){const lf=lsGet('evenly-face-'+ME);if(ORDERS[lf])ppl[ME].face=lf}
+  for(const m of d.members)if(m.nick||m.nick_by){(N.nick[m.group_id]??={})[pidOf(m)]={n:m.nick||'',by:m.nick_by&&MROW[m.nick_by]?MROW[m.nick_by].pid:null,self:m.nick_by===m.id,at:m.nick_at||'',mid:m.id}}
   N.people=Object.values(ppl);
   N.groups=d.groups.map(g=>({id:g.id,name:g.name,invite:g.invite,created:+new Date(g.created_at),members:[...new Set(d.members.filter(m=>m.group_id===g.id).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))).map(pidOf))]}));
   const sh={},si={};for(const x of d.shares){const r=MROW[x.member_id];if(r){(sh[x.expense_id]??={})[r.pid]=+x.amount;if(x.items&&x.items.length)(si[x.expense_id]??={})[r.pid]=x.items.map(Number)}}
@@ -489,6 +508,7 @@ function supaApi(sb){
       let r=await q(V2!==false);
       if(V2!==false){const bad=r.find(x=>x.error);if(bad&&/42703|42P01|PGRST20/.test(bad.error.code||'')||bad&&/column|does not exist|schema cache/i.test(bad.error.message||'')){V2=false;r=await q(false)}else if(!bad)V2=true}
       const [g,m,e,s,st,n,rc]=r;
+      if(FX!==false&&!m.error){const fx=await sb.from('members').select('id,face,nick,nick_by,nick_at');if(fx.error){if(/42703|PGRST20/.test(fx.error.code||'')||/column|does not exist|schema cache/i.test(fx.error.message||''))FX=false}else{FX=true;const by={};for(const x of fx.data)by[x.id]=x;for(const x of m.data)Object.assign(x,by[x.id]||{})}}
       return {groups:ok(g),members:ok(m),expenses:ok(e),shares:ok(s),settlements:ok(st),notes:ok(n),recurring:ok(rc)}},
     saveExpense:x=>V2?sb.rpc('save_expense',{p_id:x.id||null,p_group:x.gid,p_descr:x.desc,p_amount:x.amount,p_paid_by:x.paidBy,p_mode:x.mode,p_how:x.how,p_src:x.src,p_category:x.cat||'other',p_receipt:x.receipt||null,p_pins:x.pins||null,p_shares:x.shares}).then(ok)
       :sb.rpc('add_expense',{p_group:x.gid,p_descr:x.desc,p_amount:x.amount,p_paid_by:x.paidBy,p_mode:x.mode,p_how:x.how,p_src:x.src,p_shares:x.shares.map(({member,amount})=>({member,amount}))}).then(ok),
@@ -507,6 +527,8 @@ function supaApi(sb){
     settle:rows=>sb.from('settlements').insert(rows).then(ok),
     answer:(id,yes)=>sb.rpc('answer_settlement',{p_id:id,p_ok:yes}).then(ok),
     note:row=>sb.from('notes').insert(row).then(ok),
+    setFace:face=>sb.from('members').update({face}).eq('user_id',ME).then(ok),
+    setNick:(member,nick,open)=>sb.rpc('set_nick',{p_member:member,p_nick:nick||null,p_open:!!open}).then(ok),
     updateMe:async(name,upi)=>{const r=await sb.from('members').update({name,upi:upi||null}).eq('user_id',ME);ok(r);await sb.auth.updateUser({data:{name}})},
     ai:async body=>{const r=await sb.functions.invoke((window.EVENLY_CONFIG&&window.EVENLY_CONFIG.aiFunction)||'ai',{body});if(r.error)throw r.error;return r.data},
     linkEmail:email=>sb.auth.updateUser({email}).then(ok),
@@ -827,15 +849,52 @@ function poolStrip(gid){
 }
 
 /* quick things: one queue of everything waiting on you */
+/* group nicknames: a friend gives you one, only that group sees it, and you can always change or remove it */
+const nick=(gid,pid)=>{const x=S.nick[gid]&&S.nick[gid][pid];return x&&x.n?x.n:''};
+const nickRec=(gid,pid)=>(S.nick[gid]&&S.nick[gid][pid])||null;
+const UNKIND=/(kanj(oo|u)s|makh?h?ich(oo|u)s|chindi|cheap|freeload|mooch|\bbroke\b|bh?ikh?ari|beggar|udh?aar|defaulter|\bchor\b|thief|fraud|scam|\bdebt|karz|never pays|\bowes?\b|paisa|paise|fat|mota|moti|kala|kaali|ugly)/i;
+const nickErr=v=>!v?'':v.length>20?'Keep it under 20 letters.':UNKIND.test(v)?'Keep it kind. Nicknames about money, paying late or looks aren’t allowed.':'';
+const first=n=>String(n||'').split(/\s+/)[0];
+async function setFaceSafe(k){if(!ORDERS[k])return;lsSet('evenly-face-'+ME,k);
+  if(FX!==false&&api.setFace){try{await api.setFace(k)}catch(e){FX=false}}
+  try{await load()}catch(e){}}
+function seats(gid){const g=G(gid);return '<div class="seats" aria-label="Who’s in '+esc(g.name)+'">'+g.members.map(m=>{const k=nick(gid,m);
+  return '<button class="seat" data-a="who" data-g="'+gid+'" data-m="'+m+'">'+avp(m)+'<b>'+esc(m===me()?'You':first(P(m).name))+'</b>'+(k?'<i>'+esc(k)+'</i>':'')+'</button>'}).join('')+'</div>'}
+function orderSheet(){const f=P(me()).face;open('<h3>Your usual order</h3><p class="note">The thing you always get. It becomes your face on every table, so friends spot you at a glance.</p>'+ordGrid(f,'ord')+(FX===false?'<p class="note">For now only this phone shows it. Your friends will see it after the next Evenly update.</p>':''))}
+function whoSheet(gid,pid){const g=G(gid),pp=P(pid),isMe=pid===me(),r=nickRec(gid,pid),k=r&&r.n,f=pp.joined&&ORDERS[pp.face]?ORDERS[pp.face].l:null;
+  let h='<div class="whoh">'+avp(pid,'xl')+'<div><h3 style="margin:0">'+esc(isMe?pp.name+' (you)':pp.name)+'</h3><p class="note" style="margin:2px 0 0">'+(f?'Usual order: '+esc(f):pp.joined?(isMe?'No usual order yet':'Hasn’t picked a usual order yet'):'Not on Evenly yet')+'</p></div></div>';
+  if(isMe)h+='<button class="btn s w" data-a="ordsheet" style="margin:4px 0 6px">'+(f?'Change your usual order':'Pick your usual order')+'</button>';
+  h+='<label class="f">Nickname in '+esc(g.name)+'</label>';
+  if(FX===false){h+='<p class="note">Group nicknames switch on after the next Evenly update.</p>';open(h);return}
+  const giver=r&&r.by&&!r.self?(r.by===me()?'you':P(r.by).name):null;
+  if(isMe){
+    if(k)h+='<div class="nkbig">“'+esc(k)+'”</div><p class="note">'+(r.self?'You picked this.':'From '+esc(giver)+'.')+' Only people in '+esc(g.name)+' see it, and only you decide if it stays.</p>';
+    else if(r&&r.self)h+='<p class="note">You turned nicknames off here. Nobody can give you one in this group.</p><button class="btn s" data-a="nkopen" data-g="'+gid+'" data-m="'+pid+'">Let friends give me one</button>';
+    else h+='<p class="note">No nickname yet. Friends here can give you one. Only this group sees it, and you can always change or remove it.</p>';
+    h+='<div class="addit"><input class="i" id="nki" maxlength="20" placeholder="'+(k?'Change it':'Pick your own')+'" value="" style="flex:1" aria-label="Your nickname"><button class="btn d s" data-a="nksave" data-g="'+gid+'" data-m="'+pid+'">Save</button></div><div class="err" id="nkerr"></div>';
+    if(k)h+='<button class="btn s" data-a="nkdel" data-g="'+gid+'" data-m="'+pid+'" style="margin-top:6px">Remove it</button>';
+  }else if(r&&r.self){
+    h+=k?'<div class="nkbig">“'+esc(k)+'”</div><p class="note">'+esc(first(pp.name))+' picked this themselves.</p>':'<p class="note">'+esc(first(pp.name))+' prefers no nickname here.</p>';
+  }else{
+    if(k)h+='<div class="nkbig">“'+esc(k)+'”</div><p class="note">From '+esc(giver)+'. '+esc(first(pp.name))+' can change or remove it any time.</p>';
+    h+='<div class="addit"><input class="i" id="nki" maxlength="20" placeholder="'+(k?'Change it':'Chai Paglu, Captain, DJ…')+'" style="flex:1" aria-label="Nickname for '+esc(pp.name)+'"><button class="btn d s" data-a="nksave" data-g="'+gid+'" data-m="'+pid+'">'+(k?'Change':'Give it')+'</button></div><div class="err" id="nkerr"></div><p class="note">Keep it kind. Only '+esc(g.name)+' sees it, '+esc(first(pp.name))+' gets told, and they can change or remove it.</p>';
+    if(k&&r.by===me())h+='<button class="btn s" data-a="nkdel" data-g="'+gid+'" data-m="'+pid+'">Take it back</button>';
+  }
+  const ln=!isMe&&lines(gid).find(x=>x.o===pid);if(ln)h+='<button class="btn t w" data-a="pair" data-o="'+pid+'" data-g="'+gid+'" style="margin-top:12px">See what’s between you</button>';
+  open(h)}
+function nickNews(){const out=[];let seen=[];try{seen=JSON.parse(lsGet('evenly-nkseen-'+ME))||[]}catch(e){}
+  for(const g of S.groups){const r=nickRec(g.id,me());if(r&&r.n&&!r.self&&r.by&&r.by!==me()&&!seen.includes(r.mid+'|'+r.at))out.push({g,r})}return out}
+function nkSeen(key){let seen=[];try{seen=JSON.parse(lsGet('evenly-nkseen-'+ME))||[]}catch(e){}if(!seen.includes(key))seen.push(key);lsSet('evenly-nkseen-'+ME,JSON.stringify(seen.slice(-100)))}
 function quick(){
   const q=[];
+  for(const {g,r} of nickNews())q.push({t:+new Date(r.at)||now(),h:avp(r.by)+'<span class="t"><b>'+esc(first(P(r.by).name))+' calls you “'+esc(r.n)+'” in '+esc(g.name)+'</b><small>Only that group sees it. Keep it, or change it.</small></span>',a:'<button class="btn p s" data-a="nkkeep" data-k="'+esc(r.mid+'|'+r.at)+'">Keep it</button><button class="btn s" data-a="who" data-g="'+g.id+'" data-m="'+me()+'">Change</button>'});
   for(const x of dueReminders()){const d=daysOpen(x.since)>=5?5:2,rem=Math.abs(x.net)-Math.abs(x.pend);
-    q.push({t:(x.since||0)+d*DAY,h:'<span class="av'+(P(x.o).joined?'':' ghost')+'">'+ini(P(x.o).name)+'</span><span class="t"><b>Evenly wrote '+esc(P(x.o).name)+'’s day-'+d+' reminder</b><small>'+rs(rem)+' · goes only to them, with their own pay link</small></span>',a:'<button class="btn p s" data-a="remsend" data-o="'+x.o+'">Send on WhatsApp</button><button class="btn s" data-a="remskip" data-o="'+x.o+'">Skip</button>'});}
-  for(const s of S.settles.filter(s=>s.to===me()&&s.status==='claimed'))q.push({t:s.at,h:'<span class="av">'+ini(P(s.from).name)+'</span><span class="t"><b>'+esc(P(s.from).name)+' says they paid '+rs(s.amount)+'</b><small>'+esc(G(s.gid).name)+' · check your bank</small></span>',a:'<button class="btn d s" data-a="confirm" data-id="'+s.id+'">Got it</button><button class="btn s" data-a="dispute" data-id="'+s.id+'">Not yet</button>'});
+    q.push({t:(x.since||0)+d*DAY,h:avp(x.o)+'<span class="t"><b>Evenly wrote '+esc(P(x.o).name)+'’s day-'+d+' reminder</b><small>'+rs(rem)+' · goes only to them, with their own pay link</small></span>',a:'<button class="btn p s" data-a="remsend" data-o="'+x.o+'">Send on WhatsApp</button><button class="btn s" data-a="remskip" data-o="'+x.o+'">Skip</button>'});}
+  for(const s of S.settles.filter(s=>s.to===me()&&s.status==='claimed'))q.push({t:s.at,h:avp(s.from)+'<span class="t"><b>'+esc(P(s.from).name)+' says they paid '+rs(s.amount)+'</b><small>'+esc(G(s.gid).name)+' · check your bank</small></span>',a:'<button class="btn d s" data-a="confirm" data-id="'+s.id+'">Got it</button><button class="btn s" data-a="dispute" data-id="'+s.id+'">Not yet</button>'});
   for(const db of S.debits.filter(d=>d.from===me()&&d.status==='pending'))q.push({t:db.at,h:'<span class="av">'+ini(P(db.to).name)+'</span><span class="t"><b>'+rs(db.amount)+' for '+esc(db.desc)+'</b><small>'+esc(P(db.to).name)+' paid · from your '+esc(G(db.gid).name)+' reserve</small></span>',a:'<button class="btn p s" data-a="debok" data-id="'+db.id+'">Approve</button><button class="btn s" data-a="debno" data-id="'+db.id+'">Another way</button>'});
   for(const c of S.captures.filter(c=>c.owner===me()))q.push({t:c.at,h:'<span class="av">'+(c.src==='wa'?'W':'₹')+'</span><span class="t"><b>“'+esc(c.raw)+'”</b><small>'+badge(c.src)+(c.amount?rs(Math.round(c.amount*100)):'')+(c.n?' split '+c.n+' ways':' · who was in?')+'</small></span>',a:'<button class="btn d s" data-a="sort" data-id="'+c.id+'">Sort it</button><button class="btn s" data-a="solo" data-id="'+c.id+'">Only me</button>'});
   for(const x of people().filter(x=>x.net-x.pend>0)){const sn=S.snooze[me()+'>'+x.o];
-    q.push({t:x.since||0,h:'<span class="av'+(P(x.o).joined?'':' ghost')+'">'+ini(P(x.o).name)+'</span><span class="t"><b>Pay '+esc(P(x.o).name)+' '+rs(x.net-x.pend)+'</b><small>'+esc(x.parts.map(p=>G(p.gid).name).join(', '))+(sn&&sn>now()?' · you planned '+dateStr(sn):'')+'</small></span>',a:'<button class="btn p s" data-a="pair" data-o="'+x.o+'">Pay now</button>'+(sn&&sn>now()?'':'<button class="btn s" data-a="pair" data-o="'+x.o+'">Pick a day</button>')});}
+    q.push({t:x.since||0,h:avp(x.o)+'<span class="t"><b>Pay '+esc(P(x.o).name)+' '+rs(x.net-x.pend)+'</b><small>'+esc(x.parts.map(p=>G(p.gid).name).join(', '))+(sn&&sn>now()?' · you planned '+dateStr(sn):'')+'</small></span>',a:'<button class="btn p s" data-a="pair" data-o="'+x.o+'">Pay now</button>'+(sn&&sn>now()?'':'<button class="btn s" data-a="pair" data-o="'+x.o+'">Pick a day</button>')});}
   return q;
 }
 const tabs=document.getElementById('tabs');
@@ -893,8 +952,29 @@ const CAT_RX=[['drinks',/\b(beers?|pints?|bar|drinks?|pub|wine|whisky|whiskey|co
 const guessCat=d=>{for(const [k,rx] of CAT_RX)if(rx.test(String(d||'')))return k;return 'other'};
 const catIc=(k,sz)=>{const c=CATS[k]||CATS.other;return '<span class="cat" style="background:'+c.c[0]+';color:'+c.c[1]+(sz?';width:'+sz+'px;height:'+sz+'px':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c.p+'</svg></span>'};
 const PAL=[['#ffe1d6','#b3330f'],['#e3e4ff','#3b3fb3'],['#d9f2e6','#0d6b3a'],['#fff0c7','#8a6200'],['#efe2fb','#6b3fa0'],['#d8f0f4','#1a6b7a'],['#ffe0ea','#a33b5f'],['#e8f2d9','#4d6b1e']];
+/* your usual order is your face: the thing you always get (chai, momos, a pint) */
+const ORDERS={
+  chai:{l:'Cutting chai',c:['#fff0c7','#8a5a00'],p:'<path d="M7 7h10l-1.4 12.2a1.4 1.4 0 0 1-1.4 1.3H9.8a1.4 1.4 0 0 1-1.4-1.3z"/><path d="M7.7 11.5h8.6l-.9 7.8H8.6z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M10.2 2.5c-.7.9.7 1.6 0 2.6M13.8 2.5c-.7.9.7 1.6 0 2.6"/>'},
+  coldcoffee:{l:'Cold coffee',c:['#efe3d6','#6b4226'],p:'<path d="M7 9.5h10l-1.2 10.8a1 1 0 0 1-1 .9H9.2a1 1 0 0 1-1-.9z"/><path d="M6 9.5h12M7.6 9.5a4.4 3.6 0 0 1 8.8 0"/><path d="M13 6.2l1.6-4.2h2.2"/><rect x="9.3" y="13" width="2.4" height="2.4" rx=".5"/><rect x="12.4" y="15.6" width="2.4" height="2.4" rx=".5"/>'},
+  kaapi:{l:'Filter kaapi',c:['#e9e4dc','#5d4a36'],p:'<path d="M8 4h8l-.9 11.5H8.9z"/><path d="M8.3 7.5h7.4"/><path d="M3 15.5h18l-1.4 3.6a1.4 1.4 0 0 1-1.3.9H5.7a1.4 1.4 0 0 1-1.3-.9z"/>'},
+  momos:{l:'Momos',c:['#e3e4ff','#3b3fb3'],p:'<path d="M3.5 15.5c0-4.6 3.8-8.4 8.5-9.8 4.7 1.4 8.5 5.2 8.5 9.8z" fill="currentColor" fill-opacity=".15"/><path d="M12 5.7v3.6M9.2 7.4l1.6 2.7M14.8 7.4l-1.6 2.7"/><path d="M2.5 15.5h19v1.8a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M7 17.6h10"/>'},
+  biryani:{l:'Biryani',c:['#ffe1d6','#b3330f'],p:'<path d="M3 10h18"/><path d="M4.6 10c0 6 3.2 10 7.4 10s7.4-4 7.4-10"/><path d="M6.2 10c1-3.2 3-4.8 5.8-4.8s4.8 1.6 5.8 4.8" fill="currentColor" fill-opacity=".2"/><path d="M12 5.2V3.4l1.6-1"/><circle cx="9.5" cy="8" r=".5" fill="currentColor"/><circle cx="14.6" cy="8.3" r=".5" fill="currentColor"/>'},
+  pizza:{l:'Pizza slice',c:['#ffe7cc','#a34a00'],p:'<path d="M12 21.5L4 6Q12 1.6 20 6z" fill="currentColor" fill-opacity=".12"/><path d="M5.3 8.6Q12 4.6 18.7 8.6"/><circle cx="10.6" cy="11" r="1.3"/><circle cx="14" cy="13.4" r="1.1"/><circle cx="11.2" cy="16" r="1"/>'},
+  beer:{l:'A pint',c:['#fff5c2','#7a6400'],p:'<path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity=".2"/><path d="M15 10.5h2.3a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2H15"/><path d="M4.6 8a2.3 2.3 0 0 1 2.6-3.2 3 3 0 0 1 5-.3 2.3 2.3 0 0 1 3.2 3.5"/><path d="M8.3 11.5v6M11.7 11.5v6"/>'},
+  dosa:{l:'Masala dosa',c:['#fff0c9','#8a6200'],p:'<g transform="rotate(-22 12 11)"><rect x="2" y="8.5" width="19" height="5.4" rx="2.7" fill="currentColor" fill-opacity=".18"/><path d="M18.3 9.4a2.2 2.2 0 1 1 0 3.6"/><path d="M7 8.5v5.4M11.5 8.5v5.4"/></g><path d="M2.5 20h19"/><circle cx="18" cy="17.2" r="1.6"/>'},
+  vadapav:{l:'Vada pav',c:['#ffe0d0','#9a3d12'],p:'<path d="M4 10.5a8 5.5 0 0 1 16 0z"/><rect x="3.5" y="11.5" width="17" height="3.2" rx="1.6" fill="currentColor" fill-opacity=".25"/><path d="M4 16h16v.5a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 16.5z"/><path d="M9 7.5h.01M12.5 6.6h.01M15.5 7.8h.01"/>'},
+  panipuri:{l:'Pani puri',c:['#d8f0f4','#1a6b7a'],p:'<circle cx="7" cy="15.5" r="3.6"/><circle cx="15.8" cy="15.5" r="3.6"/><circle cx="11.4" cy="9" r="3.6"/><path d="M5.6 13.9a1.5 .9 0 0 1 2.8 0M14.4 13.9a1.5 .9 0 0 1 2.8 0M10 7.4a1.5 .9 0 0 1 2.8 0"/><path d="M19.5 3c-.9 1.4-1.4 2.2-1.4 2.9a1.4 1.4 0 0 0 2.8 0c0-.7-.5-1.5-1.4-2.9z"/>'},
+  samosa:{l:'Samosa',c:['#e8f2d9','#4d6b1e'],p:'<path d="M12 3.5L3.2 19.5h17.6z" fill="currentColor" fill-opacity=".18"/><path d="M12 3.5l1.6 16"/><path d="M5.5 19.5l.8-1.4M9 19.5l.6-1.4M16.5 19.5l.6-1.4"/>'},
+  maggi:{l:'Maggi',c:['#ffe0ea','#a33b5f'],p:'<path d="M3 12h18c0 4.6-4 8.4-9 8.4S3 16.6 3 12z"/><path d="M5.5 12c.9-1.8 1.8 1.8 2.7 0s1.8 1.8 2.7 0 1.8 1.8 2.7 0 1.8 1.8 2.7 0"/><path d="M17.5 2.5L14 10.5M19.3 3.4l-3.5 8"/>'}
+};
+const ORDER_KEYS=Object.keys(ORDERS);
+const ordSVG=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ORDERS[k].p+'</svg>';
+const ordTile=(k,on,act)=>'<button class="ordt'+(on?' on':'')+'" data-a="'+act+'" data-k="'+k+'" aria-pressed="'+!!on+'"><span class="av o" style="background:'+ORDERS[k].c[0]+';color:'+ORDERS[k].c[1]+'">'+ordSVG(k)+'</span><small>'+ORDERS[k].l+'</small></button>';
+const ordGrid=(sel,act)=>'<div class="ordg">'+ORDER_KEYS.map(k=>ordTile(k,sel===k,act)).join('')+'</div>';
 const hsh=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
-const avp=(pid,cls)=>{const n=P(pid).name||'?';if(pid===me())return '<span class="av me'+(cls?' '+cls:'')+'">'+esc(ini(n))+'</span>';const c=PAL[hsh(pid)%PAL.length];return '<span class="av'+(P(pid).joined?'':' ghost')+(cls?' '+cls:'')+'" style="background:'+c[0]+';color:'+c[1]+';border-color:'+c[0]+'">'+esc(ini(n))+'</span>'};
+const avp=(pid,cls)=>{const pp=P(pid),n=pp.name||'?',f=pp.joined&&ORDERS[pp.face]?pp.face:null;
+  if(f)return '<span class="av o'+(pid===me()?' mine':'')+(cls?' '+cls:'')+'" style="background:'+ORDERS[f].c[0]+';color:'+ORDERS[f].c[1]+';border-color:'+ORDERS[f].c[0]+'" title="'+esc(n+' · '+ORDERS[f].l)+'">'+ordSVG(f)+'</span>';
+  if(pid===me())return '<span class="av me'+(cls?' '+cls:'')+'">'+esc(ini(n))+'</span>';const c=PAL[hsh(pid)%PAL.length];return '<span class="av'+(P(pid).joined?'':' ghost')+(cls?' '+cls:'')+'" style="background:'+c[0]+';color:'+c[1]+';border-color:'+c[0]+'">'+esc(ini(n))+'</span>'};
 const gtile=(g,sz)=>{const c=PAL[hsh(g.id)%PAL.length];return '<span class="gt" style="background:'+c[0]+';color:'+c[1]+(sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.38)+'px':'')+'">'+esc(ini(g.name))+'</span>'};
 const stack=ms=>'<span class="stack">'+ms.slice(0,5).map(m=>avp(m)).join('')+(ms.length>5?'<span class="av more">+'+(ms.length-5)+'</span>':'')+'</span>';
 const LOGO='<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="18" height="22" rx="2" fill="#f4f1ec" transform="rotate(-8 16 14)"/><path d="M6 8h20v18l-2.5-1.6L21 26l-2.5-1.6L16 26l-2.5-1.6L11 26l-2.5-1.6L6 26z" fill="#fff" stroke="#1b1a18" stroke-width="1.4"/><path d="M10 13h12M10 17h8" stroke="#1b1a18" stroke-width="1.6" stroke-linecap="round"/><circle cx="23" cy="9" r="5" fill="#ff4a1c"/><path d="M20.8 9l1.5 1.5 2.9-3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -919,7 +999,7 @@ function friendLn(x,gid){
   let sub;
   if(x.pend)sub=owe?'you marked '+rs(Math.abs(x.pend))+' paid · waiting':P(x.o).name+' says they paid '+rs(Math.abs(x.pend));
   else sub=(gid?'':x.parts.map(p=>G(p.gid).name).join(', ')+' · ')+(owe?(sn&&sn>now()?'you plan '+dateStr(sn):'you owe'):(sn&&sn>now()?'plans to pay '+dateStr(sn):ageTxt(x.since)));
-  return '<button class="ln" data-a="pair" data-o="'+x.o+'"'+(gid?' data-g="'+gid+'"':'')+'>'+avp(x.o)+'<span class="t"><div>'+esc(P(x.o).name)+(P(x.o).joined?'':' <span class="pill">not joined yet</span>')+'</div><small>'+esc(sub)+'</small></span><span class="fig '+(owe?'neg':'pos')+'">'+sgn(x.net)+'</span></button>';
+  return '<button class="ln" data-a="pair" data-o="'+x.o+'"'+(gid?' data-g="'+gid+'"':'')+'>'+avp(x.o)+'<span class="t"><div>'+esc(P(x.o).name)+(gid&&nick(gid,x.o)?' <span class="nk">'+esc(nick(gid,x.o))+'</span>':'')+(P(x.o).joined?'':' <span class="pill">not joined yet</span>')+'</div><small>'+esc(sub)+'</small></span><span class="fig '+(owe?'neg':'pos')+'">'+sgn(x.net)+'</span></button>';
 }
 function monthSpend(from,to,gid){const ex=S.expenses.filter(e=>e.date>=from&&e.date<to&&(!gid||e.gid===gid)&&S.groups.some(g=>g.id===e.gid));
   const by={},mine={};let tot=0,my=0;for(const e of ex){by[e.cat]=(by[e.cat]||0)+e.amount;tot+=e.amount;const m=e.shares[me()]||0;if(m){mine[e.cat]=(mine[e.cat]||0)+m;my+=m}}return {ex,by,mine,tot,my}}
@@ -943,6 +1023,7 @@ function home(){
   const q=quick().sort((a,b)=>b.t-a.t);
   if(q.length){h+='<div class="qhead"><h2>'+q.length+' quick thing'+(q.length>1?'s':'')+'</h2><span>about '+Math.max(10,q.length*8)+' seconds</span></div><div class="qt" id="qt" tabindex="0" aria-label="Quick things">'+q.map(x=>'<div class="qc'+(q.length===1?' only':'')+'"><div class="h">'+x.h+'</div><div class="acts">'+x.a+'</div></div>').join('')+'</div>'+(q.length>1?'<div class="qnav"><button data-a="qprev" aria-label="Previous">‹</button><button data-a="qnext" aria-label="Next">›</button></div>':'');}
   else h+='<h2>Quick things</h2><div class="calm">'+LOGO+'<span>Nothing waiting on you. Enjoy your day.</span></div>';
+  if(P(me()).joined&&!P(me()).face&&!lsGet('evenly-ordskip-'+ME))h+='<div class="card ordn"><div class="ordpv">'+['chai','momos','pizza','beer'].map(k=>'<span class="av o" style="background:'+ORDERS[k].c[0]+';color:'+ORDERS[k].c[1]+'">'+ordSVG(k)+'</span>').join('')+'</div><b>What do you always order?</b><p class="note">Chai, momos, a pint? It becomes your face on every table.</p><div class="acts"><button class="btn p s" data-a="ordsheet">Pick mine</button><button class="btn s" data-a="ordskip">Later</button></div></div>';
   h+=checkinHTML();
   if(S.expenses.length)h+=passportHTML(false);
   const m=monthSpend(monthStart(0),Infinity);
@@ -973,8 +1054,8 @@ function group(gid){
   const tot=all.reduce((a,e)=>a+e.amount,0),my=all.reduce((a,e)=>a+(e.shares[me()]||0),0),mon=all.filter(e=>e.date>=monthStart(0)).reduce((a,e)=>a+e.amount,0);
   if(view.gid!==Q.gid){Q.gid=view.gid;Q.g='';Q.gcat='all'}
   let h='<div class="top"><button class="back" data-a="tab" data-k="groups">‹ Groups</button><span class="sp"></span><button class="ib" data-a="fb" aria-label="Send feedback">'+FBI+'</button><button class="ib" data-a="gset" data-g="'+gid+'" aria-label="Group settings">'+GEAR+'</button></div>';
-  h+='<div class="ghero">'+gtile(g,56)+'<div class="t"><div class="title" style="margin:0">'+esc(g.name)+'</div>'+stack(g.members)+'</div><button class="btn s t" data-a="invite" data-g="'+gid+'">Invite</button></div>';
-  h+=tableHTML(gid);
+  h+='<div class="ghero">'+gtile(g,56)+'<div class="t"><div class="title" style="margin:0">'+esc(g.name)+'</div><small class="gsub">'+g.members.length+' people · tap anyone to see their order</small></div><button class="btn s t" data-a="invite" data-g="'+gid+'">Invite</button></div>';
+  h+=seats(gid)+tableHTML(gid);
   h+='<div class="stats"><div><small>Total spent</small><b>'+rs(tot)+'</b></div><div><small>Your share</small><b>'+rs(my)+'</b></div><div><small>This month</small><b>'+rs(mon)+'</b></div></div>';
   if(g.members.length>=3&&all.length>=2&&!lsGet('evenly-tp-'+ME+'-'+gid))h+='<button class="card tpc" data-a="tpass" data-g="'+gid+'"><span class="t"><small class="tpk">EVENLY TRIP PASS · ₹99</small><b>Make the next trip effortless</b><small>Every bill read for you, a trip budget, the HD Wrapped. One person pays for the whole group.</small></span><span class="tpg">See it</span></button>';
   h+='<div class="seg dark" role="tablist">'+[['bal','Balances'],['exp','Expenses'],['spend','Spend']].map(([k,l])=>'<button role="tab" data-a="gtab" data-k="'+k+'" class="'+(Q.gtab===k?'on':'')+'" aria-selected="'+(Q.gtab===k)+'">'+l+'</button>').join('')+'</div>';
@@ -998,6 +1079,7 @@ function poolView(){ // the "You" tab
   const p=P(me()),u=api&&api.user?api.user:{},standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   let h='<div class="top"><span class="brand">'+LOGO+'<h1>evenly</h1></span><span class="sp"></span><button class="ib" data-a="fb" aria-label="Send feedback">'+FBI+'</button></div>';
   h+='<div class="prof">'+avp(me(),'xl')+'<div><div class="title" style="margin:0">'+esc(p.name)+'</div><p class="sub" style="margin:0">'+(p.upi?esc(p.upi):'Add your UPI ID so friends can pay you in two taps')+'</p></div></div>';
+  h+='<div class="card"><b>Your usual order</b><p class="note">'+(p.face?'Your face on every table: '+esc(ORDERS[p.face].l)+'. Tap another to switch.':'Pick the thing you always get. It becomes your face on every table.')+'</p>'+ordGrid(p.face,'ord')+(FX===false?'<p class="note">For now only this phone shows it. Friends will see it after the next Evenly update.</p>':'')+'</div>';
   h+=passportHTML(true);
   if(lastMonth().length)h+='<button class="btn t w" data-a="wrapm" style="margin-bottom:12px">▶ Play last month, wrapped</button>';
   h+='<div class="card"><label class="f" for="pn" style="margin-top:0">Your name</label><input class="i" id="pn" value="'+esc(p.name)+'" maxlength="24"><label class="f" for="pu">Your UPI ID</label><input class="i" id="pu" value="'+esc(p.upi||'')+'" placeholder="name@okhdfc" autocapitalize="off" maxlength="60"><p class="note">Friends who owe you get a UPI link with the amount filled in. Evenly never touches the money.</p><div class="err" id="perr"></div><button class="btn d w" data-a="saveme">Save</button></div>';
@@ -1294,7 +1376,7 @@ function drawAdd(keep=true){
   h+=(F.photo||F.receiptUrl)?'<div class="billrow has"><img src="'+esc(F.photo?F.photo.url:F.receiptUrl)+'" alt=""><span class="t"><b>Bill photo added</b><small>'+(F.scanning?'Reading the items…':F.aiItems?'Items read for you. Check them below':F.mode==='items'?'Pin items on it below':'Saved with the expense')+'</small></span>'+(F.mode!=='items'&&!F.scanning?'<button class="btn s" data-a="smode" data-k="items">Split by items</button>':'')+'<button class="linkb" data-a="rmphoto">Remove</button></div>'+(F.billMsg&&F.mode!=='items'?'<div class="hint" id="billmsg">'+esc(F.billMsg)+'</div>':'')
     :'<label class="billrow">'+CAM+'<span class="t"><b>Add the bill photo</b><small>'+(AI_ON?'Evenly reads the items and splits it evenly. Change anything after':'Saved with the expense')+'</small></span><input type="file" accept="image/*" capture="environment" id="fphoto" hidden></label>';
   if(!F.editId)h+='<label class="f">Group</label><div class="chipz">'+S.groups.filter(x=>x.members.includes(me())).map(x=>'<button data-a="pickg" data-k="'+x.id+'" class="'+(x.id===F.gid?'on':'')+'">'+esc(x.name)+'</button>').join('')+'</div>';
-  h+='<label class="f">'+(F.mode==='except'?'Who was different? Tap them':'Who was in? Tap to change')+'</label><div class="faces">'+g.members.map(m=>'<button class="face'+(F.sel[m]?' on':'')+'" data-a="face" data-m="'+m+'" aria-pressed="'+!!F.sel[m]+'"><span class="av'+(P(m).joined?'':' ghost')+'">'+ini(P(m).name)+'</span><small>'+esc(nm(m))+'</small><em>'+(sh.ok&&sh.s[m]?rs(sh.s[m]):'')+'</em>'+(F.mode==='except'&&adjLabel(m)?'<i class="adj">'+esc(adjLabel(m))+'</i>':'')+'</button>').join('')+'</div>';
+  h+='<label class="f">'+(F.mode==='except'?'Who was different? Tap them':'Who was in? Tap to change')+'</label><div class="faces">'+g.members.map(m=>'<button class="face'+(F.sel[m]?' on':'')+'" data-a="face" data-m="'+m+'" aria-pressed="'+!!F.sel[m]+'">'+avp(m)+'<small>'+esc(m!==me()&&nick(F.gid,m)||nm(m))+'</small><em>'+(sh.ok&&sh.s[m]?rs(sh.s[m]):'')+'</em>'+(F.mode==='except'&&adjLabel(m)?'<i class="adj">'+esc(adjLabel(m))+'</i>':'')+'</button>').join('')+'</div>';
   if(F.want&&F.want!==cnt)h+='<div class="hint">You said split '+F.want+' ways, and '+cnt+' '+(cnt===1?'person is':'people are')+' picked.'+(F.want>cnt?' Add the other '+(F.want-cnt)+' to '+esc(g.name)+'? They don’t need an account.<input class="i" id="fx" placeholder="Names, separated by commas" style="margin-top:8px"><button class="btn s" data-a="addppl" style="margin-top:8px">Add to group</button>':' Untap anyone who wasn’t there.')+'</div>';
   h+='<label class="f" for="fp">Paid by</label><select class="i" id="fp">'+g.members.map(m=>'<option value="'+m+'"'+(m===F.paidBy?' selected':'')+'>'+esc(nm(m))+'</option>').join('')+'</select>';
   h+=splitUI(g,amt,sh);
@@ -1316,6 +1398,20 @@ document.addEventListener('click',async ev=>{
   switch(a){
     case 'tab':view={name:d.k};close();render();scrollTo(0,0);break;
     case 'home':view={name:'home'};close();render();scrollTo(0,0);break;
+    case 'who':whoSheet(d.g,d.m);break;
+    case 'ordsheet':orderSheet();break;
+    case 'ordskip':lsSet('evenly-ordskip-'+ME,'1');render();break;
+    case 'ord':{const was=sheet.classList.contains('on');document.querySelectorAll('.ordt').forEach(x=>{x.classList.toggle('on',x.dataset.k===d.k);x.setAttribute('aria-pressed',x.dataset.k===d.k)});
+      await setFaceSafe(d.k);if(was)close();render();toast(ORDERS[d.k].l+' it is. That’s your face now.');break}
+    case 'gord':{const on=!b.classList.contains('on');document.querySelectorAll('.ordt').forEach(x=>{x.classList.toggle('on',on&&x===b);x.setAttribute('aria-pressed',on&&x===b)});PEND_FACE=on?d.k:null;break}
+    case 'nkkeep':nkSeen(d.k);render();toast('Kept. You can change it any time from the group.');break;
+    case 'nksave':case 'nkdel':case 'nkopen':{const v=a==='nksave'?(document.getElementById('nki')?.value||'').trim().replace(/\s+/g,' '):'',er=document.getElementById('nkerr'),mm=mid(d.g,d.m);
+      if(a==='nksave'){if(!v){if(er)er.textContent='Type a nickname first.';break}const bad=nickErr(v);if(bad){if(er)er.textContent=bad;break}}
+      if(!mm)break;b.disabled=true;
+      try{await api.setNick(mm,v||null,a==='nkopen');await load();const r=nickRec(d.g,d.m);if(d.m===me()&&r)nkSeen(r.mid+'|'+r.at);render();whoSheet(d.g,d.m);
+        toast(a==='nkopen'?'Friends here can give you a nickname again.':a==='nkdel'?(d.m===me()?'Removed. Nobody can give you one here unless you say so.':'Taken back.'):d.m===me()?'Saved. Only this group sees it.':first(P(d.m).name)+' will see it next time they open Evenly.')}
+      catch(e){b.disabled=false;const m=String(e.message||'');if(er)er.textContent=/locked/.test(m)?'They picked their own name here, so it stays.':/kind/.test(m)?nickErr('kanjoos'):'Couldn’t save: '+(m||'network problem')}
+      break}
     case 'qprev':case 'qnext':{const q=document.getElementById('qt');q.scrollBy({left:(a==='qnext'?1:-1)*q.clientWidth*.88,behavior:'smooth'});break}
     case 'pstrip':poolOpen[d.g]=!poolOpen[d.g];render();break;
     
@@ -1492,7 +1588,7 @@ async function joinFlow(inv){
     const draw=()=>gate('<div class="brand big">'+LOGO+'<h1>evenly</h1></div><div class="slip"><div class="k">You’re invited</div><div class="ghero" style="margin:6px 0 0;padding:0">'+gtile({id:pv.id,name:pv.name},52)+'<h3 style="margin:0">Join '+esc(pv.name)+'</h3></div><p class="note">'+(made?'This link was made for <b>'+esc(made)+'</b>. Tap Join to see your share and pay in two taps.':'Split costs and settle by UPI. Each person sees only their own amounts. Nothing to install.')+'</p>'+
       (pv.open.length?'<label class="f">Which one is you?</label><div class="pick">'+pv.open.map(o=>'<button data-a="jp" data-k="'+esc(o.id)+'" class="'+(pick===o.id?'on':'')+'"><span class="av" style="background:'+PAL[hsh('m'+o.id)%8][0]+';color:'+PAL[hsh('m'+o.id)%8][1]+'">'+esc(ini(o.name))+'</span>'+esc(o.name)+'</button>').join('')+'<button data-a="jp" data-k="new" class="'+(pick==='new'?'on':'')+'"><span class="av ghost">+</span>I’m someone else</button></div>':'')+
       (!pv.open.length||pick==='new'?'<label class="f" for="jn">Your name</label><input class="i" id="jn" maxlength="24" autocomplete="given-name">':'')+
-      '<div class="err" id="jerr"></div><button class="btn p w" data-a="jgo">Join '+esc(pv.name)+'</button></div>');
+      '<label class="f">Your usual order <span class="opt">optional · it becomes your face</span></label><div class="ordrow">'+ORDER_KEYS.map(k=>ordTile(k,PEND_FACE===k,'gord')).join('')+'</div>'+'<div class="err" id="jerr"></div><button class="btn p w" data-a="jgo">Join '+esc(pv.name)+'</button></div>');
     draw();
     const h=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;
       if(b.dataset.a==='jp'){pick=b.dataset.k;draw();setTimeout(()=>document.getElementById('jn')?.focus(),30)}
@@ -1507,7 +1603,7 @@ function welcome(){return new Promise(res=>{
     '<h2 class="hero-t">Split the bill.<br><em>Not the friendship.</em></h2><p class="lead">Log shared costs in seconds, split them any way you like, and settle by UPI. Evenly does the reminding, privately.</p>'+
     '<div class="art" aria-hidden="true"><div class="slip a1"><div class="k">Dinner at Thalassa</div><div class="ln" style="border:0;padding:4px 0"><span class="t"><div>4 people · pizza by slices</div><small>Rohan only had a coke</small></span><span class="fig">₹2,400</span></div></div><div class="slip a2"><span class="stamp">SQUARE</span><div class="k">You and Priya</div><div class="big" style="font-size:30px">₹0</div></div></div>'+
     '<ul class="props"><li>'+catIc('food',36)+'<span><b>Uneven splits in a tap</b>“Equal, except…”, slices of pizza, or exact amounts.</span></li><li><span class="cat" style="background:#dcedff;color:#1f5f99;width:36px;height:36px">'+CAM+'</span><span><b>Snap the bill, pin who had what</b>Tap items on the photo. Tax splits itself.</span></li><li>'+catIc('bills',36)+'<span><b>Private by design</b>What you owe is visible only to you and the person you owe.</span></li><li>'+catIc('rent',36)+'<span><b>Your money stays in your bank</b>Friends pay you in their own UPI app.</span></li></ul>'+
-    '<div class="slip form"><h3>Start your first group</h3><label class="f" for="wn">Your name</label><input class="i" id="wn" maxlength="24" autocomplete="given-name" placeholder="Aarav"><label class="f" for="wg">Group name</label><input class="i" id="wg" maxlength="40" placeholder="Flat 4B, Goa trip, Thursday dinners"><label class="f" for="wf">Friends in it, separated by commas</label><input class="i" id="wf" placeholder="Priya, Rohan, Meera"><div class="err" id="werr"></div><button class="btn p w" data-a="wgo">Start splitting</button><p class="note" style="text-align:center">No sign-up, nothing to install. Add your email later to keep your account.</p></div><p class="fine">Evenly · made in India</p><p class="fine credit">Built by Vinayak Pathak · <a href="mailto:pathakvinayak31@gmail.com">pathakvinayak31@gmail.com</a></p></div>');
+    '<div class="slip form"><h3>Start your first group</h3><label class="f" for="wn">Your name</label><input class="i" id="wn" maxlength="24" autocomplete="given-name" placeholder="Aarav"><label class="f" for="wg">Group name</label><input class="i" id="wg" maxlength="40" placeholder="Flat 4B, Goa trip, Thursday dinners"><label class="f" for="wf">Friends in it, separated by commas</label><input class="i" id="wf" placeholder="Priya, Rohan, Meera">'+'<label class="f">Your usual order <span class="opt">optional · it becomes your face</span></label><div class="ordrow">'+ORDER_KEYS.map(k=>ordTile(k,PEND_FACE===k,'gord')).join('')+'</div>'+'<div class="err" id="werr"></div><button class="btn p w" data-a="wgo">Start splitting</button><p class="note" style="text-align:center">No sign-up, nothing to install. Add your email later to keep your account.</p></div><p class="fine">Evenly · made in India</p><p class="fine credit">Built by Vinayak Pathak · <a href="mailto:pathakvinayak31@gmail.com">pathakvinayak31@gmail.com</a></p></div>');
   const h=async ev=>{const b=ev.target.closest('[data-a="wgo"]');if(!b)return;ev.stopPropagation();
     const n=document.getElementById('wn').value.trim(),g=document.getElementById('wg').value.trim(),fs=document.getElementById('wf').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),err=document.getElementById('werr');
     if(!n){err.textContent='Add your name.';return}if(!g){err.textContent='Name your first group.';return}
@@ -1520,11 +1616,12 @@ async function boot(){
     else{if(!CFG.url||!CFG.anonKey||!window.supabase){gate('<h1>evenly</h1><div class="slip round"><h3>Not set up yet</h3><p class="note">Add the Supabase URL and anon key to config.js.</p></div>');return}
       const sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});api=supaApi(sb);
       const ses=await startSession(sb);api.user=ses.user;}
-    ME=api.user.id;
+    ME=api.user.id;if(window.EVENLY_API)FX=api.setFace?(api.fx===false?false:true):false;
     const inv=new URLSearchParams(location.search).get('j');let goto=null;
     if(inv){goto=await joinFlow(inv);if(goto===false)return}
     await load();
     let fresh=false;if(!goto&&!S.groups.length){goto=await welcome();fresh=true;await load()}
+    if(PEND_FACE){await setFaceSafe(PEND_FACE);PEND_FACE=null}
     ready=true;view=goto?{name:'group',gid:goto}:{name:'home'};render();if(fresh)inviteSheet(goto);
     if(inv&&LINK_TO&&MROW[LINK_TO]&&MROW[LINK_TO].pid!==me()&&pair(MROW[LINK_TO].gid,me(),MROW[LINK_TO].pid).net)pairSheet(MROW[LINK_TO].pid,MROW[LINK_TO].gid);runDue().catch(()=>{});
     try{if(fresh)localStorage.setItem('evenly-onb','1');else if(!localStorage.getItem('evenly-onb')&&!inv)onboard()}catch(e){}
