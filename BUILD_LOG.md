@@ -79,3 +79,18 @@ AI provider: v set up Groq, so the `ai` edge function calls Groq's OpenAI-compat
 `qwen/qwen3.8-27b` (vision + JSON mode) and checks/cleans the JSON before returning it. Secret: `GROQ_API_KEY`
 (a `gsk_` key saved as `ANTHROPIC_API_KEY` also works). The function's URL name in Supabase is `swift-function`
 (config.js `aiFunction`).
+
+## v6 (17 Dec): your usual order is your face, and group nicknames
+v asked for something more than Splitwise's avatar picker. Two ideas, combined:
+- **Your usual order is your face.** Pick what you always get (cutting chai, cold coffee, filter kaapi, momos,
+  biryani, pizza slice, a pint, masala dosa, vada pav, pani puri, samosa, Maggi), drawn in Evenly's line style.
+  It replaces initials everywhere: the people row on each group's table, balances, quick things, the
+  who-was-in faces, the top bar. Picked on the start form, the join screen, the You tab, or a Home nudge.
+- **A nickname the group gives you.** Tap anyone at the table to give them a nickname that only that group sees
+  ("Chai Paglu", "Captain"). The person is told on Home ("Priya calls you “Chai Paglu” in Goa trip") with Keep it
+  or Change. They can change it or remove it; removing it turns nicknames off for them in that group until they
+  reopen it. Nicknames about money, paying late or looks are refused (client and server), because the brief
+  forbids shaming. Nicknames show on the table, in group balances and on the who-was-in faces; pay sheets and UPI
+  keep real names.
+DB: `supabase/upgrade_v6_faces.sql` (columns + `set_nick` security-definer RPC). Before it runs the app falls back.
+Test: `python3 tests/e2e_v6.py` (21 checks, incl. the not-upgraded fallback).

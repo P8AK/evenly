@@ -47,6 +47,13 @@
     async addRecurring(row){isMember(row.group_id)||fail('not in group');(db.recurring=db.recurring||[]).push({id:uuid(),active:true,...row,created_by:uid});save()},
     async updRecurring(id,p){const r=(db.recurring||[]).find(r=>r.id===id&&r.created_by===uid);if(r)Object.assign(r,p);save()},
     async delRecurring(id){db.recurring=(db.recurring||[]).filter(r=>!(r.id===id&&r.created_by===uid));save()},
+    fx:!window.MOCK_NOFX,
+    async setFace(face){if(window.MOCK_NOFX)fail('column members.face does not exist');db.members.filter(m=>m.user_id===uid).forEach(m=>m.face=face);save()},
+    async setNick(member,nick,open){if(window.MOCK_NOFX)fail('function set_nick does not exist');const t=db.members.find(m=>m.id===member)||fail('no such person');
+      const c=db.members.find(m=>m.group_id===t.group_id&&m.user_id===uid)||fail('not in this group');const v=(nick||'').trim().replace(/\s+/g,' ').slice(0,20)||null;
+      if(c.id!==t.id&&t.nick_by===t.id)fail('locked: they chose their own');
+      if(v&&/(kanj(oo|u)s|chindi|cheap|freeload|mooch|\bbroke\b|beggar|defaulter|\bchor\b|thief|fraud|\bdebt|never pays|\bowes?\b|fat|ugly)/i.test(v))fail('kind: keep it kind');
+      if(open&&c.id===t.id){t.nick=null;t.nick_by=null}else{t.nick=v;t.nick_by=c.id}t.nick_at=ts();save()},
     async linkEmail(){},async feedback(row){fresh();(db.feedback=db.feedback||[]).push({...row,user_id:uid,created_at:ts()});save()},async signOut(){localStorage.removeItem('evenly-mock-user')}
   };
   // read the stored database fresh before every call, so two pages never overwrite each other
