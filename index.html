@@ -674,6 +674,9 @@ function shares(amt){const ids=ins();if(!ids.length)return {ok:false,s:{},msg:'T
   const raw=F.mode==='except'?exceptRaw(amt):Object.fromEntries(ids.map(i=>[i,1]));
   if(!raw)return {ok:false,s:{},msg:'Those amounts are more than the bill.'};return {ok:true,s:roundSplit(amt,raw,F.paidBy)}}
 function adjLabel(m){const x=F.adj[m];if(!x||x.k==='eq')return '';return x.k==='only'?'only '+rs(x.v):x.k==='extra'?'+'+rs(x.v)+' extra':'double share'}
+// `how` is readable by the whole group, so the saved text never names who paid less or more, or how much.
+function savedHow(){return F.mode==='except'&&ins().some(i=>adjLabel(i))?HOW_EXCEPT:howText()}
+const HOW_EXCEPT='Equal, with a few differences';
 function howText(){if(F.mode==='except'){const ex=ins().filter(i=>adjLabel(i)).map(i=>nm(i)+' '+adjLabel(i));return ex.length?'Equal, except '+ex.join(', '):'Equal'}
   if(F.mode==='items')return 'By items: '+F.items.map(it=>it.name).join(', ');return {exact:'Exact amounts',pct:'By percent',shares:'By shares'}[F.mode]||'Equal'}
 function itemSummary(it,ids){const nmv=m=>esc(nm(m));
@@ -1111,7 +1114,7 @@ function notesView(){
 function expSheet(id){
   const e=S.expenses.find(e=>e.id===id);if(!e){close();return}const paid=e.paidBy===me();
   let h='<div class="eh">'+catIc(e.cat,44)+'<div><h3 style="margin:0 40px 0 0">'+esc(e.desc)+'</h3><p class="note" style="margin:2px 0 0">'+esc(G(e.gid).name)+' · '+new Date(e.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+(e.edited?' · edited':'')+'</p></div></div>';
-  h+='<div class="big" style="margin-top:12px">'+rs(e.amount)+'</div><p class="note">'+(e.how?esc(e.how):'Split '+e.mode)+' · paid by '+esc(nm(e.paidBy))+' · '+CATS[e.cat].l+'</p>';
+  h+='<div class="big" style="margin-top:12px">'+rs(e.amount)+'</div><p class="note">'+(e.mode==='except'&&!paid&&e.how!=='Equal'?HOW_EXCEPT:e.how?esc(e.how):'Split '+e.mode)+' · paid by '+esc(nm(e.paidBy))+' · '+CATS[e.cat].l+'</p>';
   const vis=paid?Object.keys(e.shares):[me()].filter(k=>e.shares[k]);
   h+='<div class="kv">';for(const k of vis)h+='<span class="who2">'+avp(k)+(k===me()?'Your share':esc(nm(k)))+'</span><span>'+rs(e.shares[k])+'</span>';h+='</div>';
   if(!paid)h+='<p class="note">Other people’s shares stay between them and '+esc(P(e.paidBy).name)+'.</p>';
@@ -1537,7 +1540,7 @@ document.addEventListener('click',async ev=>{
       try{let receipt=F.receipt||null;
         if(F.photo&&V2){b.innerHTML='<span class="spin"></span> Uploading the bill';try{receipt=await api.uploadReceipt(F.gid,F.photo.blob)}catch(e){receipt=null;toast('Saved without the photo: '+(e.message||'upload failed'))}}
         const pins=pinned.length?pinned.map(it=>({x:Math.round(it.pin.x*1e4)/1e4,y:Math.round(it.pin.y*1e4)/1e4,name:it.name,price:it.price})):(F.mode==='items'?null:F.pins0||null);
-        const x={id:F.editId||null,gid:F.gid,desc:(F.desc.trim()||'Shared expense').slice(0,60),amount:amt,paidBy:mid(F.gid,F.paidBy),mode:F.mode,how:howText().slice(0,300),src:F.editId?F.src0:(F.src||(F.usedAi?'ai':'app')),cat:F.cat,receipt,pins,shares:rows};
+        const x={id:F.editId||null,gid:F.gid,desc:(F.desc.trim()||'Shared expense').slice(0,60),amount:amt,paidBy:mid(F.gid,F.paidBy),mode:F.mode,how:savedHow().slice(0,300),src:F.editId?F.src0:(F.src||(F.usedAi?'ai':'app')),cat:F.cat,receipt,pins,shares:rows};
         const id=await api.saveExpense(x);
         if(F.rep&&V2&&!F.editId){try{await api.addRecurring({group_id:F.gid,every:F.rep,next_on:nextOn(ymd(new Date()),F.rep),template:{descr:x.desc,amount:amt,paid_by:x.paidBy,mode:x.mode,how:x.how,category:F.cat,shares:rows.map(({member,amount})=>({member,amount}))}})}catch(e){toast('Saved, but couldn’t set it to repeat: '+(e.message||'try again'))}}
         const wasEdit=!!F.editId;await load();view={name:'group',gid:F.gid};close();render();scrollTo(0,0);
