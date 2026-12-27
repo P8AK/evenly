@@ -94,3 +94,9 @@ v asked for something more than Splitwise's avatar picker. Two ideas, combined:
   keep real names.
 DB: `supabase/upgrade_v6_faces.sql` (columns + `set_nick` security-definer RPC). Before it runs the app falls back.
 Test: `python3 tests/e2e_v6.py` (21 checks, incl. the not-upgraded fallback).
+
+## v7 (28 Dec): the split description no longer names anyone
+Checking the privacy guardrail against the code showed a gap: `expenses.how` is readable by the whole group, and
+"Equal, except" saved text like "Equal, except Rohan only ₹100". The shares table itself was private.
+Now it saves "Equal, with a few differences", and older rows show that to everyone except the payer.
+`supabase/upgrade_v7_private_how.sql` cleans the text already stored.
